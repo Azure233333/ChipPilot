@@ -1,0 +1,309 @@
+{
+  "mode": "demo",
+  "evidence": "offline_model_only",
+  "part": "STM32F103C8T6",
+  "components": [
+    "C1",
+    "C2",
+    "C3",
+    "J1",
+    "J2",
+    "JP1",
+    "JP2",
+    "JP3",
+    "R1",
+    "R2",
+    "R3",
+    "U2",
+    "U3"
+  ],
+  "pins": [
+    {
+      "pin": 8,
+      "name": "VSSA",
+      "net": "GND",
+      "header": "J1.1",
+      "role": "on_dev_board_power_reference"
+    },
+    {
+      "pin": 9,
+      "name": "VDDA",
+      "net": "3V3",
+      "header": "J1.2",
+      "role": "on_dev_board_power_reference"
+    },
+    {
+      "pin": 17,
+      "name": "PA7",
+      "net": "PROBE_ALT",
+      "header": "J2.3",
+      "role": "input_pulldown_alternate"
+    },
+    {
+      "pin": 18,
+      "name": "PB0",
+      "net": "PROBE_OUT",
+      "header": "J2.1",
+      "role": "output_push_pull_initial_low"
+    },
+    {
+      "pin": 19,
+      "name": "PB1",
+      "net": "PROBE_IN",
+      "header": "J2.2",
+      "role": "input_pulldown_default"
+    },
+    {
+      "pin": 23,
+      "name": "VSS_1",
+      "net": "GND",
+      "header": "J1.1",
+      "role": "on_dev_board_power_reference"
+    },
+    {
+      "pin": 24,
+      "name": "VDD_1",
+      "net": "3V3",
+      "header": "J1.2",
+      "role": "on_dev_board_power_reference"
+    },
+    {
+      "pin": 35,
+      "name": "VSS_2",
+      "net": "GND",
+      "header": "J1.1",
+      "role": "on_dev_board_power_reference"
+    },
+    {
+      "pin": 36,
+      "name": "VDD_2",
+      "net": "3V3",
+      "header": "J1.2",
+      "role": "on_dev_board_power_reference"
+    },
+    {
+      "pin": 42,
+      "name": "PB6",
+      "net": "I2C1_SCL",
+      "header": "J1.3",
+      "role": "I2C1_SCL"
+    },
+    {
+      "pin": 43,
+      "name": "PB7",
+      "net": "I2C1_SDA",
+      "header": "J1.4",
+      "role": "I2C1_SDA"
+    },
+    {
+      "pin": 47,
+      "name": "VSS_3",
+      "net": "GND",
+      "header": "J1.1",
+      "role": "on_dev_board_power_reference"
+    },
+    {
+      "pin": 48,
+      "name": "VDD_3",
+      "net": "3V3",
+      "header": "J1.2",
+      "role": "on_dev_board_power_reference"
+    }
+  ],
+  "profile": {
+    "busy_gpio": [],
+    "jp2": "1-2",
+    "jp3": "1-2",
+    "oled_candidates_7bit": [
+      "0x3C",
+      "0x3D"
+    ],
+    "sensor_7bit": "0x38"
+  },
+  "sensor_lines_open": [],
+  "current": {
+    "state": "CHANGE",
+    "position": "2-3",
+    "output": "PB0",
+    "connected": "PA7",
+    "reads": "PB1",
+    "advice": "固件仍读 PB1，JP1 已选择 PA7。保留两个下拉输入，仅修改采样端口和位号。",
+    "prediction": {
+      "result": "CP_HIGH_MISMATCH",
+      "checks": 2,
+      "samples": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "patch": "--- a/firmware/include/cp_map.h\n+++ b/firmware/include/cp_map.h\n@@ -8,5 +8,5 @@\n #define CP_ALT_PORT GPIOA\n #define CP_ALT_PIN GPIO_PIN_7\n-#define CP_IN_PORT GPIOB\n-#define CP_IN_PIN GPIO_PIN_1\n+#define CP_IN_PORT GPIOA\n+#define CP_IN_PIN GPIO_PIN_7\n #endif\n"
+  },
+  "steps": [
+    {
+      "title": "正常回环",
+      "state": "MATCH",
+      "position": "1-2",
+      "output": "PB0",
+      "connected": "PB1",
+      "reads": "PB1",
+      "advice": "固件与声明接线一致，仍需实测确认。",
+      "prediction": {
+        "result": "CP_PASS",
+        "checks": 10,
+        "samples": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "patch": ""
+    },
+    {
+      "title": "拔下跳帽",
+      "state": "OPEN",
+      "position": "open",
+      "output": "PB0",
+      "connected": null,
+      "reads": "PB1",
+      "advice": "JP1 已声明为断开。先断电检查跳帽和 R3，软件改脚无法接通断路。",
+      "prediction": {
+        "result": "CP_HIGH_MISMATCH",
+        "checks": 2,
+        "samples": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "patch": ""
+    },
+    {
+      "title": "改脚，旧固件",
+      "state": "CHANGE",
+      "position": "2-3",
+      "output": "PB0",
+      "connected": "PA7",
+      "reads": "PB1",
+      "advice": "固件仍读 PB1，JP1 已选择 PA7。保留两个下拉输入，仅修改采样端口和位号。",
+      "prediction": {
+        "result": "CP_HIGH_MISMATCH",
+        "checks": 2,
+        "samples": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "patch": "--- a/firmware/include/cp_map.h\n+++ b/firmware/include/cp_map.h\n@@ -8,5 +8,5 @@\n #define CP_ALT_PORT GPIOA\n #define CP_ALT_PIN GPIO_PIN_7\n-#define CP_IN_PORT GPIOB\n-#define CP_IN_PIN GPIO_PIN_1\n+#define CP_IN_PORT GPIOA\n+#define CP_IN_PIN GPIO_PIN_7\n #endif\n"
+    },
+    {
+      "title": "改脚，新固件",
+      "state": "MATCH",
+      "position": "2-3",
+      "output": "PB0",
+      "connected": "PA7",
+      "reads": "PA7",
+      "advice": "固件与声明接线一致，仍需实测确认。",
+      "prediction": {
+        "result": "CP_PASS",
+        "checks": 10,
+        "samples": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "patch": ""
+    }
+  ]
+}

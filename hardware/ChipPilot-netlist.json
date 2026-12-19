@@ -1,0 +1,324 @@
+{
+  "version": "2.0.0",
+  "components": {
+    "gge1": {
+      "props": {
+        "Designator": "U2",
+        "Supplier Part": "C5248080",
+        "Manufacturer Part": "HS96L03W2C03",
+        "Controller Type": "SSD1315芯片",
+        "Interface": "I2C",
+        "FootprintName": "OLED-TH_L27.8-W27.2-P2.54_C9900033791"
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "GND",
+          "number": "1",
+          "net": "GND"
+        },
+        "2": {
+          "name": "VCC",
+          "number": "2",
+          "net": "3V3"
+        },
+        "3": {
+          "name": "SCL",
+          "number": "3",
+          "net": "I2C1_SCL"
+        },
+        "4": {
+          "name": "SDA",
+          "number": "4",
+          "net": "I2C1_SDA"
+        }
+      }
+    },
+    "gge2": {
+      "props": {
+        "Designator": "U3",
+        "Supplier Part": "C2757850",
+        "Manufacturer Part": "AHT20",
+        "Interface": "I2C",
+        "FootprintName": "SENSOR-SMD_L3.0-W3.0-P1.00-BR"
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "NC",
+          "number": "1",
+          "net": ""
+        },
+        "2": {
+          "name": "VDD",
+          "number": "2",
+          "net": "3V3"
+        },
+        "3": {
+          "name": "SCL",
+          "number": "3",
+          "net": "SENS_SCL"
+        },
+        "4": {
+          "name": "SDA",
+          "number": "4",
+          "net": "SENS_SDA"
+        },
+        "5": {
+          "name": "GND",
+          "number": "5",
+          "net": "GND"
+        },
+        "6": {
+          "name": "NC",
+          "number": "6",
+          "net": ""
+        }
+      }
+    },
+    "gge3": {
+      "props": {
+        "Designator": "J1",
+        "Supplier Part": "C7501582",
+        "Manufacturer Part": "PH2.54-01-04PZD",
+        "FootprintName": "HDR-TH_4P-P2.54-V-M-1"
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "1",
+          "number": "1",
+          "net": "GND"
+        },
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "3V3"
+        },
+        "3": {
+          "name": "3",
+          "number": "3",
+          "net": "I2C1_SCL"
+        },
+        "4": {
+          "name": "4",
+          "number": "4",
+          "net": "I2C1_SDA"
+        }
+      }
+    },
+    "gge4": {
+      "props": {
+        "Designator": "J2",
+        "Supplier Part": "C7501581",
+        "Manufacturer Part": "PH2.54-01-03PZD",
+        "FootprintName": "HDR-TH_3P-P2.54-V-M"
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "1",
+          "number": "1",
+          "net": "PROBE_OUT"
+        },
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "PROBE_IN"
+        },
+        "3": {
+          "name": "3",
+          "number": "3",
+          "net": "PROBE_ALT"
+        }
+      }
+    },
+    "gge5": {
+      "props": {
+        "Designator": "JP1",
+        "Supplier Part": "C7501581",
+        "Manufacturer Part": "PH2.54-01-03PZD",
+        "FootprintName": "HDR-TH_3P-P2.54-V-M"
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "1",
+          "number": "1",
+          "net": "PROBE_IN"
+        },
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "LOOP_R"
+        },
+        "3": {
+          "name": "3",
+          "number": "3",
+          "net": "PROBE_ALT"
+        }
+      }
+    },
+    "gge6": {
+      "props": {
+        "Designator": "JP2",
+        "Supplier Part": "C7501580",
+        "Manufacturer Part": "PH2.54-01-02PZD",
+        "FootprintName": "HDR-TH_2P-P2.54-V-M-1"
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "1",
+          "number": "1",
+          "net": "I2C1_SCL"
+        },
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "SENS_SCL"
+        }
+      }
+    },
+    "gge7": {
+      "props": {
+        "Designator": "JP3",
+        "Supplier Part": "C7501580",
+        "Manufacturer Part": "PH2.54-01-02PZD",
+        "FootprintName": "HDR-TH_2P-P2.54-V-M-1"
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "1",
+          "number": "1",
+          "net": "I2C1_SDA"
+        },
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "SENS_SDA"
+        }
+      }
+    },
+    "gge8": {
+      "props": {
+        "Designator": "R1",
+        "Supplier Part": "C17673",
+        "Manufacturer Part": "0805W8F4701T5E",
+        "Value": "4.7kΩ",
+        "FootprintName": "R0805"
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "1",
+          "number": "1",
+          "net": "3V3"
+        },
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "I2C1_SCL"
+        }
+      }
+    },
+    "gge9": {
+      "props": {
+        "Designator": "R2",
+        "Supplier Part": "C17673",
+        "Manufacturer Part": "0805W8F4701T5E",
+        "Value": "4.7kΩ",
+        "FootprintName": "R0805"
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "1",
+          "number": "1",
+          "net": "3V3"
+        },
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "I2C1_SDA"
+        }
+      }
+    },
+    "gge10": {
+      "props": {
+        "Designator": "R3",
+        "Supplier Part": "C17513",
+        "Manufacturer Part": "0805W8F1001T5E",
+        "Value": "1kΩ",
+        "FootprintName": "R0805"
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "1",
+          "number": "1",
+          "net": "PROBE_OUT"
+        },
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "LOOP_R"
+        }
+      }
+    },
+    "gge11": {
+      "props": {
+        "Designator": "C1",
+        "Supplier Part": "C15850",
+        "Manufacturer Part": "CL21A106KAYNNNE",
+        "Value": "10uF",
+        "FootprintName": "C0805"
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "1",
+          "number": "1",
+          "net": "3V3"
+        },
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "GND"
+        }
+      }
+    },
+    "gge12": {
+      "props": {
+        "Designator": "C2",
+        "Supplier Part": "C49678",
+        "Manufacturer Part": "CC0805KRX7R9BB104",
+        "Value": "100nF",
+        "FootprintName": "C0805"
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "1",
+          "number": "1",
+          "net": "3V3"
+        },
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "GND"
+        }
+      }
+    },
+    "gge13": {
+      "props": {
+        "Designator": "C3",
+        "Supplier Part": "C49678",
+        "Manufacturer Part": "CC0805KRX7R9BB104",
+        "Value": "100nF",
+        "FootprintName": "C0805"
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "1",
+          "number": "1",
+          "net": "3V3"
+        },
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "GND"
+        }
+      }
+    }
+  }
+}
