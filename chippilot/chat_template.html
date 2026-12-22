@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light">
+<meta name="description" content="ChipPilot 芯航 v0.2 对话版：用聊天完成 STM32 F103 回环核查、推演与确认导出。离线、可复现，不改原文件。">
+<title>ChipPilot 芯航 v0.2 · 对话工作台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b3734'/%3E%3Cpath d='M19 25h-6M19 32h-6M19 39h-6M45 25h6M45 32h6M45 39h6' stroke='%238de5c9' stroke-width='4' stroke-linecap='round'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Consolas,Arial' font-size='25' font-weight='700' fill='%23e8faf4'%3ECP%3C/text%3E%3C/svg%3E">
+<style>/*@@CHAT_CSS@@*/</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <svg class="topbar-traces" viewBox="0 0 520 64" aria-hidden="true" preserveAspectRatio="none">
+      <path d="M0 44h74l18-18h66l16 16h84l14-14h62l20 20h66l16-16h84"/>
+      <path d="M24 18h58l12 12h74l18-18h95l14 14h72l16-16h67l12 12h56" opacity=".55"/>
+      <circle cx="74" cy="44" r="3"/><circle cx="174" cy="26" r="3"/><circle cx="340" cy="28" r="3"/><circle cx="424" cy="28" r="3"/>
+    </svg>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><span>CP</span></div>
+      <div class="brand-copy">
+        <div class="brand-name">ChipPilot <span>芯航</span></div>
+        <div class="brand-sub">STM32 软硬件协同开发助手</div>
+      </div>
+      <span class="version-pill">__CHAT_VERSION__ · 对话版</span>
+    </div>
+    <div class="topbar-center" aria-hidden="true">
+      <span>F103 BASE</span><i></i><span>R1</span><i></i><span>离线对话工作台</span>
+    </div>
+    <div class="topbar-right">
+      <span class="offline-pill"><span class="offline-dot"></span>离线推演 · 未连接实物</span>
+      <button class="help-btn" id="help-open" type="button" aria-label="打开使用说明与边界" title="使用说明与边界">?</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="chat-panel" aria-label="与芯航对话">
+      <div class="chat-head">
+        <div class="chat-head-copy">
+          <span class="eyebrow">DIALOGUE <span class="slash">/</span> 对话台</span>
+          <h1>把改脚这件事，说明白。</h1>
+        </div>
+        <div class="chat-head-meta"><span class="dot"></span>对话仅保存在当前页面</div>
+      </div>
+
+      <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="对话记录">
+        <noscript><p class="noscript-note">聊天演示需要启用 JavaScript。也可以直接打开 <code>examples/demo/report.html</code> 查看离线报告。</p></noscript>
+      </div>
+
+      <div class="composer-wrap">
+        <form class="composer" id="composer" autocomplete="off">
+          <label class="sr-only" for="chat-input">给芯航发消息</label>
+          <textarea id="chat-input" rows="1" maxlength="500" placeholder="比如：JP1 改到 2-3 了，帮我看看…" spellcheck="false"></textarea>
+          <button class="send-btn" id="send-btn" type="submit" aria-label="发送消息" title="发送（Enter）">
+            <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </form>
+        <div class="composer-hint">
+          <span>Enter 发送 · Shift + Enter 换行</span>
+          <span>只按你声明的接线推演 · 不自动改文件 · 不烧录</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="workbench" aria-label="实验台与当前实验状态">
+      <div class="wb-head">
+        <div>
+          <span class="eyebrow light">WORKBENCH <span class="slash">/</span> 实验台</span>
+          <h2>本次实验</h2>
+        </div>
+        <span class="wb-status" id="wb-status"><span class="dot" id="wb-status-dot"></span><span id="wb-status-text">待声明</span></span>
+      </div>
+
+      <div class="wire-card">
+        <div class="wire-card-head">
+          <span class="mini-label">JP1 路由</span>
+          <span class="mini-label dim">PB0 → R3 → 输入脚</span>
+        </div>
+        <div class="wire-diagram" id="wire-diagram"></div>
+        <div class="wire-legend">
+          <span><i class="legend-line"></i>已接通</span>
+          <span><i class="legend-dot"></i>固件读取</span>
+          <span class="wire-legend-note">理想下拉模型</span>
+        </div>
+      </div>
+
+      <div class="ctrl-block">
+        <div class="ctrl-head">
+          <span class="ctrl-label">JP1 位置</span>
+          <span class="ctrl-note">你声明的接法</span>
+        </div>
+        <div class="segmented three" id="jp1-controls" role="group" aria-label="声明 JP1 位置">
+          <button type="button" data-jp1="1-2"><b>1-2</b><small>接 PB1</small></button>
+          <button type="button" data-jp1="2-3"><b>2-3</b><small>接 PA7</small></button>
+          <button type="button" data-jp1="open"><b>open</b><small>拔掉跳帽</small></button>
+        </div>
+      </div>
+
+      <div class="ctrl-block">
+        <div class="ctrl-head">
+          <span class="ctrl-label">固件版本</span>
+          <span class="ctrl-note">按声明推演</span>
+        </div>
+        <div class="segmented two" id="fw-controls" role="group" aria-label="选择固件版本">
+          <button type="button" data-fw="old"><b>旧固件</b><small>读 PB1</small></button>
+          <button type="button" data-fw="new"><b>新固件</b><small>读 PA7</small></button>
+        </div>
+        <p class="fw-note" id="fw-note"></p>
+      </div>
+
+      <div class="result-card" id="result-card">
+        <div class="result-head">
+          <span class="ctrl-label">推演结果</span>
+          <span class="mini-tag">软件模型 · 未实测</span>
+        </div>
+        <div class="result-line">
+          <span class="result-code" id="wb-result">待声明</span>
+          <span class="state-badge" id="wb-state-badge">JP1</span>
+        </div>
+        <p class="result-note" id="wb-result-note">先告诉芯航 JP1 接在哪一组，就能开始推演。</p>
+      </div>
+
+      <div class="wb-actions">
+        <button class="wb-btn" id="wb-demo" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" fill="currentColor"/></svg>四步演示
+        </button>
+        <button class="wb-btn" id="wb-reset" type="button">重置实验</button>
+      </div>
+
+      <button class="wb-pins-link" id="wb-pins" type="button">引脚速查与边界 <span>↗</span></button>
+
+      <div class="wb-foot">
+        <div class="wb-foot-brand"><span class="wb-foot-mark">CP</span> ChipPilot 芯航 __CHAT_VERSION__ · 离线对话原型</div>
+        <p>推演来自包内 R1 数据与离线规则；不接 EDA 实时会话，不自动烧录，也不改动原文件。</p>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<dialog class="dialog" id="help-dialog" aria-labelledby="help-title">
+  <div class="dialog-top">
+    <div>
+      <span class="eyebrow">FIELD NOTES <span class="slash">/</span> 使用说明</span>
+      <h2 id="help-title">和芯航对话的三条规则</h2>
+    </div>
+    <button class="dialog-close" type="button" data-close-dialog aria-label="关闭使用说明">×</button>
+  </div>
+  <div class="dialog-body">
+    <ol class="howto">
+      <li><span class="howto-num">01</span><div><b>先声明 JP1</b><p>JP1 <code>1-2</code> 接 PB1，<code>2-3</code> 接 PA7，拔掉是 <code>open</code>。芯航不猜跳帽位置，也不会替你判定实物接线。</p></div></li>
+      <li><span class="howto-num">02</span><div><b>看推演，再决定</b><p>告诉它固件版本，它会对照输出、输入与固件读取脚，给出理想下拉模型下的采样波形和失配原因。</p></div></li>
+      <li><span class="howto-num">03</span><div><b>确认后才导出</b><p>有差异时先展示两行的最小 diff。只有你点击或说出「确认并导出」后，才会准备可下载的新 <code>cp_map.h</code>；原文件不会动。</p></div></li>
+    </ol>
+    <div class="dialog-section">
+      <h3>可以这样说</h3>
+      <div class="example-chips">
+        <button type="button" data-dialog-send="JP1 改到 2-3 了">JP1 改到 2-3 了</button>
+        <button type="button" data-dialog-send="为什么读不到？">为什么读不到？</button>
+        <button type="button" data-dialog-send="下一步怎么实测？">下一步怎么实测？</button>
+        <button type="button" data-dialog-send="I²C 和传感器呢？">I²C 和传感器呢？</button>
+        <button type="button" data-dialog-send="先看四步演示">先看四步演示</button>
+      </div>
+    </div>
+    <div class="dialog-section">
+      <h3>边界与未验证</h3>
+      <ul class="boundary-list">
+        <li>只支持 <b>STM32F103C8T6 + R1 拓扑 + 本版 <code>cp_map.h</code></b>；不解析任意 C 工程、EDA 原生工程或 CubeMX 配置。</li>
+        <li><b>不自动烧录</b>，不改 EDA 工程或原文件，不接 EDA 实时会话；下载的新头文件需要你人工核对、放到新目录、重新编译与手动烧录。</li>
+        <li>推演以你声明的 JP1 和理想下拉模型为前提，<b>不是示波器实测</b>；失配本身分不出断路、虚焊还是改脚。</li>
+        <li>原理图已完成，但 <b>PCB 尚未打样、硬件尚未到货、未烧录、未做实物验证</b>；I²C 外设也未探测。</li>
+        <li>本页由本地规则引擎驱动，<b>不调用外部模型、不联网</b>；对话记录只在当前页面，刷新后重置。</li>
+      </ul>
+    </div>
+    <div class="dialog-foot">
+      <span>ChipPilot 芯航 __CHAT_VERSION__</span>
+      <span>数据：hardware/ChipPilot-netlist.json · ChipPilot-pinmap.json · firmware/include/cp_map.h</span>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="dialog" id="pins-dialog" aria-labelledby="pins-title">
+  <div class="dialog-top">
+    <div>
+      <span class="eyebrow">PINOUT <span class="slash">/</span> 排针速查</span>
+      <h2 id="pins-title">R1 排针与硬件约束</h2>
+    </div>
+    <button class="dialog-close" type="button" data-close-dialog aria-label="关闭引脚速查">×</button>
+  </div>
+  <div class="dialog-body">
+    <div class="pins-table-wrap" id="pins-dialog-table"></div>
+    <p class="dialog-note"><b>U1 在外接开发板上</b>，封装脚号不能用于定位排针。接线前按开发板正反面丝印核对，并确认 PB0、PB1、PA7 空闲。</p>
+    <ul class="boundary-list compact">
+      <li>JP1 只允许短接一对：<code>1-2</code>（PB1）、<code>2-3</code>（PA7），或拔掉（<code>open</code>）。</li>
+      <li>PB0 初始低、低速推挽输出；PB1 与 PA7 均为下拉输入。只选一个输入。</li>
+      <li>I²C1 固定 PB6 / PB7；JP2 连 SCL、JP3 连 SDA，正常均短接 1-2。</li>
+      <li>保留脚：<code>PA13</code>、<code>PA14</code>、<code>PA15</code>、<code>PB3</code>、<code>PB4</code>、<code>PB2</code>、<code>PA11</code>、<code>PA12</code>；R3 必须保持 1 kΩ。</li>
+      <li>所有接线调整、拔插跳帽都先断电。完整步骤见 <code>docs/WIRING.md</code> 与 <code>docs/BUILD.md</code>。</li>
+    </ul>
+    <div class="dialog-foot"><span>完整接线图：docs/WIRING.md</span><span>R1 · F103 BASE</span></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="application/json" id="cp-data">/*@@CHAT_DATA@@*/</script>
+<script>/*@@CHAT_CORE@@*/</script>
+<script>/*@@CHAT_UI@@*/</script>
+</body>
+</html>

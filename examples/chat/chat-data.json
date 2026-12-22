@@ -1,0 +1,701 @@
+{
+  "schema": "chippilot.chat/1",
+  "meta": {
+    "product": "ChipPilot 芯航",
+    "version": "v0.2",
+    "edition": "对话版",
+    "subtitle": "STM32 软硬件协同开发助手",
+    "board": "F103 BASE / R1",
+    "status": "离线推演 · 未连接实物",
+    "evidence": "offline_rule_engine_only",
+    "notice": "原理图已完成，硬件尚未到货；未做 PCB、烧录或实物验证。"
+  },
+  "board": {
+    "part": "STM32F103C8T6",
+    "boardName": "R1",
+    "components": [
+      "C1",
+      "C2",
+      "C3",
+      "J1",
+      "J2",
+      "JP1",
+      "JP2",
+      "JP3",
+      "R1",
+      "R2",
+      "R3",
+      "U2",
+      "U3"
+    ],
+    "pins": [
+      {
+        "pin": 8,
+        "name": "VSSA",
+        "net": "GND",
+        "header": "J1.1",
+        "role": "on_dev_board_power_reference"
+      },
+      {
+        "pin": 9,
+        "name": "VDDA",
+        "net": "3V3",
+        "header": "J1.2",
+        "role": "on_dev_board_power_reference"
+      },
+      {
+        "pin": 17,
+        "name": "PA7",
+        "net": "PROBE_ALT",
+        "header": "J2.3",
+        "role": "input_pulldown_alternate"
+      },
+      {
+        "pin": 18,
+        "name": "PB0",
+        "net": "PROBE_OUT",
+        "header": "J2.1",
+        "role": "output_push_pull_initial_low"
+      },
+      {
+        "pin": 19,
+        "name": "PB1",
+        "net": "PROBE_IN",
+        "header": "J2.2",
+        "role": "input_pulldown_default"
+      },
+      {
+        "pin": 23,
+        "name": "VSS_1",
+        "net": "GND",
+        "header": "J1.1",
+        "role": "on_dev_board_power_reference"
+      },
+      {
+        "pin": 24,
+        "name": "VDD_1",
+        "net": "3V3",
+        "header": "J1.2",
+        "role": "on_dev_board_power_reference"
+      },
+      {
+        "pin": 35,
+        "name": "VSS_2",
+        "net": "GND",
+        "header": "J1.1",
+        "role": "on_dev_board_power_reference"
+      },
+      {
+        "pin": 36,
+        "name": "VDD_2",
+        "net": "3V3",
+        "header": "J1.2",
+        "role": "on_dev_board_power_reference"
+      },
+      {
+        "pin": 42,
+        "name": "PB6",
+        "net": "I2C1_SCL",
+        "header": "J1.3",
+        "role": "I2C1_SCL"
+      },
+      {
+        "pin": 43,
+        "name": "PB7",
+        "net": "I2C1_SDA",
+        "header": "J1.4",
+        "role": "I2C1_SDA"
+      },
+      {
+        "pin": 47,
+        "name": "VSS_3",
+        "net": "GND",
+        "header": "J1.1",
+        "role": "on_dev_board_power_reference"
+      },
+      {
+        "pin": 48,
+        "name": "VDD_3",
+        "net": "3V3",
+        "header": "J1.2",
+        "role": "on_dev_board_power_reference"
+      }
+    ],
+    "headerPins": [
+      {
+        "header": "J1.1",
+        "net": "GND",
+        "name": "VSSA",
+        "pin": 8,
+        "role": "on_dev_board_power_reference",
+        "power": true
+      },
+      {
+        "header": "J1.2",
+        "net": "3V3",
+        "name": "VDDA",
+        "pin": 9,
+        "role": "on_dev_board_power_reference",
+        "power": true
+      },
+      {
+        "header": "J1.3",
+        "net": "I2C1_SCL",
+        "name": "PB6",
+        "pin": 42,
+        "role": "I2C1_SCL",
+        "power": false
+      },
+      {
+        "header": "J1.4",
+        "net": "I2C1_SDA",
+        "name": "PB7",
+        "pin": 43,
+        "role": "I2C1_SDA",
+        "power": false
+      },
+      {
+        "header": "J2.1",
+        "net": "PROBE_OUT",
+        "name": "PB0",
+        "pin": 18,
+        "role": "output_push_pull_initial_low",
+        "power": false
+      },
+      {
+        "header": "J2.2",
+        "net": "PROBE_IN",
+        "name": "PB1",
+        "pin": 19,
+        "role": "input_pulldown_default",
+        "power": false
+      },
+      {
+        "header": "J2.3",
+        "net": "PROBE_ALT",
+        "name": "PA7",
+        "pin": 17,
+        "role": "input_pulldown_alternate",
+        "power": false
+      }
+    ],
+    "signals": {
+      "PROBE_ALT": "PA7",
+      "PROBE_OUT": "PB0",
+      "PROBE_IN": "PB1",
+      "I2C1_SCL": "PB6",
+      "I2C1_SDA": "PB7"
+    },
+    "routes": {
+      "1-2": "PB1",
+      "2-3": "PA7",
+      "open": null
+    },
+    "reserved": [
+      "PA13",
+      "PA14",
+      "PA15",
+      "PB3",
+      "PB4",
+      "PB2",
+      "PA11",
+      "PA12"
+    ],
+    "busy": [],
+    "profile": {
+      "busy_gpio": [],
+      "jp2": "1-2",
+      "jp3": "1-2",
+      "oled_candidates_7bit": [
+        "0x3C",
+        "0x3D"
+      ],
+      "sensor_7bit": "0x38"
+    },
+    "i2c": {
+      "bus": "I2C1",
+      "scl": "PB6",
+      "sda": "PB7",
+      "speed": "100 kHz",
+      "electrical": "开漏 · 3.3 V 共地",
+      "pullups": "R1 / R2 各 4.7 kΩ → 3V3",
+      "decoupling": "C1 10 µF · C2 / C3 各 100 nF",
+      "oled": {
+        "model": "HS96L03W2C03",
+        "controller": "SSD1315",
+        "resolution": "128 × 64",
+        "candidates": [
+          "0x3C",
+          "0x3D"
+        ],
+        "note": "两个 7 位候选地址；实际模块的电源极性需先核对。"
+      },
+      "sensor": {
+        "model": "AHT20",
+        "address": "0x38",
+        "note": "按贴片裸片设计；若到货是模块，须按模块丝印重新映射。"
+      },
+      "jp2": "1-2",
+      "jp3": "1-2",
+      "openLines": [],
+      "note": "地址应答只说明该地址有响应，不能确认型号或数据准确性；尚未探测真实设备。"
+    },
+    "sensorLinesOpen": [],
+    "output": "PB0",
+    "series": "R3 · 1 kΩ",
+    "defaultInput": "PB1",
+    "alternateInput": "PA7"
+  },
+  "firmware": {
+    "old": {
+      "label": "旧固件",
+      "button": "旧 · 读 PB1",
+      "active": "PB1",
+      "source": "firmware/include/cp_map.h",
+      "note": "包内基准头文件；采样脚指向 PB1。"
+    },
+    "new": {
+      "label": "新固件",
+      "button": "新 · 读 PA7",
+      "active": "PA7",
+      "source": "由 JP1 2-3 导出的 cp_map.h",
+      "note": "按 JP1 2-3 的新头文件重新编译并人工烧录后的假设版本。"
+    }
+  },
+  "analysis": {
+    "1-2|old": {
+      "state": "MATCH",
+      "position": "1-2",
+      "output": "PB0",
+      "connected": "PB1",
+      "reads": "PB1",
+      "advice": "固件与声明接线一致，仍需实测确认。",
+      "prediction": {
+        "result": "CP_PASS",
+        "checks": 10,
+        "samples": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "patch": "",
+      "key": "1-2|old",
+      "firmware": "old"
+    },
+    "1-2|new": {
+      "state": "CHANGE",
+      "position": "1-2",
+      "output": "PB0",
+      "connected": "PB1",
+      "reads": "PA7",
+      "advice": "固件仍读 PA7，JP1 已选择 PB1。保留两个下拉输入，仅修改采样端口和位号。",
+      "prediction": {
+        "result": "CP_HIGH_MISMATCH",
+        "checks": 2,
+        "samples": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "patch": "--- a/firmware/include/cp_map.h\n+++ b/firmware/include/cp_map.h\n@@ -8,5 +8,5 @@\n #define CP_ALT_PORT GPIOA\n #define CP_ALT_PIN GPIO_PIN_7\n-#define CP_IN_PORT GPIOA\n-#define CP_IN_PIN GPIO_PIN_7\n+#define CP_IN_PORT GPIOB\n+#define CP_IN_PIN GPIO_PIN_1\n #endif\n",
+      "key": "1-2|new",
+      "firmware": "new"
+    },
+    "2-3|old": {
+      "state": "CHANGE",
+      "position": "2-3",
+      "output": "PB0",
+      "connected": "PA7",
+      "reads": "PB1",
+      "advice": "固件仍读 PB1，JP1 已选择 PA7。保留两个下拉输入，仅修改采样端口和位号。",
+      "prediction": {
+        "result": "CP_HIGH_MISMATCH",
+        "checks": 2,
+        "samples": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "patch": "--- a/firmware/include/cp_map.h\n+++ b/firmware/include/cp_map.h\n@@ -8,5 +8,5 @@\n #define CP_ALT_PORT GPIOA\n #define CP_ALT_PIN GPIO_PIN_7\n-#define CP_IN_PORT GPIOB\n-#define CP_IN_PIN GPIO_PIN_1\n+#define CP_IN_PORT GPIOA\n+#define CP_IN_PIN GPIO_PIN_7\n #endif\n",
+      "key": "2-3|old",
+      "firmware": "old"
+    },
+    "2-3|new": {
+      "state": "MATCH",
+      "position": "2-3",
+      "output": "PB0",
+      "connected": "PA7",
+      "reads": "PA7",
+      "advice": "固件与声明接线一致，仍需实测确认。",
+      "prediction": {
+        "result": "CP_PASS",
+        "checks": 10,
+        "samples": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "patch": "",
+      "key": "2-3|new",
+      "firmware": "new"
+    },
+    "open|old": {
+      "state": "OPEN",
+      "position": "open",
+      "output": "PB0",
+      "connected": null,
+      "reads": "PB1",
+      "advice": "JP1 已声明为断开。先断电检查跳帽和 R3，软件改脚无法接通断路。",
+      "prediction": {
+        "result": "CP_HIGH_MISMATCH",
+        "checks": 2,
+        "samples": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "patch": "",
+      "key": "open|old",
+      "firmware": "old"
+    },
+    "open|new": {
+      "state": "OPEN",
+      "position": "open",
+      "output": "PB0",
+      "connected": null,
+      "reads": "PA7",
+      "advice": "JP1 已声明为断开。先断电检查跳帽和 R3，软件改脚无法接通断路。",
+      "prediction": {
+        "result": "CP_HIGH_MISMATCH",
+        "checks": 2,
+        "samples": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "patch": "",
+      "key": "open|new",
+      "firmware": "new"
+    }
+  },
+  "exports": {
+    "1-2|new": {
+      "target": "PB1",
+      "firmware": "new",
+      "files": [
+        {
+          "name": "cp_map.h",
+          "mime": "text/x-c",
+          "hint": "JP1 1-2 的新映射 · 读取脚 PB1",
+          "content": "#ifndef CP_MAP_H\n#define CP_MAP_H\n/* ChipPilot v0.2 / STM32F103C8T6 / review before use */\n#define CP_OUT_PORT GPIOB\n#define CP_OUT_PIN GPIO_PIN_0\n#define CP_DEFAULT_PORT GPIOB\n#define CP_DEFAULT_PIN GPIO_PIN_1\n#define CP_ALT_PORT GPIOA\n#define CP_ALT_PIN GPIO_PIN_7\n#define CP_IN_PORT GPIOB\n#define CP_IN_PIN GPIO_PIN_1\n#endif\n"
+        },
+        {
+          "name": "cp_map.diff",
+          "mime": "text/plain",
+          "hint": "审查用：本次只有两行差异",
+          "content": "--- a/firmware/include/cp_map.h\n+++ b/firmware/include/cp_map.h\n@@ -8,5 +8,5 @@\n #define CP_ALT_PORT GPIOA\n #define CP_ALT_PIN GPIO_PIN_7\n-#define CP_IN_PORT GPIOA\n-#define CP_IN_PIN GPIO_PIN_7\n+#define CP_IN_PORT GPIOB\n+#define CP_IN_PIN GPIO_PIN_1\n #endif\n"
+        },
+        {
+          "name": "review.json",
+          "mime": "application/json",
+          "hint": "当时的离线推演记录",
+          "content": "{\n  \"mode\": \"check\",\n  \"evidence\": \"offline_model_only\",\n  \"part\": \"STM32F103C8T6\",\n  \"components\": [\n    \"C1\",\n    \"C2\",\n    \"C3\",\n    \"J1\",\n    \"J2\",\n    \"JP1\",\n    \"JP2\",\n    \"JP3\",\n    \"R1\",\n    \"R2\",\n    \"R3\",\n    \"U2\",\n    \"U3\"\n  ],\n  \"pins\": [\n    {\n      \"pin\": 8,\n      \"name\": \"VSSA\",\n      \"net\": \"GND\",\n      \"header\": \"J1.1\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 9,\n      \"name\": \"VDDA\",\n      \"net\": \"3V3\",\n      \"header\": \"J1.2\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 17,\n      \"name\": \"PA7\",\n      \"net\": \"PROBE_ALT\",\n      \"header\": \"J2.3\",\n      \"role\": \"input_pulldown_alternate\"\n    },\n    {\n      \"pin\": 18,\n      \"name\": \"PB0\",\n      \"net\": \"PROBE_OUT\",\n      \"header\": \"J2.1\",\n      \"role\": \"output_push_pull_initial_low\"\n    },\n    {\n      \"pin\": 19,\n      \"name\": \"PB1\",\n      \"net\": \"PROBE_IN\",\n      \"header\": \"J2.2\",\n      \"role\": \"input_pulldown_default\"\n    },\n    {\n      \"pin\": 23,\n      \"name\": \"VSS_1\",\n      \"net\": \"GND\",\n      \"header\": \"J1.1\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 24,\n      \"name\": \"VDD_1\",\n      \"net\": \"3V3\",\n      \"header\": \"J1.2\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 35,\n      \"name\": \"VSS_2\",\n      \"net\": \"GND\",\n      \"header\": \"J1.1\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 36,\n      \"name\": \"VDD_2\",\n      \"net\": \"3V3\",\n      \"header\": \"J1.2\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 42,\n      \"name\": \"PB6\",\n      \"net\": \"I2C1_SCL\",\n      \"header\": \"J1.3\",\n      \"role\": \"I2C1_SCL\"\n    },\n    {\n      \"pin\": 43,\n      \"name\": \"PB7\",\n      \"net\": \"I2C1_SDA\",\n      \"header\": \"J1.4\",\n      \"role\": \"I2C1_SDA\"\n    },\n    {\n      \"pin\": 47,\n      \"name\": \"VSS_3\",\n      \"net\": \"GND\",\n      \"header\": \"J1.1\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 48,\n      \"name\": \"VDD_3\",\n      \"net\": \"3V3\",\n      \"header\": \"J1.2\",\n      \"role\": \"on_dev_board_power_reference\"\n    }\n  ],\n  \"profile\": {\n    \"busy_gpio\": [],\n    \"jp2\": \"1-2\",\n    \"jp3\": \"1-2\",\n    \"oled_candidates_7bit\": [\n      \"0x3C\",\n      \"0x3D\"\n    ],\n    \"sensor_7bit\": \"0x38\"\n  },\n  \"sensor_lines_open\": [],\n  \"current\": {\n    \"state\": \"CHANGE\",\n    \"position\": \"1-2\",\n    \"output\": \"PB0\",\n    \"connected\": \"PB1\",\n    \"reads\": \"PA7\",\n    \"advice\": \"固件仍读 PA7，JP1 已选择 PB1。保留两个下拉输入，仅修改采样端口和位号。\",\n    \"prediction\": {\n      \"result\": \"CP_HIGH_MISMATCH\",\n      \"checks\": 2,\n      \"samples\": [\n        [\n          0,\n          0\n        ],\n        [\n          1,\n          0\n        ]\n      ]\n    },\n    \"patch\": \"--- a/firmware/include/cp_map.h\\n+++ b/firmware/include/cp_map.h\\n@@ -8,5 +8,5 @@\\n #define CP_ALT_PORT GPIOA\\n #define CP_ALT_PIN GPIO_PIN_7\\n-#define CP_IN_PORT GPIOA\\n-#define CP_IN_PIN GPIO_PIN_7\\n+#define CP_IN_PORT GPIOB\\n+#define CP_IN_PIN GPIO_PIN_1\\n #endif\\n\"\n  },\n  \"steps\": []\n}\n"
+        }
+      ]
+    },
+    "2-3|old": {
+      "target": "PA7",
+      "firmware": "old",
+      "files": [
+        {
+          "name": "cp_map.h",
+          "mime": "text/x-c",
+          "hint": "JP1 2-3 的新映射 · 读取脚 PA7",
+          "content": "#ifndef CP_MAP_H\n#define CP_MAP_H\n/* ChipPilot v0.2 / STM32F103C8T6 / review before use */\n#define CP_OUT_PORT GPIOB\n#define CP_OUT_PIN GPIO_PIN_0\n#define CP_DEFAULT_PORT GPIOB\n#define CP_DEFAULT_PIN GPIO_PIN_1\n#define CP_ALT_PORT GPIOA\n#define CP_ALT_PIN GPIO_PIN_7\n#define CP_IN_PORT GPIOA\n#define CP_IN_PIN GPIO_PIN_7\n#endif\n"
+        },
+        {
+          "name": "cp_map.diff",
+          "mime": "text/plain",
+          "hint": "审查用：本次只有两行差异",
+          "content": "--- a/firmware/include/cp_map.h\n+++ b/firmware/include/cp_map.h\n@@ -8,5 +8,5 @@\n #define CP_ALT_PORT GPIOA\n #define CP_ALT_PIN GPIO_PIN_7\n-#define CP_IN_PORT GPIOB\n-#define CP_IN_PIN GPIO_PIN_1\n+#define CP_IN_PORT GPIOA\n+#define CP_IN_PIN GPIO_PIN_7\n #endif\n"
+        },
+        {
+          "name": "review.json",
+          "mime": "application/json",
+          "hint": "当时的离线推演记录",
+          "content": "{\n  \"mode\": \"check\",\n  \"evidence\": \"offline_model_only\",\n  \"part\": \"STM32F103C8T6\",\n  \"components\": [\n    \"C1\",\n    \"C2\",\n    \"C3\",\n    \"J1\",\n    \"J2\",\n    \"JP1\",\n    \"JP2\",\n    \"JP3\",\n    \"R1\",\n    \"R2\",\n    \"R3\",\n    \"U2\",\n    \"U3\"\n  ],\n  \"pins\": [\n    {\n      \"pin\": 8,\n      \"name\": \"VSSA\",\n      \"net\": \"GND\",\n      \"header\": \"J1.1\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 9,\n      \"name\": \"VDDA\",\n      \"net\": \"3V3\",\n      \"header\": \"J1.2\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 17,\n      \"name\": \"PA7\",\n      \"net\": \"PROBE_ALT\",\n      \"header\": \"J2.3\",\n      \"role\": \"input_pulldown_alternate\"\n    },\n    {\n      \"pin\": 18,\n      \"name\": \"PB0\",\n      \"net\": \"PROBE_OUT\",\n      \"header\": \"J2.1\",\n      \"role\": \"output_push_pull_initial_low\"\n    },\n    {\n      \"pin\": 19,\n      \"name\": \"PB1\",\n      \"net\": \"PROBE_IN\",\n      \"header\": \"J2.2\",\n      \"role\": \"input_pulldown_default\"\n    },\n    {\n      \"pin\": 23,\n      \"name\": \"VSS_1\",\n      \"net\": \"GND\",\n      \"header\": \"J1.1\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 24,\n      \"name\": \"VDD_1\",\n      \"net\": \"3V3\",\n      \"header\": \"J1.2\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 35,\n      \"name\": \"VSS_2\",\n      \"net\": \"GND\",\n      \"header\": \"J1.1\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 36,\n      \"name\": \"VDD_2\",\n      \"net\": \"3V3\",\n      \"header\": \"J1.2\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 42,\n      \"name\": \"PB6\",\n      \"net\": \"I2C1_SCL\",\n      \"header\": \"J1.3\",\n      \"role\": \"I2C1_SCL\"\n    },\n    {\n      \"pin\": 43,\n      \"name\": \"PB7\",\n      \"net\": \"I2C1_SDA\",\n      \"header\": \"J1.4\",\n      \"role\": \"I2C1_SDA\"\n    },\n    {\n      \"pin\": 47,\n      \"name\": \"VSS_3\",\n      \"net\": \"GND\",\n      \"header\": \"J1.1\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 48,\n      \"name\": \"VDD_3\",\n      \"net\": \"3V3\",\n      \"header\": \"J1.2\",\n      \"role\": \"on_dev_board_power_reference\"\n    }\n  ],\n  \"profile\": {\n    \"busy_gpio\": [],\n    \"jp2\": \"1-2\",\n    \"jp3\": \"1-2\",\n    \"oled_candidates_7bit\": [\n      \"0x3C\",\n      \"0x3D\"\n    ],\n    \"sensor_7bit\": \"0x38\"\n  },\n  \"sensor_lines_open\": [],\n  \"current\": {\n    \"state\": \"CHANGE\",\n    \"position\": \"2-3\",\n    \"output\": \"PB0\",\n    \"connected\": \"PA7\",\n    \"reads\": \"PB1\",\n    \"advice\": \"固件仍读 PB1，JP1 已选择 PA7。保留两个下拉输入，仅修改采样端口和位号。\",\n    \"prediction\": {\n      \"result\": \"CP_HIGH_MISMATCH\",\n      \"checks\": 2,\n      \"samples\": [\n        [\n          0,\n          0\n        ],\n        [\n          1,\n          0\n        ]\n      ]\n    },\n    \"patch\": \"--- a/firmware/include/cp_map.h\\n+++ b/firmware/include/cp_map.h\\n@@ -8,5 +8,5 @@\\n #define CP_ALT_PORT GPIOA\\n #define CP_ALT_PIN GPIO_PIN_7\\n-#define CP_IN_PORT GPIOB\\n-#define CP_IN_PIN GPIO_PIN_1\\n+#define CP_IN_PORT GPIOA\\n+#define CP_IN_PIN GPIO_PIN_7\\n #endif\\n\"\n  },\n  \"steps\": []\n}\n"
+        }
+      ]
+    }
+  },
+  "demo": {
+    "title": "四步回环",
+    "note": "第 2、3 步的采样结果相同；把它们区分开来的，是你明确声明的 JP1 位置。",
+    "steps": [
+      {
+        "index": 0,
+        "title": "正常回环",
+        "state": "MATCH",
+        "position": "1-2",
+        "output": "PB0",
+        "connected": "PB1",
+        "reads": "PB1",
+        "advice": "固件与声明接线一致，仍需实测确认。",
+        "prediction": {
+          "result": "CP_PASS",
+          "checks": 10,
+          "samples": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "patch": ""
+      },
+      {
+        "index": 1,
+        "title": "拔下跳帽",
+        "state": "OPEN",
+        "position": "open",
+        "output": "PB0",
+        "connected": null,
+        "reads": "PB1",
+        "advice": "JP1 已声明为断开。先断电检查跳帽和 R3，软件改脚无法接通断路。",
+        "prediction": {
+          "result": "CP_HIGH_MISMATCH",
+          "checks": 2,
+          "samples": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        "patch": ""
+      },
+      {
+        "index": 2,
+        "title": "改脚，旧固件",
+        "state": "CHANGE",
+        "position": "2-3",
+        "output": "PB0",
+        "connected": "PA7",
+        "reads": "PB1",
+        "advice": "固件仍读 PB1，JP1 已选择 PA7。保留两个下拉输入，仅修改采样端口和位号。",
+        "prediction": {
+          "result": "CP_HIGH_MISMATCH",
+          "checks": 2,
+          "samples": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        "patch": "--- a/firmware/include/cp_map.h\n+++ b/firmware/include/cp_map.h\n@@ -8,5 +8,5 @@\n #define CP_ALT_PORT GPIOA\n #define CP_ALT_PIN GPIO_PIN_7\n-#define CP_IN_PORT GPIOB\n-#define CP_IN_PIN GPIO_PIN_1\n+#define CP_IN_PORT GPIOA\n+#define CP_IN_PIN GPIO_PIN_7\n #endif\n"
+      },
+      {
+        "index": 3,
+        "title": "改脚，新固件",
+        "state": "MATCH",
+        "position": "2-3",
+        "output": "PB0",
+        "connected": "PA7",
+        "reads": "PA7",
+        "advice": "固件与声明接线一致，仍需实测确认。",
+        "prediction": {
+          "result": "CP_PASS",
+          "checks": 10,
+          "samples": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "patch": ""
+      }
+    ]
+  }
+}

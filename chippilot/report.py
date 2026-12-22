@@ -77,7 +77,7 @@ def html(data):
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>ChipPilot 芯航 · 回环分析</title><style>{STYLE.read_text(encoding='utf-8')}</style></head>
 <body><main>
-<header><strong><em>CP</em> ChipPilot 芯航</strong><small>F103 BASE　/　R1　·　v0.1</small></header>
+<header><strong><em>CP</em> ChipPilot 芯航</strong><small>F103 BASE　/　R1　·　v0.2</small></header>
 <h1>GPIO 回环分析</h1>
 <p>STM32F103C8T6　·　{len(data['components'])} 个底板器件　·　离线推演，未经实物验证</p>
 <div class="{'tabs' if buttons else 'single'}">{''.join(buttons)}{panels}</div>

@@ -28,7 +28,7 @@ class Firmware:
 
     def render(self):
         lines = ["#ifndef CP_MAP_H", "#define CP_MAP_H",
-                 "/* ChipPilot v0.1 / STM32F103C8T6 / review before use */"]
+                 "/* ChipPilot v0.2 / STM32F103C8T6 / review before use */"]
         for key, pin in (("OUT", self.output), ("DEFAULT", self.default),
                          ("ALT", self.alternate), ("IN", self.active)):
             lines.extend([f"#define CP_{key}_PORT GPIO{pin[1]}",

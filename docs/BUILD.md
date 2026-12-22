@@ -2,6 +2,8 @@
 
 所有命令从解压后的项目根目录运行。离线分析只需 Python 3.10+ 标准库。下面的编译步骤使用本机已有工具，没有自动安装或下载过程。
 
+v0.2 的聊天工作台不需要编译：直接打开 `examples/chat/index.html` 即可。修改聊天层源码后的重建与测试见文末第 4 节。
+
 ## 1. 主机测试
 
 ```powershell
@@ -54,3 +56,19 @@ while (1) {
 每次 CP_Poll 最多采一次。每个电平至少保持 50 ms，低高交替共 10 次，首次失配或结束后输出回到低。`cp_result` 依次编码为 0 空闲、1 运行、2 通过、3 低电平失配、4 高电平失配。`cp_checks` 包含失配的那次采样。再次调用 `CP_Start()` 可重测。
 
 如需探测 I²C，在现有工程中启用并初始化 I²C1，再加入 `cp_i2c.c` 和 `cp_i2c.h`。例如 `CP_CheckAddress(&hi2c1, 0x38U)` 使用未移位的 7 位地址。不要在中断中调用这项阻塞式检查。
+
+## 4. 重建聊天工作台（v0.2）
+
+聊天页由 v0.1 规则引擎的出参加上对话层源码生成，不需要服务器或前端构建工具。修改 `chippilot/chat_core.js`、`chat_ui.js`、`chat.css`、`chat_template.html` 或规则引擎数据后，重新生成 `examples/chat/index.html` 与 `examples/chat/chat-data.json`：
+
+```powershell
+python -B -m chippilot.chat
+python -B -m chippilot.chat --check
+python -B -m unittest discover -s tests -v
+node --test tests/chat_core.test.js
+```
+
+- 第二条只检查已生成页面是否为最新；`tests/test_chat.py` 也会检查这一点。
+- 第四条需要 Node 18+；只测纯对话核心，不启动浏览器。
+- 页面无外部依赖，修改后双击 `examples/chat/index.html` 或运行 `chat.cmd` 即可查看。
+- 浏览器全流程验证用 Edge headless + CDP 完成（见 [TESTS.md](TESTS.md)）；未随包分发浏览器自动化脚本，也不要求安装 Playwright。
