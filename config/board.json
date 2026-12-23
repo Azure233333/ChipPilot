@@ -1,7 +1,0 @@
-{
-  "busy_gpio": [],
-  "jp2": "1-2",
-  "jp3": "1-2",
-  "oled_candidates_7bit": ["0x3C", "0x3D"],
-  "sensor_7bit": "0x38"
-}
