@@ -88,7 +88,8 @@
           <div class="hero-actions">
             <button class="hero-cta is-primary" id="hero-design" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h7v6h5m0-6h6"/><circle cx="16" cy="15" r="1.5"/></svg>绘图与布线</button>
             <button class="hero-cta" id="hero-reconcile" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6l2 2h9v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1ZM8.5 13l2.5 2.5L16 10"/></svg>导入工程对账</button>
-            <button class="hero-cta" id="hero-demo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5-3.5z" fill="currentColor" stroke="none"/></svg>R1 改脚演示</button>
+            <button class="hero-cta" id="hero-studio" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h8l5 5h5M8 21v-4l6-6"/></svg>PCB 复盘台</button>
+              <button class="hero-cta" id="hero-demo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5-3.5z" fill="currentColor" stroke="none"/></svg>R1 改脚演示</button>
           </div>
         </div>
       </div>
@@ -455,6 +456,8 @@
     <button class="dialog-close" type="button" data-close-dialog aria-label="关闭绘图窗口">×</button>
   </div>
   <div class="dialog-body">
+    <div class="cp-review-link"><div><strong>PCB 复盘台</strong><br><span id="design-studio-tip">离线查看示例，定位网络与引脚，叠加版本差异</span></div>
+      <a id="design-studio" href="../studio/index.html" target="_blank" rel="noopener">打开复盘台 ↗</a></div>
     <p class="design-intro">网表可生成新原理图。已有工程会先复制到独立目录，所有修改只写入副本。</p>
     <div class="design-row">
       <label>选择输入<select id="design-source">
@@ -470,7 +473,7 @@
       </select></label>
     </div>
     <div id="design-local" hidden>
-      <label>本机文件完整路径<input id="design-file" type="text" placeholder="D:\Projects\Board\Board.eprj3" maxlength="1024"></label>
+      <div class="cp-pick"><label>本机文件完整路径<input id="design-file" type="text" placeholder="D:\Projects\Board\Board.eprj3" maxlength="1024"></label><button type="button" class="ai-cancel-btn" data-pick="file" hidden>浏览…</button></div>
       <p>支持嘉立创 JSON、Protel .net、.epro2、.eprj2 或 .eprj3。使用已保存的单板单页工程。新建网表限内置物料，已有工程沿用自带器件。</p>
     </div>
     <div class="design-row">
@@ -481,21 +484,23 @@
       <summary>按 .ioc 自动调整引脚（选填）</summary>
       <p>仅支持 STM32F103C8T6 / LQFP48。按同名 GPIO 标签调整独立引线。改脚与网络改名请分开执行。</p>
       <button type="button" class="ai-cancel-btn" id="design-align-example">载入 PA7 → PB1 示例</button>
-      <label>STM32CubeMX 文件路径<input id="design-ioc" type="text" placeholder="examples/reconcile/firmware/Loopback.ioc" maxlength="1024"></label>
+      <div class="cp-pick"><label>STM32CubeMX 文件路径<input id="design-ioc" type="text" placeholder="examples/reconcile/firmware/Loopback.ioc" maxlength="1024"></label><button type="button" class="ai-cancel-btn" data-pick="ioc" hidden>浏览…</button></div>
     </details>
     <details id="design-routing">
       <summary>PCB 布线规则 · 45° 转弯、功能分区与回流</summary>
       <p>顶层优先。根据网络类别、器件优先级与局部焊盘密度安排顺序。电源先接入去耦电容的电源端，再就近接到芯片。默认 3 轮。DeepLoop 示例规划 5 轮，逐个检查可行方案，可能需要几分钟。</p>
       <p>只允许直行或 45° 转弯，禁止锐角分叉。T 形和交叉接点使用同层、同网络的实心铜倒角。倒角空间不足时淘汰该方案。可在 JSON 里设置 junctionBevel，默认 8 mil。</p>
-      <label>本机规则 JSON 路径（选填）<input id="design-rules" type="text" placeholder="默认使用 config/routing.json" maxlength="1024"></label>
+      <div class="cp-pick"><label>本机规则 JSON 路径（选填）<input id="design-rules" type="text" placeholder="默认使用 config/routing.json" maxlength="1024"></label><button type="button" class="ai-cancel-btn" data-pick="rules" hidden>浏览…</button></div>
       <p>DeepLoop 启用底层专用地铜模式。普通布线也可在规则里设置 <code>referenceOnly</code> 为 true，要求顶层走线、只允许地过孔，并在回读时检查参考铜区和高速信号投影。若没有满足约束的方案会停止。</p>
       <p>默认检查同层平行信号 3W 中心距、跨层交叉正交和近邻平行段。差分组内按指定中心距及长度偏差核验。可设置板边和安装孔净空。</p>
       <p>焊盘和过孔引线自动加泪滴，受控阻抗线和差分线保留原形，空间不足时跳过。25℃、1 oz 载流预设须在规则中指定电流才生效，投板前需核实温升及叠层。</p>
     </details>
     <p id="design-tip">ChipPilot 独立规划路径，嘉立创 CLI 逐段画线。已有 PCB 含布局或布线时停止，避免覆盖。</p>
-    <div class="design-foot"><button class="ai-save-btn" id="design-run" type="button">生成副本并验证</button>
+    <section id="design-pre-result" hidden aria-live="polite"></section>
+    <div class="design-foot"><button class="ai-cancel-btn" id="design-pre" type="button">只读预检</button><button class="ai-save-btn" id="design-run" type="button">生成副本并验证</button>
       <span id="design-status" role="status" aria-live="polite">输出到工程下的 design-runs 文件夹</span></div>
     <div id="design-output" hidden>
+      <a id="design-review" class="cp-review-result" target="_blank" rel="noopener" hidden>复盘当前 PCB · 导出工程包 ↗</a>
       <div id="design-facts"></div><p id="design-check"></p>
       <section id="design-audit" hidden>
         <h3>布线与电气预检</h3>

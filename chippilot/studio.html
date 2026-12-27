@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChipPilot · PCB 复盘台</title><style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.58 "Segoe UI","Microsoft YaHei",sans-serif;color:#193455;background:#edf3fa}
+button,input,select{font:inherit;color:inherit;background:white;border-radius:8px;border:1px solid #ccdae9;padding:8px 12px;max-width:100%}button,select,summary{cursor:pointer}
+button:hover,select:hover,input:hover{border-color:#568cea}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7eb4ff}button:disabled{opacity:.55;cursor:wait}
+button.primary{background:#1163e1;color:white;border-color:#1163e1}button.primary:hover{background:#0958cb}
+header,.row,.bar,.metric,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{background:#081f42;color:#eef7ff;padding:15px 2.3vw;border-bottom:3px solid #2e82fa}
+#refresh{color:#124d91}header b{font-size:19px;letter-spacing:.3px}header span{font:12px Consolas,monospace;color:#7edffc}header select{background:#15355e;color:white;border-color:#3b5782;max-width:min(94vw,420px)}.grow{flex:1}
+.logo{width:35px;height:35px;color:#83eeff}main{max-width:1950px;margin:auto;padding:20px 2.3vw}
+h1,h2,p{margin:0}h1{font-size:23px}h2{font-size:16px}small,.muted{font-size:12px;color:#607797}#meta{margin:4px 0 15px}
+.bar{gap:1px;background:#dbe6f4;border:1px solid #dbe6f4;border-radius:13px;overflow:hidden}
+.metric{flex:1;min-width:142px;background:white;padding:13px 18px;flex-direction:column;align-items:flex-start;gap:0}
+.metric b{font:bold 23px/1.32 "Segoe UI",sans-serif;letter-spacing:.3px;color:#113d79}
+.wrap{display:grid;grid-template-columns:240px minmax(340px,1fr) 283px;gap:13px;margin-top:15px}
+.panel{background:white;border-radius:13px;border:1px solid #dbe5f2;padding:15px;min-width:0}
+aside,.board{height:clamp(540px,65vh,940px);display:flex;flex-direction:column;gap:10px}
+#list,#details{overflow:auto;scrollbar-width:thin;min-height:0}
+#list button{display:flex;justify-content:space-between;align-items:center;width:100%;margin:0 0 4px;border:1px solid transparent;text-align:left;padding:8px 6px;gap:5px}
+#list button strong{font:600 13px Consolas,monospace;overflow-wrap:anywhere}
+#list button:hover{background:#f3f7fe}#list button[aria-pressed=true]{border-color:#a8c8ff;color:#0754c0;background:#e9f2ff}
+#list small{white-space:nowrap;font-variant-numeric:tabular-nums}.board{background:#091c36;color:#c7d9f8;padding:12px;border-color:#071831}
+.tools{gap:6px}.tools button{background:#112f55;border-color:#315078;padding:5px 9px;font-size:13px}.tools button:hover{color:#91ecff;border-color:#51bbff}
+#drawing{width:100%;height:100%;flex:1;min-height:280px;touch-action:none;background:radial-gradient(#213858 1px,transparent 1px) 0 0/14px 14px;border-radius:6px;cursor:grab}
+#drawing:active{cursor:grabbing}#drawing [data-net]{cursor:pointer}
+.board label{font-size:12px;display:inline-flex;align-items:center;gap:3px}input[type=checkbox]{accent-color:#2288ff;margin:0}
+#details h2{font-size:20px;overflow-wrap:anywhere;color:#0955bb}dl{display:grid;grid-template-columns:1fr auto;gap:7px;margin:13px 0}dt{color:#536d8f}dd{margin:0;text-align:right;overflow-wrap:anywhere;max-width:156px;font-weight:600}
+h3{font-size:14px;margin:16px 0 6px;border-top:1px solid #e3ebf6;padding-top:12px}
+.pin{padding:4px 7px;margin:2px;font:13px Consolas,monospace;color:#0a529e;background:#f1f7ff}
+.callout{font-size:13px;color:#845018;background:#fff5df;border-radius:8px;padding:10px;overflow-wrap:anywhere;margin:7px 0}
+.good{color:#076254;background:#e4f8f2}.notes{margin-top:15px;overflow-wrap:anywhere}.notes summary{font-weight:600;font-size:15px}.notes li{margin:7px 0}footer{padding:15px 0;color:#60738c;font-size:12px}
+#tip{font-size:12px;color:#94b3d9}#msg:empty{display:none}#baseline{max-width:min(80vw,295px)}
+[hidden]{display:none!important}
+@media(max-width:1100px){.wrap{grid-template-columns:214px minmax(300px,1fr)}.info{grid-column:1/-1;height:auto}.bar{display:grid;grid-template-columns:repeat(3,1fr)}.metric{min-width:0}}
+@media(max-width:680px){.wrap{display:flex;flex-direction:column}.board{height:450px;order:-1}.nets{height:300px}.metric{padding:8px}.metric b{font-size:17px}main{padding:12px}header b{font-size:16px}header .grow{display:none}#baseline{width:100%}label[for=baseline]{display:none}h1{font-size:20px}}
+</style></head><body><header>
+<svg class="logo" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="28" height="28" rx="7"/><path d="M4 13h11l6 6h11M13 32v-8l5-5M23 4v7"/><circle cx="23" cy="12" r="2"/><circle cx="12" cy="13" r="2"/></svg>
+<b>ChipPilot</b><span>V0.6</span> PCB 复盘台<div class="grow"></div>
+<select id="jobs" aria-label="切换本机任务或示例"></select><button id="refresh" hidden>刷新任务</button>
+<button id="export" class="primary" hidden>导出工程包</button></header>
+<main><div id="msg" class="callout" role="status"></div>
+<div class="row"><h1 id="name">工程复盘</h1><div class="grow"></div><label for="baseline">对照版本</label><select id="baseline"></select><button id="csv">导出网络表 CSV</button></div>
+<p class="muted" id="meta"></p><div class="bar" id="metrics"></div>
+<div class="wrap"><aside class="panel nets"><div class="row"><h2>网络定位</h2><div class="grow"></div><small id="count"></small></div>
+<input id="search" type="search" placeholder="网络、位号或 U1.19" aria-label="搜索网络或引脚">
+<select id="filter" aria-label="筛选网络"><option value="all">按布线顺序</option><option value="critical">时钟与敏感网</option><option value="power">电源与地</option><option value="long">按长度降序</option><option value="changes">只看有变化的网络</option></select>
+<div id="list"></div></aside>
+<section class="panel board">
+<div class="tools"><button id="fit">整板</button><button id="focus">定位选中</button><button id="clear">取消高亮</button><div class="grow"></div><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button></div>
+<svg id="drawing" role="img" aria-label="PCB 顶视图，点击焊盘或走线定位"></svg>
+<div class="tools" id="layers"></div><div id="tip">滚轮缩放 · 拖动平移 · 点击走线或焊盘定位</div>
+</section>
+<aside class="panel info"><div id="details"></div></aside></div>
+<details class="panel notes" open><summary id="reviewTitle">工程复核</summary><ul id="notes"></ul></details>
+<details class="panel notes"><summary>寻路记录</summary><ol id="runs"></ol></details>
+<footer>来自嘉立创保存并重开的 PCB。长度按走线中心计算，单位 mm。复盘仅用于几何与网络审查，未完成投板签核。</footer></main>
+<script type="application/json" id="payload">/*BOARDS*/</script><script>/*STUDIO_JS*/</script></body></html>

@@ -1,4 +1,4 @@
-/* ChipPilot 芯航 v0.5 — reconciliation + chat + hardware bridge UI. All content escapes before markup. */
+/* ChipPilot 芯航 v0.6 — reconciliation + chat + hardware bridge UI. All content escapes before markup. */
 (function () {
   "use strict";
 
@@ -1809,7 +1809,7 @@
       }
     }
     return {
-    product: "ChipPilot 芯航 v0.5",
+    product: "ChipPilot 芯航 v0.6",
       jp1: v.jp1,
       firmware: v.firmware,
       firmwareLabel: v.firmwareLabel,
@@ -3179,6 +3179,65 @@
   const field = name => document.getElementById("design-" + name);
   const designState = field("status"), designRun = field("run");
   let lastDesign = null;
+  const studioLink=field("studio"), pre=field("pre"), result=field("pre-result");
+  if(hardware.live){
+    studioLink.href="/studio";
+    field("studio-tip").textContent="查看历史工程、定位网络、对比版本并下载验证包";
+  }else pre.disabled=true;
+  document.getElementById("hero-studio").onclick=()=>studioLink.click();
+  let revision=0;
+  function invalidateDesign(){
+    revision++;
+    result.hidden=true;
+    field("output").hidden=true;
+  }
+  designDialog.addEventListener("input",e=>{if(!e.target.readOnly)invalidateDesign()});
+  field("align-example").addEventListener("click",invalidateDesign);
+  if(hardware.live)for(const btn of designDialog.querySelectorAll("[data-pick]")){
+    btn.hidden=false;
+    btn.onclick=async()=>{
+      const ticket=++revision,kind=btn.dataset.pick;
+      const controls=[...designDialog.querySelectorAll("[data-pick]"),pre,designRun];
+      controls.forEach(c=>c.disabled=true);
+      designState.textContent="请在本机窗口选择文件…";
+      try{
+        const resp=await fetch("/api/design/pick/"+kind,{method:"POST",headers:{"X-ChipPilot-Token":hardware.token}});
+        const r=await resp.json();
+        if(ticket!==revision){designState.textContent="输入已改变，保留当前内容";return}
+        if(!resp.ok)throw Error(r.error||"选择失败");
+        if(r.path){field(kind).value=r.path;invalidateDesign()}
+        designState.textContent=r.path?"已选择文件，可先只读预检":"已取消选择";
+      }catch(err){designState.textContent=err.message}
+      finally{controls.forEach(c=>c.disabled=false)}
+    };
+  }
+  pre.onclick=async()=>{
+    const clean=id=>field(id).value.trim().replace(/^"|"$/g,"");
+    const source=field("source").value==="local"?clean("file"):field("source").value;
+    if(field("source").value==="local"&&!source){designState.textContent="请填写本机工程路径";return}
+    const from=clean("from"),to=clean("to"),route=field("mode").value==="pcb";
+    const ticket=++revision;
+    pre.disabled=true;result.hidden=true;designState.textContent="只读检查文件和规则…";
+    try{
+      const resp=await fetch("/api/design/preflight",{method:"POST",headers:{
+        "Content-Type":"application/json","X-ChipPilot-Token":hardware.token},
+        body:JSON.stringify({source,route,rename:from||to?[from,to]:null,ioc:clean("ioc"),rules:route?clean("rules"):""})});
+      const r=await resp.json();
+      if(ticket!==revision)return;
+      if(!resp.ok)throw Error(r.error||"预检失败");
+      result.replaceChildren();
+      for(const row of r.checks){
+        const line=document.createElement("div");line.dataset.level=row.level;
+        const head=document.createElement("strong");
+        head.textContent=({pass:"通过",warn:"提示",stop:"阻断"})[row.level]+" · "+row.title;
+        line.append(head,document.createTextNode(row.detail));result.append(line);
+      }
+      result.hidden=false;
+      result.scrollIntoView({block:"center"});
+      designState.textContent=r.ready?"可启动生成，实际连通和 DRC 待验证":"请先处理阻断项";
+    }catch(e){if(ticket===revision)designState.textContent=e.message}
+    finally{pre.disabled=designRun.disabled}
+  };
   function designFields() {
     const local = field("source").value === "local", pcb = field("mode").value === "pcb";
     field("local").hidden = !local;
@@ -3303,7 +3362,8 @@
     if (Boolean(from)!==Boolean(to)) { designState.textContent = "请同时填写原网络名和新名称。"; return; }
     const route = field("mode").value === "pcb";
     const headers = {"Content-Type":"application/json","X-ChipPilot-Token":hardware.token};
-    const controls = [...designDialog.querySelectorAll("select, input:not([readonly]), #design-align-example"),designRun];
+    revision++;
+    const controls = [pre,...designDialog.querySelectorAll("select, input:not([readonly]), #design-align-example, [data-pick]"),designRun];
     controls.forEach(el=>el.disabled=true);
     const started = Date.now();
     designState.textContent="准备独立工程…";
@@ -3320,6 +3380,9 @@
       if (!response.ok || !data.ok) throw Error(data.error || "生成失败");
       const r = lastDesign = data.result;
       designState.textContent = r.status==="checked" ? "已重开验证 · 本地检查通过" : "已生成 · 请复核报告";
+      const task=r.directory.split(/[\\/]/).pop();
+      field("review").hidden=!r.geometryVerified;
+      field("review").href="/studio#"+encodeURIComponent(task);
       showDesignAudit(r);
       field("path").value=r.project;
       field("output").dataset.status=r.status;

@@ -187,7 +187,7 @@ def align_gpio(ioc, exported, expected):
         raise ValueError("未找到与网络名称完全一致的 GPIO 标签")
     return moves
 
-def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=DEFAULT_OUT, progress=None):
+def _prepare(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=DEFAULT_OUT, progress=None):
     source = Path(source).expanduser().resolve(strict=True)
     ext=source.suffix.lower()
     if not source.is_file() or ext not in (".json",".net",".netlist",".epro2",".eprj3",".eprj2"):
@@ -217,6 +217,13 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
     files = _files(source)
     if sum(f.stat().st_size for f in files)>200*1024*1024:
         raise ValueError("源工程超过 200 MiB")
+    return source,ioc,rules,cfg,output,files
+
+
+def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=DEFAULT_OUT, progress=None):
+    source,ioc,rules,cfg,output,files=_prepare(source,route=route,rename=rename,ioc=ioc,rules=rules,output=output)
+    ext=source.suffix.lower()
+    new=ext in (".json",".net",".netlist")
     before = {f:digest(f) for f in files}
     if rules:
         before[rules]=digest(rules)
@@ -435,6 +442,9 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
         report["status"]="review" if (report["schematicDRC"] or report.get("pcbDRC")
             or report.get("unrouted") or report.get("screening",{}).get("warnings")
             or (not new and not route)) else "checked"
+        if route:
+            from .studio import snapshot, save_review
+            save_review(job/"review.html",snapshot(job,report))
         step("回读完成")
         return report
     except Exception as exc:
@@ -443,6 +453,13 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
     finally:
         report["originalUnchanged"]=all(f.is_file() and digest(f)==v for f,v in before.items())
         store(job/"report.json",report)
+        if report["originalUnchanged"] and report.get("status") in ("checked","review") and route:
+            from .studio import seal
+            try:
+                seal(job,report)
+            except (ValueError,OSError) as exc:
+                report.update(deliveryError=str(exc),status="review")
+                store(job/"report.json",report)
         if not report["originalUnchanged"]:
             raise RuntimeError("运行期间源文件发生变化，请检查源目录")
 
@@ -450,6 +467,7 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
 def main():
     ap=argparse.ArgumentParser(description="ChipPilot 本地工程副本绘图与走线")
     ap.add_argument("source",nargs="?",default=str(DEMO))
+    ap.add_argument("--preflight", action="store_true", help="只读检查输入与本机环境")
     ap.add_argument("--out",default=str(DEFAULT_OUT))
     ap.add_argument("--schematic-only",action="store_true")
     ap.add_argument("--rules",help="本地 JSON 布线规则覆盖文件")
@@ -457,6 +475,12 @@ def main():
     ap.add_argument("--rename",nargs=2,metavar=("FROM","TO"))
     args=ap.parse_args()
     try:
+        if args.preflight:
+            from .preflight import inspect
+            result=inspect(args.source,route=not args.schematic_only,rename=args.rename,
+                           ioc=args.ioc,rules=args.rules,output=args.out)
+            print(json.dumps(result,ensure_ascii=False,indent=2))
+            return 0 if result["ready"] else 1
         report=build(args.source,output=args.out,rules=args.rules,ioc=args.ioc,rename=args.rename,route=not args.schematic_only,
                      progress=lambda msg:print(msg,flush=True))
     except Exception as exc:
@@ -465,7 +489,10 @@ def main():
     print("工程",report["project"],"\n报告",Path(report["directory"])/"report.json")
     print("网络",report["nets"],"引脚",report["pins"],"飞线",report.get("unrouted","未检查"),
           "状态",report["status"])
+    if report.get("deliveryError"):
+        print("交付封装失败",report["deliveryError"])
     if "screening" in report:
+        print("离线复盘",Path(report["directory"])/"review.html")
         s=report["screening"]
         print("候选轮次",report["selected"],"铜线总长 %.2f mm"%(report["layoutAudit"]["length"]*.0254),
               "过孔",report["vias"],"电气预检",Path(report["directory"])/"engineering.json")

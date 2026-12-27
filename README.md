@@ -1,8 +1,16 @@
-# ChipPilot 芯航 v0.5
+# ChipPilot 芯航 v0.6
 
 ChipPilot 从网表生成可编辑的嘉立创原理图，也可以读取已有工程，在独立副本中修改网络或按 STM32CubeMX 配置调整引脚。生成 PCB 时，ChipPilot 自己计算布局、铜线路径和过孔，嘉立创 EDA 专业版 CLI 负责绘图、保存、导出和检查。**全程不调用嘉立创自动布线。**
 
-## 本次布线更新
+## v0.6 工程预检与 PCB 复盘
+
+**首次体验**　解压后双击 [studio.cmd](studio.cmd)，或直接打开 [离线复盘台](examples/studio/index.html)。无需 Python、嘉立创、串口或联网。选择 DeepLoop，输入 `U1.19` 后按回车，点击“定位选中”。选择“DeepLoop · 整理前”作对照，在“只看有变化的网络”中查看 `LED_RUN`。粉色虚线为对照走线。点击“导出网络表 CSV”保存逐网数据。
+
+**处理自己的工程**　安装 Python 3.10+ 和嘉立创 EDA 专业版后双击 [chat.cmd](chat.cmd)。进入“绘图与布线”，选择本机工程，通过“浏览…”选择文件，或直接粘贴路径。先点“只读预检”，确认后点“生成副本并验证”。完成后打开当前 PCB 复盘页，可从右上角导出工程 ZIP。
+
+**交付给队友**　完整解压工程 ZIP，按“先读我.txt”打开嘉立创工程。直接打开 `review.html` 可在离线状态下查看当前板。校验、兼容范围、版本差异与复核项见 [v0.6 使用指南](docs/STUDIO.md)。
+
+## 自主布线与验收
 
 [查看扩展口、供电与 SPI 回流对照](examples/design-demo-complex/expected/return.html) · [逐一查看泪滴与接点倒角](examples/design-demo-complex/expected/copper.html) · [规则说明](docs/ROUTING.md)
 

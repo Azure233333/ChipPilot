@@ -2,7 +2,7 @@
 setlocal
 pushd "%~dp0" || exit /b 2
 
-rem ChipPilot v0.5: start the local reconciliation / hardware bridge and open the chat workspace.
+rem ChipPilot v0.6: start the local reconciliation / hardware bridge and open the chat workspace.
 rem The live bridge only listens on 127.0.0.1. It never flashes firmware.
 where python >nul 2>nul
 if errorlevel 1 (
@@ -14,7 +14,7 @@ if errorlevel 1 (
 )
 
 echo.
-echo  ChipPilot v0.5 - schematic design + routing + reconciliation
+echo  ChipPilot v0.6 - schematic design + routing + reconciliation
 echo  - Listens on 127.0.0.1 only; press Ctrl+C to stop.
 echo  - Design uses the local JLCEDA Pro CLI. No hardware is required.
 echo  - Only optional serial tests need the v0.3 firmware and USB-TTL wiring.

@@ -1,4 +1,4 @@
-"""Build the offline, chat-style ChipPilot v0.5 workspace.
+"""Build the offline, chat-style ChipPilot v0.6 workspace.
 
 The v0.1 rule engine stays the single source of truth for wiring analysis,
 simulation and HAL proposals.  This module packages its results as JSON and
@@ -255,7 +255,7 @@ def write_demo(out_dir: Path = CHAT_DIR, check: bool = False) -> list[Path]:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="构建 ChipPilot v0.5 工程对账与 R1 改脚实证演示")
+    parser = argparse.ArgumentParser(description="构建 ChipPilot v0.6 工程对账与 R1 改脚实证演示")
     parser.add_argument("--out", type=Path, default=CHAT_DIR, help="输出目录（默认 examples/chat）")
     parser.add_argument("--check", action="store_true", help="只检查已生成的演示是否为最新")
     args = parser.parse_args(argv)

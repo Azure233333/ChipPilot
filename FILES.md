@@ -1,9 +1,13 @@
-# ChipPilot 芯航 v0.5 文件清单
+# ChipPilot 芯航 v0.6 文件清单
 
 运行与验收见 [README.md](README.md)。本版增加以下设计文件，后半部分保留 v0.4 文件说明和历史数量。
 
 | 文件 | 用途 |
 | --- | --- |
+| [studio.cmd](studio.cmd) / [examples/studio/](examples/studio/) | 离线复盘示例与启动入口 |
+| [chippilot/preflight.py](chippilot/preflight.py) / [chippilot/file_picker.py](chippilot/file_picker.py) | 文件选择与输入预检 |
+| [chippilot/studio.py](chippilot/studio.py) / [交互界面](chippilot/studio.js) / [页面](chippilot/studio.html) | 历史任务、网络查找、对比、校验和交付包 |
+| [tests/test_studio.py](tests/test_studio.py) | 13 项离线回归测试 |
 | [design.cmd](design.cmd) / [chippilot/design.py](chippilot/design.py) | 从命令行新建工程、修改副本、比对网络及走线、导出报告 |
 | [chippilot/eda_source.py](chippilot/eda_source.py) / [hardware/r1-parts.json](hardware/r1-parts.json) | 根据网表组装符号及封装，转换单页设计流 |
 | [chippilot/eda/](chippilot/eda/) | CLI 会话公用逻辑、绘图、摆件、写线、检查和预览 |

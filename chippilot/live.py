@@ -1,4 +1,4 @@
-"""Localhost bridge for ChipPilot v0.5's engineering reconciliation + live hardware chat.
+"""Localhost bridge for ChipPilot v0.6's engineering reconciliation + live hardware chat.
 
 Serves the single-file chat workspace plus a small token-protected JSON API
 that talks to the serial link (chippilot.hardware).  The page can still be
@@ -32,7 +32,7 @@ from . import hardware
 from . import project_review
 from . import reconcile
 from . import lceda
-from . import design
+from . import design, preflight, studio, file_picker
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "examples" / "chat" / "index.html"
@@ -172,6 +172,33 @@ def make_handler(state: LiveState, index_path: Path = INDEX, verbose: bool = Fal
                     "ok": True, "app": "chippilot", "version": __version__, "live": True,
                     "ai": state.ai_config.public() if state.ai_config else {"enabled": False},
                 })
+                return
+            if path == "/studio":
+                boards=studio.load(ROOT/"examples/studio/boards.json")
+                self._send(200,studio.page(boards,state.token).encode("utf8"),
+                           "text/html; charset=utf-8",{"X-Frame-Options":"DENY"})
+                return
+            if path.startswith("/api/studio/"):
+                if not self._authorized():
+                    self._send_json(403,{"error":"请从当前本机工作台重新进入"})
+                    return
+                try:
+                    if path=="/api/studio/history":
+                        self._send_json(200,studio.history(design.DEFAULT_OUT))
+                        return
+                    action,job_id=path[len("/api/studio/"):].split("/")
+                    job=studio.resolve_job(design.DEFAULT_OUT,job_id)
+                    if action=="board":
+                        report=studio.verify(job)
+                        self._send_json(200,studio.snapshot(job,report))
+                    elif action=="bundle":
+                        data=studio.bundle(job)
+                        self._send(200,data,"application/zip",{
+                            "Content-Disposition":f'attachment; filename="{job_id}.zip"'})
+                    else:
+                        raise ValueError("未知复盘操作")
+                except (OSError,ValueError,KeyError,TypeError,AttributeError,IndexError) as exc:
+                    self._send_json(400,{"error":str(exc)[:350] or "读取任务失败"})
                 return
             if path == "/api/design/status":
                 if not self._authorized():
@@ -527,7 +554,7 @@ def make_handler(state: LiveState, index_path: Path = INDEX, verbose: bool = Fal
                 return
             self._send_json(200, {"ok": True, "result": result})
 
-        def _handle_design(self):
+        def _handle_design(self,check_only=False):
             if not self._authorized():
                 self._send_json(403, {"ok":False,"error":"missing or bad token"})
                 return
@@ -556,6 +583,11 @@ def make_handler(state: LiveState, index_path: Path = INDEX, verbose: bool = Fal
                     src=ROOT/src
             except (ValueError, TypeError) as exc:
                 self._send_json(400, {"ok":False,"error":str(exc)})
+                return
+            if check_only:
+                checks=preflight.inspect(src,route=body["route"],ioc=ioc or None,
+                                         rules=rules or None,rename=body.get("rename"))
+                self._send_json(200,checks)
                 return
             if not design.LOCK.acquire(blocking=False):
                 self._send_json(409, {"ok":False,"error":"设计任务进行中，请稍后再试"})
@@ -597,6 +629,20 @@ def make_handler(state: LiveState, index_path: Path = INDEX, verbose: bool = Fal
                 return
             if path == "/api/project/reconcile":
                 self._handle_project_reconcile()
+                return
+            if path.startswith("/api/design/pick/"):
+                if not self._authorized():
+                    self._send_json(403,{"error":"missing or bad token"})
+                    return
+                try:
+                    kind=path[len("/api/design/pick/"):]
+                    result=file_picker.pick(kind)
+                    self._send_json(200,{"path":result})
+                except ValueError as exc:
+                    self._send_json(400,{"error":str(exc)})
+                return
+            if path == "/api/design/preflight":
+                self._handle_design(check_only=True)
                 return
             if path == "/api/design/build":
                 self._handle_design()
@@ -697,7 +743,7 @@ def create_server(http_port: int = 8765, serial_port: str | None = None, include
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="启动 ChipPilot v0.5 本地工程对账与实物桥工作台")
+    parser = argparse.ArgumentParser(description="启动 ChipPilot v0.6 本地工程对账与实物桥工作台")
     parser.add_argument("--http-port", type=int, default=8765, help="本地 HTTP 端口（默认 8765；0 表示自动选择）")
     parser.add_argument("--serial-port", help="串口或 pyserial URL（例如 COM5 / socket://127.0.0.1:9401）；不填则自动扫描 USB 串口")
     parser.add_argument("--all-ports", action="store_true", help="检测时把蓝牙等串口也纳入尝试（默认跳过）")

@@ -170,7 +170,7 @@ def _write_project(folder,page,sch,pcb,library,imported=False):
 
 
 
-def unpack_archive(source,folder):
+def archive_parts(source):
     """Translate a single-board V3 archive into an independent EPRJ3 project.
 
     Only design record streams are read. ZIP entry names are never extracted.
@@ -196,10 +196,17 @@ def unpack_archive(source,folder):
                     target=docs[kind]=[]
                 elif kind in ("CONFIG","PANEL"):
                     target=None
+                elif kind=="BLOB":
+                    raise ValueError("归档含 BLOB 附件，不能无损转为独立工程。请在嘉立创中打开原件，另存为本地 .eprj3 后选择新工程，保留同级 sch 和 pcb 文件夹。")
                 else:
                     raise ValueError("不支持的归档文档 "+kind)
             if target is not None:
                 target.append([h,t])
     if not all(k in docs for k in ("SCH_PAGE","SCH","PCB","BOARD")):
         raise ValueError("归档缺少完整原理图或 PCB 文档")
+    return docs,library
+
+
+def unpack_archive(source,folder):
+    docs,library=archive_parts(source)
     return _write_project(folder,docs["SCH_PAGE"],docs["SCH"],docs["PCB"],library,True)
