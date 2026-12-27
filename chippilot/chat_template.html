@@ -83,10 +83,11 @@
         </svg>
         <div class="chat-head-copy">
           <div class="workspace-label"><span class="pulse-bars" aria-hidden="true"></span> STM32 <i>/</i> 硬件设计工作台</div>
-          <h1>从网表到原理图，再检查固件引脚</h1>
-          <p class="hero-lead">用嘉立创 CLI 绘制原理图，由 ChipPilot 规划双层走线。所有改动都保存在副本中。</p>
+          <h1>说出你的想法，生成 STM32 工程</h1>
+          <p class="hero-lead">从原理图、采购清单到 Keil 5 代码，先看方案，再在本机生成。</p>
           <div class="hero-actions">
-            <button class="hero-cta is-primary" id="hero-design" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h7v6h5m0-6h6"/><circle cx="16" cy="15" r="1.5"/></svg>绘图与布线</button>
+            <button class="hero-cta is-primary" id="hero-idea" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4Z"/></svg>想法建工程</button>
+            <button class="hero-cta" id="hero-design" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h7v6h5m0-6h6"/><circle cx="16" cy="15" r="1.5"/></svg>绘图与布线</button>
             <button class="hero-cta" id="hero-reconcile" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6l2 2h9v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1ZM8.5 13l2.5 2.5L16 10"/></svg>导入工程对账</button>
             <button class="hero-cta" id="hero-studio" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h8l5 5h5M8 21v-4l6-6"/></svg>PCB 复盘台</button>
               <button class="hero-cta" id="hero-demo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5-3.5z" fill="currentColor" stroke="none"/></svg>R1 改脚演示</button>
@@ -101,7 +102,7 @@
       <div class="composer-wrap">
         <form class="composer" id="composer" autocomplete="off">
           <label class="sr-only" for="chat-input">给芯航发消息</label>
-          <textarea id="chat-input" rows="1" maxlength="500" placeholder="比如：JP1 改到 2-3 了，帮我看看…" spellcheck="false"></textarea>
+          <textarea id="chat-input" rows="1" maxlength="500" placeholder="比如，我想做一个超过 30 度亮灯的温度计…" spellcheck="false"></textarea>
           <button class="send-btn" id="send-btn" type="submit" aria-label="发送消息" title="发送（Enter）">
             <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
@@ -302,7 +303,7 @@
         <li>未检测实物时，推演以你声明的 JP1 和理想下拉模型为前提，<b>不是示波器实测</b>；失配本身分不出断路、虚焊还是改脚。</li>
         <li><b>台架记录</b>　2026-12-22 在 F103 上验证了 v0.3 串口固件的 PB0 → 1 kΩ → PB1 等效回环。R1 底板、真实 JP1 和 PA7 接线仍需实测。当前页面的结果以本次串口回读为准。</li>
         <li>「连接诊断」只枚举设备。「检测实物」会切换 PB0 电平扫描接线，「运行实测」还会启动回环。操作前请确认接线。查看上次结果可直接输入「上次实测」。</li>
-        <li>规则推演由本地规则引擎驱动，<b>默认不调用模型、不访问外网</b>；只有运行 <code>chat.cmd</code>（本机 127.0.0.1 实物桥）并主动使用 AI 解释、接口测试或 AI 辅助布线时，页面才会通过本机桥访问你配置的 AI 服务。对话记录只在当前页面，刷新后重置。</li>
+        <li>规则推演由本地规则引擎驱动，<b>默认不调用模型、不访问外网</b>；只有运行 <code>chat.cmd</code>（本机 127.0.0.1 实物桥）并主动使用 AI 解释、想法建工程的 AI 规划、接口测试或 AI 辅助布线时，页面才会通过本机桥访问你配置的 AI 服务。对话记录只在当前页面，刷新后重置。</li>
       </ul>
     </div>
     <div class="dialog-foot">
@@ -447,6 +448,52 @@
       <button class="ai-save-btn" id="lceda-open-reconcile" type="button">打开工程对账</button>
       <button class="ai-cancel-btn" type="button" data-close-dialog>关闭</button>
     </div>
+  </div>
+</dialog>
+
+<dialog class="dialog" id="idea-dialog" aria-labelledby="idea-heading">
+  <div class="dialog-top">
+    <div><span class="eyebrow">CHIPPILOT　/　IDEA LAB</span><h2 id="idea-heading">用一句话设计电路</h2></div>
+    <button class="dialog-close" type="button" data-close-dialog aria-label="关闭想法建工程">×</button>
+  </div>
+  <div class="dialog-body">
+    <div class="idea-ribbon"><strong>STM32F103C8T6</strong>　·　外接稳压 3.3 V　·　SWD 下载
+      <div>CubeMX 配置　 /　嘉立创原理图　 /　立创商城清单　 /　Keil 5 程序</div>
+    </div>
+    <div class="idea-row"><label for="idea-text"><b>你想做什么？</b></label>
+      <button id="idea-settings" type="button">连接或更换 AI ↗</button></div>
+    <textarea id="idea-text" placeholder="例如，每 3 秒测一次温湿度，通过串口输出，超过 30 度就亮灯。" rows="3" maxlength="600"></textarea>
+    <div class="idea-examples">
+      <button data-example="每3秒测温湿度，温度超过30度亮灯，串口显示结果">温度提醒</button>
+      <button data-example="每5秒测温湿度，湿度超过70%亮灯，串口输出">湿度提醒</button>
+      <button data-example="按一次按钮，灯亮10秒，再按重新计时">定时灯</button>
+      <button data-example="按键计数，每次按下翻转指示灯，串口输出次数">按键计数</button>
+      <button data-example="每次按下按钮切换灯的亮灭">按键开关</button>
+      <button data-example="让红灯每2秒闪一次">闪灯</button>
+      <button data-example="每5秒采集温湿度并通过串口输出">温湿度监测</button>
+    </div>
+    <div class="idea-row">
+      <select id="idea-source" aria-label="规划方式"><option value="local">本机规则 · 适合示例</option><option value="api">已连接的 AI</option></select>
+      <button class="go" id="idea-plan">生成方案 →</button>
+    </div>
+    <p id="idea-notice"></p>
+    <section id="idea-preview" hidden>
+      <div class="idea-row"><h3 id="idea-title"></h3><span id="idea-model"></span></div>
+      <div id="idea-desc"></div>
+      <div id="idea-pins"></div>
+      <div class="idea-row"><span>请核对时间、阈值和功能。修改想法后可重新规划。</span><button class="go" id="idea-build">生成整套工程</button></div>
+    </section>
+    <div id="idea-status" role="status" aria-live="polite"></div>
+    <section id="idea-result" hidden>
+      <h3>工程文件已生成</h3>
+      <div id="idea-check"></div>
+      <p id="idea-warn"></p>
+      <div class="idea-examples"><button class="go" id="idea-download">下载完整 ZIP</button><button id="idea-next">交给 PCB 工作台 ↗</button></div>
+      <p>解压后打开 START.html 查看器件、接线与验证步骤。工作目录</p>
+      <code id="idea-path"></code>
+      <img id="idea-image" hidden alt="嘉立创导出的实际原理图">
+    </section>
+    <p>支持上方七种玩法。需要本机 CubeMX、F1 固件包和嘉立创专业版 CLI。Keil ARMCC 5 可选。只创建新工程，采购、制板与烧录由你确认后手动进行。</p>
   </div>
 </dialog>
 

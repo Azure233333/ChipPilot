@@ -381,7 +381,7 @@ def _open_upstream(config: AIConfig, messages, stream: bool, *, routing=False):
     headers = {
         "Content-Type": "application/json",
         "Accept": "text/event-stream" if stream else "application/json",
-        "User-Agent": "ChipPilot/" + "0.8",
+        "User-Agent": "ChipPilot/" + "0.9",
     }
     if config.api_key:
         headers["Authorization"] = "Bearer " + config.api_key

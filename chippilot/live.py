@@ -1,4 +1,4 @@
-"""Localhost bridge for ChipPilot v0.8's engineering reconciliation + live hardware chat.
+"""Localhost bridge for ChipPilot v0.9's engineering reconciliation + live hardware chat.
 
 Serves the single-file chat workspace plus a small token-protected JSON API
 that talks to the serial link (chippilot.hardware).  The page can still be
@@ -27,7 +27,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from . import __version__
-from . import ai
+from . import ai, idea, idea_delivery
 from . import hardware
 from . import project_review
 from . import reconcile
@@ -60,6 +60,7 @@ class LiveState:
         self.last_result = None
         self.last_action = None
         self.design_stage = ""
+        self.idea_files = {}
 
     def bootstrap_script(self) -> str:
         config=self.ai_config
@@ -558,6 +559,60 @@ def make_handler(state: LiveState, index_path: Path = INDEX, verbose: bool = Fal
                 return
             self._send_json(200, {"ok": True, "result": result})
 
+        def _handle_idea(self, action):
+            if not self._authorized():
+                self._send_json(403,{"ok":False,"error":"missing or bad token"})
+                return
+            try:
+                size=int(self.headers.get("Content-Length","0"))
+                if not 0<size<=8192:
+                    raise ValueError("请求长度无效")
+                body=json.loads(self.rfile.read(size),object_pairs_hook=route_ai.unique)
+                if type(body) is not dict:
+                    raise ValueError("请求格式无效")
+                if action=="download":
+                    entry=state.idea_files.get(body.get("id"))
+                    if not entry:
+                        raise ValueError("请从当前会话生成或到 idea-runs 查看历史文件")
+                    archive,digest=entry
+                    if archive.is_symlink() or design.digest(archive)!=digest:
+                        raise ValueError("交付包已改变，请重新生成")
+                    self._send(200,archive.read_bytes(),"application/zip",{
+                        "Content-Disposition":'attachment; filename="ChipIdea.zip"'})
+                    return
+                if action=="plan":
+                    cfg=None
+                    if body.get("source")=="api":
+                        cfg=state.ai_config
+                        if cfg is None or body.get("revision")!=cfg.revision:
+                            raise ValueError("请先检查 AI 接口设置，再重新规划")
+                    elif body.get("source")!="local":
+                        raise ValueError("请选择规划方式")
+                    result=idea.describe(idea.plan(body.get("text"),cfg))
+                    result.update(source=cfg.model if cfg else "本机规则")
+                elif action=="build":
+                    data=idea.validate(body.get("plan"))
+                    if not design.LOCK.acquire(blocking=False):
+                        self._send_json(409,{"ok":False,"error":"本机正在设计，请稍后再试"})
+                        return
+                    try:
+                        result=idea_delivery.build(data,progress=lambda msg:setattr(state,"design_stage",msg))
+                        directory=Path(result["directory"])
+                        archive=directory.parent/"ChipIdea.zip"
+                        handle=secrets.token_hex(16)
+                        state.idea_files[handle]=(archive,design.digest(archive))
+                        result["id"]=handle
+                        if result["preview"]:
+                            result["image"]=base64.b64encode((directory/"schematic.png").read_bytes()).decode("ascii")
+                    finally:
+                        state.design_stage=""
+                        design.LOCK.release()
+                else:
+                    raise ValueError("未知工程操作")
+                self._send_json(200,{"ok":True,"result":result})
+            except (ValueError,TypeError,OSError,RecursionError) as exc:
+                self._send_json(400,{"ok":False,"error":str(exc)[:600] or "想法建工程失败"})
+
         def _handle_route_probe(self):
             if not self._authorized():
                 self._send_json(403,{"ok":False,"error":"missing or bad token"})
@@ -687,6 +742,9 @@ def make_handler(state: LiveState, index_path: Path = INDEX, verbose: bool = Fal
                 except ValueError as exc:
                     self._send_json(400,{"error":str(exc)})
                 return
+            if path.startswith("/api/idea/"):
+                self._handle_idea(path[len("/api/idea/"):])
+                return
             if path == "/api/design/preflight":
                 self._handle_design(check_only=True)
                 return
@@ -792,7 +850,7 @@ def create_server(http_port: int = 8765, serial_port: str | None = None, include
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="启动 ChipPilot v0.8 本地工程对账与实物桥工作台")
+    parser = argparse.ArgumentParser(description="启动 ChipPilot v0.9 本地工程对账与实物桥工作台")
     parser.add_argument("--http-port", type=int, default=8765, help="本地 HTTP 端口（默认 8765；0 表示自动选择）")
     parser.add_argument("--serial-port", help="串口或 pyserial URL（例如 COM5 / socket://127.0.0.1:9401）；不填则自动扫描 USB 串口")
     parser.add_argument("--all-ports", action="store_true", help="检测时把蓝牙等串口也纳入尝试（默认跳过）")

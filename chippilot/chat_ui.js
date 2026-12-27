@@ -1,4 +1,4 @@
-/* ChipPilot 芯航 v0.8 — reconciliation + chat + hardware bridge UI. All content escapes before markup. */
+/* ChipPilot 芯航 v0.9 — reconciliation + chat + hardware bridge UI. All content escapes before markup. */
 (function () {
   "use strict";
 
@@ -1301,6 +1301,11 @@
     if (!text) return;
     input.value = "";
     autoGrow();
+    if (/^(?:建工程|生成工程|想法建工程|我想做|帮我做|我想设计|帮我设计|我要做)/.test(text)) {
+      if(ideaBusy) {input.value=text;autoGrow();openIdea();return}
+      openIdea(text.replace(/^(?:想法建工程|建工程|生成工程)[：:\s]*/,""));
+      return;
+    }
     var aiAsk = aiPrompt(text);
     if (aiAsk) {
       runAiIntent(aiAsk.raw, aiAsk.question, null);
@@ -1810,7 +1815,7 @@
       }
     }
     return {
-    product: "ChipPilot 芯航 v0.8",
+    product: "ChipPilot 芯航 v0.9",
       jp1: v.jp1,
       firmware: v.firmware,
       firmwareLabel: v.firmwareLabel,
@@ -3180,6 +3185,123 @@
       if (files.length) runReconcileFromNetlist(files[0]);
     });
   }
+
+  const ideaField = key => document.getElementById("idea-"+key);
+  let ideaBusy=false, ideaDraft=null, ideaResult=null;
+  function ideaMessage(msg,error=false) {
+    ideaField("status").textContent=msg;
+    ideaField("status").classList.toggle("warning",error);
+  }
+  function ideaNotice(){
+    const api=ideaField("source").value==="api";
+    ideaField("notice").textContent=!hardware.live?"请双击 chat.cmd 启用本机工程助手。":
+      api?(ai.available?"将仅向 "+ai.model+" 发送上面这段想法和功能范围。请勿输入密钥或私人信息。":"请先连接 AI，或使用本机规则。"):
+      "本机按关键词解析示例，不请求 API。自由描述建议选择 AI 规划。";
+    ideaField("plan").disabled=ideaBusy || !hardware.live || (api&&!ai.available);
+  }
+  function ideaReset(){
+    ideaDraft=null;ideaResult=null;
+    ideaField("preview").hidden=ideaField("result").hidden=true;
+    ideaMessage("");ideaNotice();
+  }
+  function openIdea(text){
+    if(!ideaBusy && typeof text==="string"){
+      ideaField("text").value=text;
+      ideaReset();
+    }
+    if(!ideaBusy && !ideaDraft)ideaField("source").value=ai.available?"api":"local";
+    ideaNotice();openDialog(ideaField("dialog"));
+    if(!ideaBusy)ideaField("text").focus();
+  }
+  function ideaLock(active){
+    ideaBusy=active;
+    for(const el of ideaField("dialog").querySelectorAll("button:not([data-close-dialog]),textarea,select"))el.disabled=active;
+    ideaNotice();
+  }
+  async function ideaRequest(action,data){
+    const response=await fetch("/api/idea/"+action,{method:"POST",
+      headers:{"Content-Type":"application/json","X-ChipPilot-Token":hardware.token},body:JSON.stringify(data)});
+    if(action==="download" && response.ok)return await response.blob();
+    const json=await response.json();
+    if(!response.ok||!json.ok)throw Error(json.error||"请检查本机连接");
+    return json.result;
+  }
+  document.getElementById("hero-idea").onclick=()=>openIdea();
+  ideaField("settings").onclick=()=>{
+    closeDialog(ideaField("dialog"));
+    aiDialog.addEventListener("close",()=>{
+      if(!ideaDraft)ideaField("source").value=ai.available?"api":"local";
+      openIdea();
+    },{once:true});
+    openAiSettings();
+  };
+  ideaField("text").oninput=ideaReset;
+  ideaField("source").onchange=ideaReset;
+  for(const b of ideaField("dialog").querySelectorAll("[data-example]"))b.onclick=()=>{
+    ideaField("text").value=b.dataset.example;ideaReset();ideaField("text").focus();
+  };
+  ideaField("plan").onclick=async()=>{
+    if(ideaBusy)return;
+    ideaReset();
+    const text=ideaField("text").value.trim(),source=ideaField("source").value;
+    if(!text)return ideaMessage("先写一句想法，或点选上方示例。",true);
+    ideaLock(true);ideaMessage(source==="api"?"正在请 AI 理解功能与参数…":"正在解析功能…");
+    try{
+      const draft=await ideaRequest("plan",{text,source,revision:ai.revision});
+      ideaDraft=draft;
+      ideaField("title").textContent=draft.title;
+      ideaField("model").textContent=draft.source;
+      ideaField("desc").textContent=draft.behavior+"。";
+      ideaField("pins").replaceChildren(...draft.pins.map(p=>{
+        const cell=document.createElement("div"),port=document.createElement("b");
+        port.textContent=p.port;cell.append(port,"  "+p.use);return cell;
+      }));
+      ideaField("preview").hidden=false;ideaMessage("");
+      ideaField("preview").scrollIntoView({block:"nearest"});
+    }catch(e){ideaMessage(e.message,true)}
+    finally{ideaLock(false)}
+  };
+  ideaField("build").onclick=async()=>{
+    if(ideaBusy||!ideaDraft)return;
+    ideaLock(true);ideaField("result").hidden=true;
+    ideaMessage("正在启动本机工具，生成可能需要几分钟…");
+    ideaField("status").scrollIntoView({block:"nearest"});
+    const poll=setInterval(async()=>{
+      try{
+        const r=await fetch("/api/design/status",{headers:{"X-ChipPilot-Token":hardware.token}});
+        const data=await r.json();
+        if(ideaBusy&&data.stage)ideaMessage(data.stage);
+      }catch(_){}
+    },1500);
+    try{
+      const r=await ideaRequest("build",{plan:ideaDraft.plan});
+      ideaResult=r;
+      ideaField("path").textContent=r.directory;
+      ideaField("check").textContent=r.nets+" 个网络 · "+r.connections+" 个接点已核对 · "+r.groups+" 种物料共 "+r.parts+" 件。"+r.build.note+"。";
+      ideaField("warn").textContent=r.review+"。请复核电容、LED 极性和焊盘。当前 PCB 为空，尚未实测。";
+      ideaField("image").hidden=!r.image;
+      if(r.image)ideaField("image").src="data:image/png;base64,"+r.image;
+      ideaField("result").hidden=false;ideaMessage("");
+      ideaField("result").scrollIntoView({block:"start"});
+    }catch(e){ideaMessage(e.message,true)}
+    finally{clearInterval(poll);ideaLock(false)}
+  };
+  ideaField("download").onclick=async()=>{
+    try{
+      const blob=await ideaRequest("download",{id:ideaResult.id});
+      const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ChipIdea-"+ideaResult.plan.mode+".zip";
+      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    }catch(e){ideaMessage(e.message,true)}
+  };
+  ideaField("next").onclick=()=>{
+    if(!ideaResult)return;
+    closeDialog(ideaField("dialog"));
+    field("source").value="local";field("source").dispatchEvent(new Event("change"));
+    field("file").value=ideaResult.project;
+    for(const k of ["from","to","ioc","rules"])field(k).value="";
+    field("mode").value="pcb";field("ai").checked=false;
+    openDesign();
+  };
 
   // No design jobs are triggered by chat or model output.
   const designDialog = document.getElementById("design-dialog");

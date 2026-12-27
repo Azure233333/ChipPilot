@@ -20,7 +20,7 @@ class ChatBundleTests(unittest.TestCase):
     def test_meta_and_schema(self):
         m = self.data["meta"]
         self.assertEqual(self.data["schema"], "chippilot.chat/1")
-        self.assertEqual(m["version"], "v0.8")
+        self.assertEqual(m["version"], "v0.9")
         self.assertEqual(m["edition"], "副本设计 + 工程对账版")
         self.assertEqual(m["part"] if "part" in m else self.data["board"]["part"], "STM32F103C8T6")
         self.assertIn("离线推演", m["status"])
@@ -156,7 +156,7 @@ class ShippedChatTests(unittest.TestCase):
         self.assertEqual(self.html.count("</script>"), 3)
         self.assertIn("ChipPilotChatCore", self.html)
         self.assertIn("cp-data", self.html)
-        self.assertIn("v0.8", self.html)
+        self.assertIn("v0.9", self.html)
         self.assertLess(len(self.html.encode("utf-8")), 400_000)
 
     def test_embedded_data_cannot_break_out_of_the_json_script(self):

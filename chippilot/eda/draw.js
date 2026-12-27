@@ -42,6 +42,15 @@ if (cfg.pins) {
     for (const [line,net] of lines) {
         if (!await wire.create(line,net)) throw Error("绘制网络失败 "+net);
     }
+    if (cfg.idea) {
+        const sections=[[55,48,"01    STM32F103C8T6    /    HSI 8 MHz"],[510,48,"02    3V3 IN    /    SWD"+(cfg.pins.J3?"    /    UART":"")],[855,48,"03    BOOT    /    RESET"],
+            [55,450,"04    INPUT CAP    /    VDD DECOUPLING"],[55,605,"05    STATUS LED"],[680,605,"06    VDDA FILTER"]];
+        sections.push([225,571,"10 uF"],[825,701,"10 uF"]);
+        if(cfg.pins.U2)sections.push([55,772,"07    AHT20    /    I2C1    /    3V3"]);
+        if(cfg.pins.SW1)sections.push([55,772,"07    USER KEY    /    ACTIVE LOW"]);
+        for (const [x,y,label] of sections)
+            await eda.sch_PrimitiveText.create(x,-y,label,0,"#245C85","Arial",14,true,false,false,1);
+    }
     if (cfg.r1) {
         for (const [y,label] of [[-72,"01   I2C  /  DISPLAY & PULL-UPS"],[-324,"02   SENSOR  /  ISOLATION"],[-572,"03   LOOPBACK  /  PB0 - R3 - JP1"]])
             await eda.sch_PrimitiveText.create(92,y,label,0,"#245C85","Arial",14,true,false,false,1);

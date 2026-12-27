@@ -1500,3 +1500,29 @@ body {
 #design-plan{margin-top:10px}
 
 #design-strategy .cycle-lines{display:block;border-left:2px solid #5c9aff;padding-left:12px}
+/* Idea Lab */
+#idea-dialog{width:min(790px,calc(100vw - 22px));max-height:91dvh;color:#183564;background:#f8fbff}
+#idea-dialog .dialog-body{font-size:14px;line-height:1.65}
+#idea-dialog .idea-ribbon{background:linear-gradient(110deg,#0a2760,#115bb5);border-radius:15px;color:white;padding:17px 20px;margin:4px 0 18px}
+#idea-dialog .idea-ribbon div{color:#bde6ff;font-size:13px;margin-top:4px}
+#idea-dialog .idea-row,#idea-dialog .idea-examples{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0}
+#idea-dialog .idea-row{justify-content:space-between}
+#idea-dialog textarea,#idea-dialog select,#idea-dialog button:not(.dialog-close){font:inherit;color:#134699;border:1px solid #c9def8;border-radius:10px;padding:7px 12px;background:white}
+#idea-dialog textarea{width:100%;resize:vertical;color:#122c53;padding:12px;font-size:16px;min-height:90px;display:block}
+#idea-dialog button:not(.dialog-close){font-size:13px;font-weight:600}
+#idea-dialog button:not(.dialog-close):hover{border-color:#206aff;background:#ecf5ff}
+#idea-dialog button.go{background:#145beb;color:white;padding:10px 19px;border-color:#145beb}
+#idea-dialog button.go:hover{background:#124bc2}
+#idea-dialog button:disabled{opacity:.55;cursor:default}
+#idea-dialog p,#idea-dialog span{font-size:12.5px;color:#516788;margin:8px 0}
+#idea-preview,#idea-result{background:white;border:1px solid #ccddfa;border-radius:16px;padding:8px 18px;margin:15px 0;scroll-margin-top:82px}
+#idea-dialog h3{margin:8px 0;color:#10387d;font-size:18px}
+#idea-pins{display:grid;grid-template-columns:repeat(auto-fit,minmax(177px,1fr));gap:6px;margin:12px 0}
+#idea-pins div{background:#eff6ff;border-radius:8px;padding:7px;font-size:12px}
+#idea-pins b{color:#0e5adc;display:inline-block;min-width:42px;font:700 13px monospace}
+#idea-status:not(:empty),#idea-result #idea-warn{padding:10px 14px;background:#e6f1ff;border-radius:10px;color:#0b54bf;overflow-wrap:anywhere}
+#idea-status.warning:not(:empty),#idea-result #idea-warn{color:#864208;background:#fff3dc}
+#idea-dialog code{overflow-wrap:anywhere;font-size:12px}
+#idea-image{width:100%;margin-top:12px;border-radius:9px}
+#idea-dialog [hidden]{display:none!important}
+@media(max-width:580px){#idea-dialog .dialog-body{padding:4px 13px 20px}#idea-dialog .idea-ribbon{font-size:12px;padding:12px}#idea-dialog .idea-examples{gap:5px}#idea-dialog .idea-examples button{padding:5px 8px}}

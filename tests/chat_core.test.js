@@ -1,4 +1,4 @@
-// Dialogue core tests for ChipPilot v0.8 (Node 18+; no dependencies).
+// Dialogue core tests for ChipPilot v0.9 (Node 18+; no dependencies).
 // Run from the project root:  node --test tests/chat_core.test.js
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -62,7 +62,7 @@ function viewOf(eng) {
 }
 
 test("bundle covers the six declarations and matches the v0.1 outcomes", () => {
-  assert.equal(data.meta.version, "v0.8");
+  assert.equal(data.meta.version, "v0.9");
   assert.equal(data.schema, "chippilot.chat/1");
   const expected = {
     "1-2|old": ["MATCH", "CP_PASS", 10],

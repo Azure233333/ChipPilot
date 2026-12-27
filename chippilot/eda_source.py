@@ -99,14 +99,17 @@ def complete_text_style(folder):
             sheet.write_bytes(b"".join(records))
 
 
-def generate(path, folder):
+def generate(path, folder, *, idea=False):
     lib = json.loads(PARTS.read_text(encoding="utf8"))
+    if idea:
+        from .idea_board import load_library
+        positions=load_library(lib)
     parts, pins = parse_input(path, lib["catalog"])
     page, sch, pcb = lib["page"], lib["sch"], lib["pcb"]
     is_r1 = set(parts) == set(R1)
     for i,(ref,code) in enumerate(parts.items()):
         symbol = copy.deepcopy(lib["catalog"][code])
-        x,y = R1[ref] if is_r1 else (250+(i%3)*470,250+(i//3)*450)
+        x,y = positions[ref] if idea else R1[ref] if is_r1 else (250+(i%3)*470,250+(i//3)*450)
         parent = _uid()
         prim = symbol["component"]
         prim.update(x=x,y=y,zIndex=i)
@@ -122,10 +125,10 @@ def generate(path, folder):
                     attr[name]+=delta
             page.append([dict(type="ATTR",ticket=len(page)+10,id=_uid()),attr])
         # Preserve explicit NC markers on the two unused AHT20 library pins.
-        if code=="C2757850":
-            for num, suffix, dx in (("1","e5",-35),("6","e25",35)):
+        if idea or code=="C2757850":
+            for num, suffix, dx, dy in symbol.get("locations",(("1","e5",-35,-10),("6","e25",35,-10))):
                 if pins[ref].get(num)=="":
-                    nc = dict(x=x+dx,y=y-10,rotation=0,color=None,fontFamily=None,fontSize=None,
+                    nc = dict(x=x+dx,y=y+dy,rotation=0,color=None,fontFamily=None,fontSize=None,
                               fontWeight=None,italic=None,underline=None,strikeout=None,align="LEFT_BOTTOM",
                               value="yes",keyVisible=False,valueVisible=True,key="NO_CONNECT",fillColor=None,
                               parentId=parent+"-"+suffix,zIndex=len(page),locked=False)

@@ -1,9 +1,17 @@
-# ChipPilot 芯航 v0.8 文件清单
+# ChipPilot 芯航 v0.9 文件清单
 
 运行与验收见 [README.md](README.md)。本版增加以下设计文件，后半部分保留 v0.4 文件说明和历史数量。
 
 | 文件 | 用途 |
 | --- | --- |
+| chippilot/idea.py | 自然语言需求、结构化方案验证与引脚分配 |
+| chippilot/idea_board.py | 生成电路、局部器件库与图纸分区 |
+| chippilot/idea_tools.py | STM32CubeMX 调用与 HAL 配置核验 |
+| chippilot/idea_keil.py | ARMCC 5 独立编译、链接和 HEX 生成 |
+| chippilot/idea_firmware.py | 生成用户应用代码 |
+| chippilot/idea_delivery.py | 回读器件、汇总物料、接线说明与工程打包 |
+| docs/IDEA-LAB.md、docs/IDEA-TESTS.md | 新手指南和复验记录 |
+| tests/test_idea.py、examples/idea | 新增离线回归与网表样例 |
 | [iteration.py](chippilot/iteration.py) 和 [tidy.py](chippilot/tidy.py) | DRC 多轮反馈、逐轮验收、网格直段与转角整理 |
 | [test_iteration.py](tests/test_iteration.py) | 反馈隔离、回流、幂等与几何回归 |
 | [route_ai.py](chippilot/route_ai.py) / [ai.py](chippilot/ai.py) | API 鉴权、编号摘要、策略校验与离线复用 |

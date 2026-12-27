@@ -253,7 +253,7 @@ def _prepare(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, outp
 
 
 def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=DEFAULT_OUT,
-          progress=None, strategy=None):
+          progress=None, strategy=None, idea=False):
     if strategy is not None:
         from .route_ai import Request,Replay
         if not route or not isinstance(strategy,(Request,Replay)):
@@ -281,7 +281,7 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
     try:
         step("准备独立副本")
         if new:
-            project, pins = generate(source,folder)
+            project, pins = generate(source,folder,idea=True) if idea else generate(source,folder)
             _validate(folder)
             expected={(ref,pin):v for ref,items in pins.items() for pin,v in items.items() if v}
             if rename:
@@ -304,7 +304,7 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
         report["project"]=str(project)
         with session(project) as invoke:
             step("绘制原理图" if new else "读取副本原理图")
-            sch=invoke("draw",{"pins":pins,"r1":bool(pins and set(pins)==set(R1))})
+            sch=invoke("draw",{"pins":pins,"idea":idea,"r1":bool(pins and set(pins)==set(R1))})
             if not new:
                 expected=sch_map(sch)
                 if rename:
@@ -460,6 +460,8 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
                 report["previewError"]=str(exc)
         if sch_map(checked["sch"])!=expected:
             raise ValueError("重新打开后原理图网表不一致")
+        if idea:
+            export_netlist(job,checked["sch"])
         report["schematicDRC"]=checked["sch"]["drc"]
         if route:
             verify_saved(job,project,checked,expected,path,cfg,report,step)

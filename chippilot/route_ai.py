@@ -151,15 +151,20 @@ DRC 为零、回流正常时，优先从有 cleanUp 的网络选获益较大的�
 
 
 def ask(config, data, aliases):
+    reply=json_request(config,PROMPT+(FEEDBACK if "feedback" in data else ""),data)
+    return parse(reply,aliases)
+
+
+def json_request(config, prompt, data):
     validate_config(config)
     content = json.dumps(data,ensure_ascii=False,allow_nan=False,separators=(",",":"))
-    messages = [dict(role="system",content=PROMPT+(FEEDBACK if "feedback" in data else "")),dict(role="user",content=content)]
+    messages = [dict(role="system",content=prompt),dict(role="user",content=content)]
     try:
         with ai._open_upstream(config,messages,stream=False,routing=True) as response:
             raw = response.read(ai.MAX_RESPONSE_BYTES+1)
     except urllib.error.HTTPError as exc:
         exc.close()
-        raise ValueError(f"AI 布线请求失败（HTTP {exc.code}），请检查密钥、额度、模型与地址") from None
+        raise ValueError(f"AI 请求失败（HTTP {exc.code}），请检查密钥、额度、模型与地址") from None
     except TimeoutError:
         raise ValueError("AI 规划超时，可调整超时或切换本地布线") from None
     except (OSError,http.client.HTTPException,ValueError):
@@ -173,7 +178,8 @@ def ask(config, data, aliases):
             raise ValueError
     except (ValueError,RecursionError,ai.AICallError):
         raise ValueError("AI 未返回完整的 chat/completions 消息，请检查模型、地址及输出限制") from None
-    return parse(reply,aliases)
+    return reply
+
 
 
 def probe(config):
