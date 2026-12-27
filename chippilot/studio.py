@@ -39,7 +39,7 @@ def snapshot(job,report=None):
     from .signoff import contour
     planes=[[contour(h) for h in region] for plane in pcb.get("planes",[]) for region in plane["regions"]]
     from .findings import issues
-    return dict(restored=r.get("restored"),baseline=r.get("baseline"),findings=issues(pcb,[],r["screening"]["routing"]),netlistVerified=True,id=job.name,name=Path(r["source"]).stem,status=r["status"],bounds=routes["bounds"],
+    return dict(aiRouting=r.get("aiRouting"),restored=r.get("restored"),baseline=r.get("baseline"),findings=issues(pcb,[],r["screening"]["routing"]),netlistVerified=True,id=job.name,name=Path(r["source"]).stem,status=r["status"],bounds=routes["bounds"],
                 tracks=pcb["tracks"],vias=pcb["drills"],pads=pcb["padGeometry"],planes=planes,
                 bevels=pcb["bevels"],drops=pcb["teardrops"],stats=a["stats"],rules=r["ruleSummary"],
                 corners=a["corners"],length=a["length"],short=a.get("shortSpans"),caps=a["decoupling"],
@@ -155,10 +155,10 @@ def verify(job,archive=None):
             archive.writestr("ChipPilot/"+key,content)
     if archive is not None:
         archive.writestr("ChipPilot/manifest.json",json.dumps(hashes,ensure_ascii=False,indent=2))
-        note=("ChipPilot v0.7 · "+r["status"]+"\n请完整解压，在嘉立创专业版打开 "+r["project"]+
+        note=("ChipPilot v0.8 · "+r["status"]+"\n请完整解压，在嘉立创专业版打开 "+r["project"]+
               "\n双击 review.html 复盘，查看 report.json 中的警告。\n仅完成本地检查，未作生产签核。")
         if r.get("mode")=="inspect":
-            note="ChipPilot v0.7 · 只读体检报告包。双击 review.html 检查网络差异和飞线。未包含工程原件，未作生产签核。"
+            note="ChipPilot v0.8 · 只读体检报告包。双击 review.html 检查网络差异和飞线。未包含工程原件，未作生产签核。"
         archive.writestr("ChipPilot/先读我.txt",note.encode("utf-8-sig"))
     return r
 

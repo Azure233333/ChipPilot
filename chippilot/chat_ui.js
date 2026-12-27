@@ -1,4 +1,4 @@
-/* ChipPilot 芯航 v0.7 — reconciliation + chat + hardware bridge UI. All content escapes before markup. */
+/* ChipPilot 芯航 v0.8 — reconciliation + chat + hardware bridge UI. All content escapes before markup. */
 (function () {
   "use strict";
 
@@ -130,12 +130,13 @@
     provider: (AI_INFO && AI_INFO.provider) || "",
     label: (AI_INFO && AI_INFO.label) || "",
     model: (AI_INFO && AI_INFO.model) || "",
-    enabled: !!(AI_INFO && AI_INFO.enabled),
+    enabled: !!(AI_INFO && AI_INFO.enabled && AI_INFO.chatEnabled!==false),
+    revision: AI_INFO?.revision || "",
     busy: false,
     lastError: null,
   };
   var AI_DEFAULTS = {
-    deepseek: { model: "deepseek-chat", base: "https://api.deepseek.com/v1", keyHint: "必填；只保存在本机进程内存", keyOptional: false },
+    deepseek: { model: "deepseek-flash", base: "https://api.deepseek.com", keyHint: "必填；只保存在本机进程内存", keyOptional: false },
     openai: { model: "gpt-4o-mini", base: "https://api.openai.com/v1", keyHint: "必填；只保存在本机进程内存", keyOptional: false },
     ollama: { model: "qwen2.5:7b", base: "http://127.0.0.1:11434/v1", keyHint: "可选；本机 Ollama 通常不需要", keyOptional: true },
     compatible: { model: "", base: "", keyHint: "可留空（若服务不需要鉴权）", keyOptional: true },
@@ -1809,7 +1810,7 @@
       }
     }
     return {
-    product: "ChipPilot 芯航 v0.7",
+    product: "ChipPilot 芯航 v0.8",
       jp1: v.jp1,
       firmware: v.firmware,
       firmwareLabel: v.firmwareLabel,
@@ -1936,21 +1937,26 @@
   function applyAiPublic(info) {
     info = info || {};
     ai.available = !!info.enabled;
-    ai.enabled = !!info.enabled;
+    ai.enabled = !!info.enabled && info.chatEnabled!==false;
+    ai.revision = info.revision || "";
     ai.provider = info.provider || "";
     ai.label = info.label || "";
     ai.model = info.model || "";
     ai.busy = false;
     ai.lastError = null;
-    if (ai.available) addWelcomeAiChip();
+    if (ai.enabled) addWelcomeAiChip();
     else removeWelcomeAiChips();
     updateAIUI();
+    field("probe-state").textContent="仅发送虚拟网络";
+    field("probe-state").dataset.error="false";
+    if(!ai.available)field("ai").checked=false;
+    if(designDialog.open){invalidateDesign();designFields()}
   }
 
   function aiConfigRequest(action, payload) {
     return new Promise(function (resolve, reject) {
       var controller = window.AbortController ? new AbortController() : null;
-      var timer = window.setTimeout(function () { if (controller) controller.abort(); }, 20000);
+      var timer = window.setTimeout(function () { if (controller) controller.abort(); }, action==="route-probe"?185000:20000);
       fetch("/api/ai/" + action, {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-ChipPilot-Token": hardware.token },
@@ -1959,7 +1965,7 @@
       }).then(function (response) {
         return response.json().catch(function () { return {}; }).then(function (body) {
           if (!response.ok || !body.ok) throw new Error(body.error || ("HTTP " + response.status));
-          return body.result;
+          return body.session ? {...body.result,...body.session} : body.result;
         });
       }).then(function (result) {
         window.clearTimeout(timer);
@@ -2010,7 +2016,8 @@
       aiBaseUrlInput.focus();
       return;
     }
-    var payload = { provider: provider, model: model, base_url: baseUrl };
+    var payload = { provider: provider, model: model, base_url: baseUrl,
+      chatEnabled: !designDialog.open || ai.enabled };
     if (apiKey) payload.api_key = apiKey;
     aiSaveBtn.disabled = true;
     if (aiClearBtn) aiClearBtn.disabled = true;
@@ -2020,7 +2027,7 @@
       aiApiKey.value = "";
       applyAiPublic(result);
       closeDialog(aiDialog);
-      toast("AI 解释已启用 · " + (result.label || result.provider) + " / " + result.model);
+      toast("AI 接口已配置 · " + (result.label || result.provider) + " / " + result.model);
     } catch (err) {
       setAiDialogStatus("保存失败：" + (err && err.message ? err.message : String(err)), true);
     } finally {
@@ -3205,7 +3212,11 @@
         const r=await resp.json();
         if(ticket!==revision){designState.textContent="输入已改变，保留当前内容";return}
         if(!resp.ok)throw Error(r.error||"选择失败");
-        if(r.path){field(kind).value=r.path;invalidateDesign()}
+        if(r.path){
+          field(kind).value=r.path;
+          if(kind==="file"){field("ai").checked=false;field("note").value="";designFields()}
+          invalidateDesign();
+        }
         designState.textContent=r.path?"已选择文件，可先只读预检":"已取消选择";
       }catch(err){designState.textContent=err.message}
       finally{controls.forEach(c=>c.disabled=false)}
@@ -3221,9 +3232,10 @@
     const ticket=++revision;
     pre.disabled=true;result.hidden=true;designState.textContent="只读检查文件和规则…";
     try{
+      const aiRouting=routeOptions(route);
       const resp=await fetch("/api/design/preflight",{method:"POST",headers:{
         "Content-Type":"application/json","X-ChipPilot-Token":hardware.token},
-        body:JSON.stringify({source,route,existing,baseline,rename:from||to?[from,to]:null,ioc:existing?"":clean("ioc"),rules:route?clean("rules"):""})});
+        body:JSON.stringify({source,route,existing,baseline,aiRouting,rename:from||to?[from,to]:null,ioc:existing?"":clean("ioc"),rules:route?clean("rules"):""})});
       const r=await resp.json();
       if(ticket!==revision)return;
       if(!resp.ok)throw Error(r.error||"预检失败");
@@ -3240,6 +3252,66 @@
     }catch(e){if(ticket===revision)designState.textContent=e.message}
     finally{pre.disabled=designRun.disabled}
   };
+  function routeOptions(route){
+    if(!route||!field("ai").checked)return null;
+    if(field("origin").value!=="api")return {replay:field("origin").value};
+    if(!ai.available)throw Error("请先设置 API，或选择与工程相符的离线策略。");
+    return {revision:ai.revision,rounds:Number(field("rounds").value),goal:field("goal").value,note:field("note").value.trim()};
+  }
+  function showStrategy(a,attempts){
+    const box=field("strategy");
+    box.hidden=!a;
+    box.replaceChildren();
+    if(!a)return;
+    const titles={short:"缩短路径",straight:"减少转弯",quiet:"加强隔离",top:"顶层少过孔"};
+    const title=document.createElement("strong"),text=document.createElement("p"),list=document.createElement("div");
+    title.textContent=a.decision;
+    text.textContent=(a.source==="replay"?"离线复用 · ":"")+a.model+" · AI 追加 "+a.extraPasses+" 轮，"+a.feasible+" 轮通过寻路检查，新增 "+a.unique+" 种走线。最终选用第 "+a.selectedPass+" 轮。";
+    if(a.cycles){
+      text.textContent=a.model+" · "+(a.source==="replay"?"离线复用":a.requests+" 次请求")+" · 转弯 "+a.initial.turns+" → "+a.final.turns+" 处，短段 "+a.initial.shortSpans+" → "+a.final.shortSpans+" 段。";
+      for(const c of a.cycles){
+        const line=document.createElement("p"),v=c.result;
+        line.textContent="第 "+c.number+" 轮 · "+c.focus.map(f=>f.net).join("、")+" · "+
+          (v.checked?"PCB DRC "+v.drc+" 组，飞线 "+v.unrouted+"，转弯 "+v.turns+" 处 · ":"")+c.status;
+        list.append(line);
+      }
+      list.classList.add("cycle-lines");
+      if(a.stopped){const stop=document.createElement("p");stop.textContent=a.stopped;list.append(stop)}
+    }
+    for(const f of a.cycles?[]:a.focus){
+      const chip=document.createElement("span");
+      chip.textContent=(a.selectedFocus?.includes(f.net)?"✓ ":"")+f.net+" · "+titles[f.mode];list.append(chip);
+    }
+    box.append(title,text,list);
+    const initial=attempts.find(p=>p.passNumber===a.baseline);
+    const chosen=attempts.find(p=>p.passNumber===a.selectedPass);
+    if(initial&&chosen){
+      const compare=document.createElement("p");
+      const describe=p=>(p.length*.0254).toFixed(2)+" mm，"+p.vias+" 个过孔";
+      compare.textContent="本地试布 "+describe(initial)+" → 最终 "+describe(chosen)+"。"+
+        (!a.cycles&&a.selectedFocus?.length?"✓ 标记最终一轮采用的寻路偏好。":"");
+      box.append(compare);
+    }
+  }
+  field("config").onclick=()=>{
+    aiSaveBtn.textContent="保存接口设置";
+    openAiSettings();
+  };
+  aiDialog.addEventListener("close",()=>{
+    aiSaveBtn.textContent="保存并启用";
+    aiApiKey.value="";
+  });
+  field("rounds").onchange=field("ai").onchange=field("origin").onchange=()=>{invalidateDesign();designFields()};
+  field("probe").onclick=async()=>{
+    const status=field("probe-state"),key=ai.revision,btn=field("probe");
+    btn.disabled=true;status.dataset.error="false";status.textContent="正在验证策略格式…";
+    try{
+      await aiConfigRequest("route-probe",{revision:key});
+      if(key===ai.revision)status.textContent="接口与策略格式验证通过";
+    }catch(err){
+      if(key===ai.revision){status.dataset.error="true";status.textContent=err.message}
+    }finally{btn.disabled=!ai.available||designRun.disabled}
+  };
   function designFields() {
     const local = field("source").value === "local", pcb = field("mode").value === "pcb";
     const restoring=field("mode").value==="restore",existing=restoring||field("mode").value==="inspect";
@@ -3250,6 +3322,24 @@
     designRun.textContent=restoring?"新建补线副本并验证":existing?"开始只读体检":"生成副本并验证";
     field("local").hidden = !local;
     field("routing").hidden = !pcb;
+    if(!pcb)field("ai").checked=false;
+    field("assist").hidden=!pcb;
+    const replay=field("ai").checked&&field("origin").value!=="api";
+    field("plan").hidden=!field("ai").checked;
+    field("options").hidden=!field("ai").checked||replay;
+    field("offline-note").hidden=!replay;
+    field("ai").disabled=!hardware.live||designRun.disabled;
+    field("config").disabled=!hardware.live||designRun.disabled;
+    field("config").hidden=replay;
+    field("probe").disabled=!ai.available||designRun.disabled;
+    field("provider").textContent=!hardware.live?"使用 chat.cmd 启用":replay?"离线复用 · 不请求 API":ai.available?
+      ((field("ai").checked?"":"当前仅本地 · ")+ai.label+" / "+ai.model):
+      (field("ai").checked?"请先配置接口":"当前仅本地 · 可选接入 API");
+    const rounds=Number(field("rounds").value);
+    field("round-info").textContent=rounds>1?
+      "最多 "+rounds+" 次。先跑本地 DRC，每轮根据检查结果重新规划。连续两轮没有改善且已有合格方案时提前结束。":
+      "请求一次策略，本地 A* 最多追加 3 轮。选择 2 次或以上可开启 DRC 多轮反馈。";
+    if(field("ai").checked)designRun.textContent=replay?"复用策略并验证副本":rounds>1?"开始反馈迭代 · 最多 "+rounds+" 次":"AI 规划并验证副本";
     field("tip").textContent = restoring?"需要原始布局和相符的已验证基准。未找到可恢复的单一缺口时停止。":existing
       ? "仅检查单图页工程，原件保持不变。体检报告包含焊盘、直线段和网络信息，请按需分享。" : pcb
       ? "ChipPilot 自主规划路径，嘉立创 CLI 逐段画线。需要空白 PCB，已有布局或走线会停止。"
@@ -3277,6 +3367,12 @@
   document.getElementById("hero-design").addEventListener("click",openDesign);
   field("source").addEventListener("change", function () {
     const demo=field("source").value.includes("design-demo-complex/");
+    field("rounds").value=demo?"4":"1";
+    field("goal").value=demo?"compact":"balanced";
+    field("note").value="";
+    field("origin").value="api";
+    field("note").placeholder=demo?"例如，优先减少短段和转弯，保护高速回流":"例如，缩短总线并减少转弯";
+    field("ai").checked=false;
     const inspectDemo=field("source").value.includes("examples/board-check/");
     if(inspectDemo){field("mode").value="inspect";field("baseline").value="R1"}
     else if(["inspect","restore"].includes(field("mode").value)&&field("source").value!=="local")field("mode").value="pcb";
@@ -3297,6 +3393,9 @@
     designFields();
   });
   field("align-example").addEventListener("click", function () {
+    field("ai").checked=false;
+    field("note").value="";
+    field("origin").value="api";
     field("source").value="examples/reconcile/rerouted.net";
     field("rules").value="";
     field("ioc").value="examples/reconcile/firmware/Loopback.ioc";
@@ -3396,7 +3495,9 @@
     const route = field("mode").value === "pcb";
     const headers = {"Content-Type":"application/json","X-ChipPilot-Token":hardware.token};
     revision++;
-    const controls = [pre,...designDialog.querySelectorAll("select, input:not([readonly]), #design-align-example, [data-pick]"),designRun];
+    let aiRouting;
+    try{aiRouting=routeOptions(route)}catch(e){designState.textContent=e.message;return}
+    const controls = [pre,field("config"),field("probe"),...designDialog.querySelectorAll("select, input:not([readonly]), #design-align-example, [data-pick]"),designRun];
     controls.forEach(el=>el.disabled=true);
     const started = Date.now();
     designState.textContent="准备独立工程…";
@@ -3408,7 +3509,7 @@
     },1600);
     try {
       const response = await fetch("/api/design/build",{method:"POST",headers,
-        body:JSON.stringify({source,route,existing,baseline,ioc,rules:route?field("rules").value.trim().replace(/^"|"$/g,""):"",rename:from ? [from,to] : null})});
+        body:JSON.stringify({source,route,existing,baseline,aiRouting,ioc,rules:route?field("rules").value.trim().replace(/^"|"$/g,""):"",rename:from ? [from,to] : null})});
       const data = await response.json();
       if (!response.ok || !data.ok) throw Error(data.error || "生成失败");
       const r = lastDesign = data.result;
@@ -3419,6 +3520,7 @@
       const task=r.directory.split(/[\\/]/).pop();
       field("review").hidden=!r.geometryVerified&&!existing;
       field("review").href="/studio#"+encodeURIComponent(task);
+      showStrategy(r.aiRouting,r.attempts);
       showDesignAudit(r);
       field("path").value=r.project;
       field("output").dataset.status=r.status;
@@ -3441,7 +3543,13 @@
       field("output").hidden=false;
       field("output").scrollIntoView({block:"start"});
     } catch (err) { designState.textContent=err.message; }
-    finally { clearInterval(ticker); controls.forEach(el=>el.disabled=false); }
+    finally {
+      clearInterval(ticker);controls.forEach(el=>el.disabled=false);
+      field("probe").disabled=!ai.available;
+      // An API call always requires explicit opt-in for the next job.
+      field("ai").checked=false;
+      designFields();
+    }
   });
 
   function openDialog(dialog) {

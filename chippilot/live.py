@@ -1,4 +1,4 @@
-"""Localhost bridge for ChipPilot v0.7's engineering reconciliation + live hardware chat.
+"""Localhost bridge for ChipPilot v0.8's engineering reconciliation + live hardware chat.
 
 Serves the single-file chat workspace plus a small token-protected JSON API
 that talks to the serial link (chippilot.hardware).  The page can still be
@@ -8,7 +8,7 @@ enables the "检测实物 / 运行实测" controls.
 It can also be started with an optional OpenAI-compatible AI provider, or the
 user can save a provider/API key from the page at runtime.  In that case
 /api/ai/chat proxies explanatory replies to the configured service; the API key
-stays here in memory and AI never changes rule state, hardware or exports.
+stays here in memory. PCB jobs must explicitly opt into constrained route suggestions.
 
 Only 127.0.0.1 is bound.  No request ever flashes or writes firmware.
 """
@@ -32,7 +32,7 @@ from . import hardware
 from . import project_review
 from . import reconcile
 from . import lceda
-from . import design, preflight, studio, file_picker, board_check, restore
+from . import design, preflight, studio, file_picker, board_check, restore, route_ai
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "examples" / "chat" / "index.html"
@@ -62,13 +62,14 @@ class LiveState:
         self.design_stage = ""
 
     def bootstrap_script(self) -> str:
+        config=self.ai_config
         payload = {
             "token": self.token,
             "version": "v" + __version__,
             "serialPort": self.serial_port or "",
             "allPorts": self.include_all,
             "simulated": self.simulated,
-            "ai": self.ai_config.public() if self.ai_config else {"enabled": False},
+            "ai": {**config.public(),**config.session_info()} if config else {"enabled": False},
         }
         text = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
         return "<script>window.__CHIP_LIVE__ = " + text + ";</script>\n"
@@ -222,7 +223,7 @@ def make_handler(state: LiveState, index_path: Path = INDEX, verbose: bool = Fal
             if config is None:
                 self._send_json(503, {
                     "ok": False,
-                    "error": "AI 解释未配置；请在页面「AI 解释设置」里填写并保存 API Key，或用 chat.cmd --ai-provider deepseek|openai|ollama|compatible 启动。",
+                    "error": "AI 解释未配置；请在页面「AI 接口设置」里填写并保存 API Key，或用 chat.cmd --ai-provider deepseek|openai|ollama|compatible 启动。",
                 })
                 return
             try:
@@ -302,8 +303,8 @@ def make_handler(state: LiveState, index_path: Path = INDEX, verbose: bool = Fal
                 self._send_json(400, {"ok": False, "error": "不支持的 AI 服务商；可选：" + " / ".join(ai.PROVIDERS)})
                 return
             same_provider = bool(existing and existing.provider == provider)
-            base_arg = fields["base_url"] or (existing.base_url if same_provider else None)
-            model_arg = fields["model"] or (existing.model if same_provider else None)
+            base_arg = fields["base_url"] or (existing.base_url if same_provider else "")
+            model_arg = fields["model"] or (existing.model if same_provider else "")
             key_arg = fields["api_key"] or None
             if key_arg is None and same_provider:
                 # Reuse the in-memory key only for the same provider and unchanged endpoint.
@@ -320,8 +321,11 @@ def make_handler(state: LiveState, index_path: Path = INDEX, verbose: bool = Fal
             except ai.AIConfigError as exc:
                 self._send_json(400, {"ok": False, "error": str(exc)})
                 return
+            if body.get("chatEnabled") is False:
+                from dataclasses import replace
+                config=replace(config,chat_enabled=False)
             state.ai_config = config
-            self._send_json(200, {"ok": True, "result": config.public()})
+            self._send_json(200, {"ok": True, "result": config.public(), "session": config.session_info()})
 
         def _handle_ai_stream(self):
             if not self._authorized():
@@ -331,7 +335,7 @@ def make_handler(state: LiveState, index_path: Path = INDEX, verbose: bool = Fal
             if config is None:
                 self._send_json(503, {
                     "ok": False,
-                    "error": "AI 解释未配置；请在页面「AI 解释设置」里填写并保存 API Key，或用 chat.cmd --ai-provider deepseek|openai|ollama|compatible 启动。",
+                    "error": "AI 解释未配置；请在页面「AI 接口设置」里填写并保存 API Key，或用 chat.cmd --ai-provider deepseek|openai|ollama|compatible 启动。",
                 })
                 return
             try:
@@ -554,6 +558,24 @@ def make_handler(state: LiveState, index_path: Path = INDEX, verbose: bool = Fal
                 return
             self._send_json(200, {"ok": True, "result": result})
 
+        def _handle_route_probe(self):
+            if not self._authorized():
+                self._send_json(403,{"ok":False,"error":"missing or bad token"})
+                return
+            try:
+                size=int(self.headers.get("Content-Length","0"))
+                if not 0<size<=256:
+                    raise ValueError("请求长度无效")
+                body=json.loads(self.rfile.read(size))
+                config=state.ai_config
+                route_ai.validate_config(config)
+                if body!={"revision":config.revision}:
+                    raise ValueError("AI 设置已经变更，请刷新后重试")
+                route_ai.probe(config)
+                self._send_json(200,{"ok":True,"result":{"passed":True}})
+            except (ValueError,TypeError) as exc:
+                self._send_json(400,{"ok":False,"error":str(exc)})
+
         def _handle_design(self,check_only=False):
             if not self._authorized():
                 self._send_json(403, {"ok":False,"error":"missing or bad token"})
@@ -588,6 +610,7 @@ def make_handler(state: LiveState, index_path: Path = INDEX, verbose: bool = Fal
                     restore.baseline(key)
                 if type(existing)!=bool or (existing and (not source or ioc or rules or body.get("rename") or body["route"])):
                     raise ValueError("已有板体检需要工程文件，不接受改名、改脚或布线选项")
+                strategy=route_ai.from_ui(body.get("aiRouting"),state.ai_config,body["route"] and not existing)
                 src=Path(source) if source else design.DEMO
                 if not src.is_absolute():
                     src=ROOT/src
@@ -599,6 +622,12 @@ def make_handler(state: LiveState, index_path: Path = INDEX, verbose: bool = Fal
                                          rules=rules or None,rename=body.get("rename"))
                 if key:
                     checks["checks"].append(dict(level="warn",title="补线基准",detail=key+" · 仅校验基准可读，生成前会核对完整铜线"))
+                if isinstance(strategy,route_ai.Replay):
+                    checks["checks"].append(dict(level="warn",title="离线策略",
+                        detail=strategy.source.stem+" · 生成时复核布局和规则，一致后复用策略，无 API 调用"))
+                elif strategy:
+                    checks["checks"].append(dict(level="pass",title="AI 布线配置",
+                        detail=strategy.config.model+" · "+route_ai.GOALS[strategy.goal]+f" · 预检未请求 API，生成时最多 {strategy.rounds} 次，发送编号摘要与偏好"))
                 self._send_json(200,checks)
                 return
             if not design.LOCK.acquire(blocking=False):
@@ -612,7 +641,7 @@ def make_handler(state: LiveState, index_path: Path = INDEX, verbose: bool = Fal
                     result=board_check.run(src,progress=lambda msg:setattr(state,"design_stage",msg))
                 else:
                     result=design.build(src,route=body["route"],ioc=ioc or None,rules=rules or None,
-                                    rename=body.get("rename"),
+                                    rename=body.get("rename"),strategy=strategy,
                                     progress=lambda msg:setattr(state,"design_stage",msg))
                 images={}
                 for name in ("schematic.png","board.png"):
@@ -666,6 +695,9 @@ def make_handler(state: LiveState, index_path: Path = INDEX, verbose: bool = Fal
                 return
             if path == "/api/lceda/status":
                 self._handle_lceda_status()
+                return
+            if path == "/api/ai/route-probe":
+                self._handle_route_probe()
                 return
             if path == "/api/ai/config":
                 self._handle_ai_config()
@@ -760,15 +792,15 @@ def create_server(http_port: int = 8765, serial_port: str | None = None, include
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="启动 ChipPilot v0.7 本地工程对账与实物桥工作台")
+    parser = argparse.ArgumentParser(description="启动 ChipPilot v0.8 本地工程对账与实物桥工作台")
     parser.add_argument("--http-port", type=int, default=8765, help="本地 HTTP 端口（默认 8765；0 表示自动选择）")
     parser.add_argument("--serial-port", help="串口或 pyserial URL（例如 COM5 / socket://127.0.0.1:9401）；不填则自动扫描 USB 串口")
     parser.add_argument("--all-ports", action="store_true", help="检测时把蓝牙等串口也纳入尝试（默认跳过）")
     parser.add_argument("--simulated", action="store_true", help="仅用于测试/演示：把结果显示为模拟设备（非实物），不会用于真实检测")
     parser.add_argument("--ai-provider", choices=sorted(ai.PROVIDERS),
-                        help="可选 AI 解释：OpenAI 兼容提供方 deepseek / openai / ollama / compatible；不填则只用规则对话")
-    parser.add_argument("--ai-model", help="AI 模型名（随 provider 有默认；如 deepseek-chat、qwen2.5:7b）")
-    parser.add_argument("--ai-base-url", help="OpenAI 兼容 API 根地址（含 /v1；compatible 需填；也读 CHIPPILOT_AI_BASE_URL）")
+                        help="可选 AI 解释与布线，支持 deepseek / openai / ollama / compatible；不填则只用规则对话")
+    parser.add_argument("--ai-model", help="AI 模型名（随 provider 有默认；如 deepseek-flash、qwen2.5:7b）")
+    parser.add_argument("--ai-base-url", help="兼容接口根地址（按服务商要求填写，支持 CHIPPILOT_AI_BASE_URL）")
     parser.add_argument("--ai-timeout", type=float, help="AI 请求超时秒数（默认 45）")
     parser.add_argument("--no-open", action="store_true", help="只启动服务，不自动打开浏览器")
     parser.add_argument("--verbose", action="store_true", help="打印 HTTP 访问日志")

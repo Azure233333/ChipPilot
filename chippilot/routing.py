@@ -71,6 +71,8 @@ class Router:
     """A committed route is an obstacle for all other nets. Search is local only."""
     def __init__(self, pads, bounds, keepouts=(), cfg=None):
         self.cfg=cfg or load_rules()
+        self.bias={}
+        self.tie_rank={}
         self.step=5 if any(min(p["shape"][1:3])<18 for p in pads) else 10
         self.bounds=bounds
         self.pads=pads
@@ -222,8 +224,9 @@ class Router:
         goal=set(goal)
         target=min(goal) if len(goal)<=2 else min(sorted(goal),key=lambda q:_octile(q,min(start)))
         cost,prev,queue={},{},[]
-        penalty_top=self.cfg["topPenalty"]
-        cross_cost=self.cfg["orthogonalPenalty"]
+        distance,turn,via,bottom,quiet=self.bias.get(n,(0,0,0,0,0))
+        penalty_top=self.cfg["topPenalty"]+bottom
+        cross_cost=self.cfg["orthogonalPenalty"]+quiet
         if not goal-blocked or not (set(start)-blocked):
             raise ValueError(n+" 端点周围净空不足")
         arms=self.arms[n]
@@ -304,7 +307,7 @@ class Router:
                     if (not via_left or (x,y) in no_via or
                             min(x,y,self.nx-x,self.ny-y)<vm):
                         continue
-                    ng=g+(2500 if plain else 2200+450*(self.trial%4))//s
+                    ng=g+via+(2500 if plain else 2200+450*(self.trial%4))//s
                     if not plain and (x,y) in self.return_penalty:
                         ng+=60
                     if x%(20//s) or y%(20//s):
@@ -317,7 +320,9 @@ class Router:
                         continue
                     if bend and vx*dx+vy*dy<=0:
                         continue
-                    ng=g+(14 if dx and dy else 10)
+                    ng=g+(14+distance*1.4 if dx and dy else 10+distance)
+                    if bend:
+                        ng+=turn
                     if bend and (not plain or p in prev):
                         ng+=18 if plain else 23+5*(self.trial%4)
                     if not plain and (q[0],q[1],z) in self.avoid:
@@ -329,9 +334,9 @@ class Router:
                         if q in self.escapes[n]:
                             ng+=80
                         if q in self.same_pitch:
-                            ng+=8 if not critical else 20
+                            ng+=quiet+(8 if not critical else 20)
                     if q in near:
-                        ng+=4 if critical else 1
+                        ng+=quiet+(4 if critical else 1)
                     if ground and z==1 and self.ref:
                         ng+=8+3*self.trial
                     if not ground and z==2:
@@ -652,7 +657,7 @@ class Router:
             # equal-density choices on later attempts without demoting fast nets.
             density=rank["density"]
             return (self.cfg["order"].index(kind),self.rules[n].get("priority",50),
-                    not rank["criticalRefs"],-density,
+                    not rank["criticalRefs"],-density,self.tie_rank.get(n,100),
                     size if trial%2 else -size,n[::-1] if trial%4==2 else n)
         order=sorted(self.points,key=priority)
         done=set()
@@ -718,34 +723,80 @@ class Router:
         result["audit"]["score"]+=penalty(result["quality"])
         return result
 
-    def candidates(self, progress=None):
+    def candidates(self, progress=None, *, strategy=None, record=None):
+        """Run the unchanged baseline first, then bounded model-directed passes."""
         good=[]
         attempts=[]
-        for trial in range(self.cfg["passes"]):
-            if progress:
-                progress(f"自主寻路 {trial+1}/{self.cfg['passes']} · 检查回流、线宽和转角")
+        def rank(r):
+            return (r["audit"]["longParallel"] if self.plane_only else 0,
+                    r["audit"]["score"])
+        def attempt(trial, guided=False):
+            number=len(attempts)+1
+            row=dict(passNumber=number)
+            if strategy:
+                row.update(origin="ai" if guided else "local",seed=trial+1)
+            attempts.append(row)
             try:
                 result=self.candidate(trial)
             except ValueError as exc:
-                attempts.append(dict(passNumber=trial+1,error=str(exc)))
-                continue
+                row["error"]=str(exc)
+                return
             a=result["audit"]
             from .signoff import parallel_risks
             risks=parallel_risks(result,{"tracks":result["lines"]})
             a["longParallel"]=len(risks)
             a["score"]+=len(risks)*1500
-            attempts.append(dict(passNumber=trial+1,score=a["score"],vias=len(result["vias"]),
-                                 length=a["length"],segments=len(result["lines"]),
-                                 corners=a["corners"],parallelRisks=len(risks)))
-            result["selected"]=trial+1
-            if not any(r["lines"]==result["lines"] and r["vias"]==result["vias"] for r in good):
-                good.append(result)
+            row.update(score=a["score"],vias=len(result["vias"]),length=a["length"],
+                       segments=len(result["lines"]),corners=a["corners"],parallelRisks=len(risks))
+            result["selected"]=number
+            for other in good:
+                if other["lines"]==result["lines"] and other["vias"]==result["vias"]:
+                    if strategy:
+                        row["duplicateOf"]=other["selected"]
+                    return
+            good.append(result)
+        passes=self.cfg["passes"]
+        for trial in range(passes):
+            if progress:
+                progress(f"自主寻路 {trial+1}/{passes} · 检查回流、线宽和转角")
+            attempt(trial)
+        if strategy:
+            from .route_ai import COST,plan,Replay
+            if record is None:
+                record={}
+            if progress:
+                progress("离线复用 AI 策略 · 核对布局与规则" if isinstance(strategy,Replay) else "请求 AI 规划 · 发送编号网络与本地试布摘要")
+            best=min(good,key=rank,default=None)
+            focus=plan(self,best,strategy,record)
+            # Reuse the most promising seed so the model competes on the same
+            # obstacles. Follow with different seeds to escape local dead ends.
+            seed=best["selected"]-1 if best else 0
+            count=min(3,passes)
+            record.update(extraPasses=count)
+            try:
+                for i in range(count):
+                    # A global change can disturb unrelated nets. If two
+                    # passes have not improved the baseline, isolate the
+                    # model's two highest-ranked requests on the same seed.
+                    narrow=(i==2 and best is not None and len(focus)>2
+                            and min(map(rank,good))>=rank(best))
+                    active=list(focus)[:2] if narrow else list(focus)
+                    self.bias={n:COST[focus[n]] for n in active}
+                    self.tie_rank={n:j for j,n in enumerate(active)}
+                    if progress:
+                        progress(f"AI 引导寻路 {i+1}/{count} · {len(active)} 个重点网络，沿用原约束")
+                    attempt(seed if narrow else (seed+i)%passes,True)
+                    attempts[-1]["focus"]=active
+            finally:
+                self.bias={}
+                self.tie_rank={}
+            record.update(feasible=sum("error" not in x for x in attempts[passes:]),
+                          unique=sum(x["selected"]>passes for x in good))
         if not good:
             raise ValueError("全部候选不满足布线约束。"+" / ".join(dict.fromkeys(a["error"] for a in attempts)))
         for item in good:
             item["attempts"]=attempts
-        return sorted(good,key=lambda r:(r["audit"]["longParallel"] if self.plane_only else 0,
-                                         r["audit"]["score"]))
+        return sorted(good,key=rank)
 
     def run(self):
         return self.candidates()[0]

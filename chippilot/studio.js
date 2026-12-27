@@ -197,6 +197,8 @@ function choose(n,keep=false){
   make("p","选择网络或点击焊盘查看相连引脚。金色显示所选网络，橙色为供电，青色为敏感信号。粉色虚线表示对照版本。",s,"muted");
  }else{
   const t=b.stats[n],rule=b.rules[n],c=b.screen.reference.criticalCorridors?.[n];
+  const guide=b.aiRouting?.focus.find(f=>f.net===n);
+  if(guide)row("AI 建议",({short:"缩短路径",straight:"减少转弯",quiet:"加强隔离",top:"顶层少过孔"})[guide.mode]);
   row("类别",kinds[rule.class]);row("走线长度",mm(t.length)+" mm");if(b.inspection)row("实际线宽",rule.widths?rule.widths.join(" / ")+" mil":"无直线");
   else row("主干 / 分支",rule.width+" / "+rule.branch+" mil");
   if(!b.inspection)row("线间距下限",rule.gap+" mil");row("过孔",t.vias);row("底层长度",mm(t.lower)+" mm");
@@ -217,7 +219,38 @@ function choose(n,keep=false){
  }
 }
 function comparison(){
- const el=$("compareBar");el.replaceChildren();el.hidden=!base&&!b.restored;
+ const el=$("compareBar");el.replaceChildren();el.hidden=!base&&!b.restored&&!b.aiRouting;
+ if(b.aiRouting){
+  const a=b.aiRouting;
+  make("strong",(a.selected==="ai"?"已选 AI 引导方案":"保留本地方案")+" · "+a.model+(a.source==="replay"?" · 离线复用":""),el);
+  const initial=b.attempts.find(x=>x.passNumber===a.baseline);
+  const delta=initial?"　试布 → 最终　"+mm(initial.length)+" → "+mm(b.length)+" mm":"";
+  make("span","AI 引导 "+a.extraPasses+" 轮 · 新增 "+a.unique+" 种走线"+delta,el);
+  if(a.cycles){
+   make("span","转弯 "+a.initial.turns+" → "+a.final.turns+"　短段 "+a.initial.shortSpans+" → "+a.final.shortSpans,el);
+   const detail=make("details","",el,"loop-history");
+   detail.open=true;
+   make("summary","逐轮检查 · "+a.cycles.filter(c=>c.accepted).length+" 轮采用 · "+(a.source==="replay"?"离线复用":a.requests+" 次请求"),detail);
+   const grid=make("div","",detail,"loop-cards");
+   for(const c of a.cycles){
+    const card=make("div","",grid,c.accepted?"kept":"");
+    make("strong","第 "+c.number+" 轮 · "+c.status,card);
+    const v=c.result;
+    make("p",v.checked?"DRC "+v.drc+" · 飞线 "+v.unrouted+" · 回流缺口 "+(v.gaps??"待核")+" · 高速违规 "+(v.corridorFailures??"待核"):"此轮未运行编辑器检查",card);
+    if(v.checked)make("p",mm(v.mil)+" mm · "+v.turns+" 转弯 · "+v.shortSpans+" 短段 · "+v.vias+" 过孔",card);
+    for(const f of c.focus){
+     const btn=make("button",f.net+" · "+({short:"缩短",straight:"少弯",quiet:"隔离",top:"顶层"})[f.mode],card);
+     btn.title="定位最终版网络";
+     btn.onclick=()=>{$("search").value="";$("filter").value="all";choose(f.net);focus()};
+    }
+   }
+   if(a.stopped)make("p",a.stopped,detail);
+  }
+  for(const f of a.cycles?[]:a.focus){
+   const tip=({short:"缩短",straight:"少弯",quiet:"隔离",top:"顶层"})[f.mode];
+   make("button",(a.selectedFocus?.includes(f.net)?"✓ ":"")+tip+" · "+f.net,el).onclick=()=>{$("search").value="";$("filter").value="all";choose(f.net);focus()};
+  }
+ }
  if(b.restored){
   const [n,,x,y,u,v,w]=b.restored.segment;
   make("strong","已恢复 "+n+" · "+mm(b.restored.lengthMil)+" mm · "+w+" mil",el);
@@ -259,7 +292,11 @@ function render(){
  b.screen.warnings.forEach(note);
  if(!notes.children.length)note("当前回读无额外提示。");
  const runs=$("runs");runs.replaceChildren();
- for(const a of b.attempts)make("li",a.error||(a.passNumber===b.selected?"选中 · ":"")+mm(a.length)+" mm · "+a.vias+" 个过孔 · 长平行风险 "+a.parallelRisks+" 处",runs);
+ if(b.aiRouting)make("li",b.aiRouting.model+" · "+b.aiRouting.decision,runs);
+ for(const a of b.attempts){
+  const label=a.origin?("第 "+a.passNumber+" 轮 · "+(a.origin==="ai"?"AI 引导":"本地")+" · "):"";
+  make("li",label+(a.error||(a.passNumber===b.selected?"选中 · ":"")+mm(a.length)+" mm · "+a.vias+" 个过孔 · 长平行风险 "+a.parallelRisks+" 处"+(a.duplicateOf?" · 与第 "+a.duplicateOf+" 轮相同":"")),runs);
+ }
  $("filter").value="all";$("search").value="";$("filter").lastElementChild.disabled=!base;
  fit();choose("");
  if(b.inspection&&finds().length)locate(0);

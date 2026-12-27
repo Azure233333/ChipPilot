@@ -1,4 +1,4 @@
-"""Offline v0.7 regressions. Do not launch an editor or access any COM port."""
+"""Offline v0.8 regressions. Do not launch an editor or access any COM port."""
 from copy import deepcopy
 from pathlib import Path
 import tempfile
@@ -95,7 +95,7 @@ class TestExistingBoard(unittest.TestCase):
 
     def test_real_inspection_fixtures(self):
         samples=studio.load(design.ROOT/"examples/studio/boards.json")
-        good,cut,wrong,repaired=samples[3:]
+        good,cut,wrong,repaired=samples[3:7]
         self.assertEqual([len(v["drc"]) for v in (good,cut,wrong,repaired)],[0,1,3,0])
         self.assertEqual(wrong["differences"][0]["pin"],"J2.2")
         self.assertEqual(wrong["differences"][0]["actual"],["PROBE_ALT"])

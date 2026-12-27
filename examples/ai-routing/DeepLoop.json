@@ -1,0 +1,26 @@
+{
+  "aiRouting": {
+    "model": "deepseek-flash",
+    "provider": "deepseek",
+    "focus": [
+      {
+        "net": "SPI2_SCK",
+        "mode": "quiet"
+      },
+      {
+        "net": "I2C1_SCL",
+        "mode": "quiet"
+      },
+      {
+        "net": "I2C1_SDA",
+        "mode": "quiet"
+      },
+      {
+        "net": "3V3",
+        "mode": "quiet"
+      }
+    ],
+    "goal": "return",
+    "scope": "7b0abbc9748034237055c4064a3aa584b8af0f21a3549f8e894dfd8d2cc584da"
+  }
+}

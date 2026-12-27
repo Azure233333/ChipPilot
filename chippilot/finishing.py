@@ -79,7 +79,7 @@ def contacts(lines,rest):
         segment_dist(l[2:4],l[4:6],m[2:4],m[4:6])<=(l[6]+m[6])/2 for m in lines)}
 
 
-def polish(plan,pads,mask):
+def polish(plan,pads,mask,*,targets=None):
     """Never move a critical net, via, bypass, guide, branch root or matched group."""
     from .signoff import parallel_risks
     lines=plan["lines"]
@@ -94,6 +94,8 @@ def polish(plan,pads,mask):
     for index,path in enumerate(paths):
         n,width=path["net"],path["width"]
         rule=plan["rules"][n]
+        if targets is not None and (n not in targets or rule["class"]=="power"):
+            continue
         if (n in locked or path["role"] not in ("branch","trunk") or
                 rule["class"] in FAST or rule["class"]=="ground" or "impedanceOhm" in rule):
             continue
@@ -104,7 +106,11 @@ def polish(plan,pads,mask):
             if len(old)<2 or len(old)>100:
                 break
             points=[tuple(l[2:4]) for l in old]+[tuple(old[-1][4:6])]
-            options=proposals(points,plan["step"])
+            if targets is None:
+                options=proposals(points,plan["step"])
+            else:
+                from .tidy import variations
+                options=variations(points,plan["step"],targets[n])
             if not options:
                 break
             guides=rule.get("through",[]) if path["role"]=="trunk" else []
@@ -118,6 +124,10 @@ def polish(plan,pads,mask):
                 if any(p in blocked for a,b in edges for p in cells(a,b,plan["step"])):
                     continue
                 changed=[[n,1,*a,*b,width] for a,b in edges]
+                if targets is not None:
+                    from .tidy import clears
+                    if not clears(changed,old,plan,lines):
+                        continue
                 if contacts(changed,rest)!=touched:
                     continue
                 updated=lines[:i]+changed+lines[j:]

@@ -1,9 +1,14 @@
-# ChipPilot 芯航 v0.7 文件清单
+# ChipPilot 芯航 v0.8 文件清单
 
 运行与验收见 [README.md](README.md)。本版增加以下设计文件，后半部分保留 v0.4 文件说明和历史数量。
 
 | 文件 | 用途 |
 | --- | --- |
+| [iteration.py](chippilot/iteration.py) 和 [tidy.py](chippilot/tidy.py) | DRC 多轮反馈、逐轮验收、网格直段与转角整理 |
+| [test_iteration.py](tests/test_iteration.py) | 反馈隔离、回流、幂等与几何回归 |
+| [route_ai.py](chippilot/route_ai.py) / [ai.py](chippilot/ai.py) | API 鉴权、编号摘要、策略校验与离线复用 |
+| [AI-ROUTING.md](docs/AI-ROUTING.md) / [示例策略](examples/ai-routing) | API 设置、布线目标与复现流程 |
+| [test_route_ai.py](tests/test_route_ai.py) | 策略边界、本机接口及实际寻路回归 |
 | [board_check.py](chippilot/board_check.py) / [findings.py](chippilot/findings.py) | 只读体检、引脚差异、飞线与 DRC 定位 |
 | [restore.py](chippilot/restore.py) / [restore.js](chippilot/eda/restore.js) | 根据已验证基准，在新副本中恢复单一缺线 |
 | [tests/test_board_check.py](tests/test_board_check.py) | 19 项离线回归测试 |

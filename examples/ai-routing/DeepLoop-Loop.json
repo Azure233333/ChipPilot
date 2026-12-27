@@ -1,0 +1,54 @@
+{
+  "aiRouting": {
+    "provider": "deepseek",
+    "model": "deepseek-flash",
+    "goal": "compact",
+    "scope": "7b0abbc9748034237055c4064a3aa584b8af0f21a3549f8e894dfd8d2cc584da",
+    "cycles": [
+      {
+        "focus": [
+          {
+            "net": "EEPROM_WP",
+            "mode": "straight"
+          },
+          {
+            "net": "I2C1_SDA",
+            "mode": "straight"
+          }
+        ]
+      },
+      {
+        "focus": [
+          {
+            "net": "PROBE_IN",
+            "mode": "straight"
+          },
+          {
+            "net": "EXP_INT",
+            "mode": "straight"
+          }
+        ]
+      },
+      {
+        "focus": [
+          {
+            "net": "PROBE_OUT",
+            "mode": "straight"
+          }
+        ]
+      },
+      {
+        "focus": [
+          {
+            "net": "I2C1_SCL",
+            "mode": "straight"
+          },
+          {
+            "net": "PROBE_IN",
+            "mode": "short"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -302,7 +302,7 @@
         <li>未检测实物时，推演以你声明的 JP1 和理想下拉模型为前提，<b>不是示波器实测</b>；失配本身分不出断路、虚焊还是改脚。</li>
         <li><b>台架记录</b>　2026-12-22 在 F103 上验证了 v0.3 串口固件的 PB0 → 1 kΩ → PB1 等效回环。R1 底板、真实 JP1 和 PA7 接线仍需实测。当前页面的结果以本次串口回读为准。</li>
         <li>「连接诊断」只枚举设备。「检测实物」会切换 PB0 电平扫描接线，「运行实测」还会启动回环。操作前请确认接线。查看上次结果可直接输入「上次实测」。</li>
-        <li>规则推演由本地规则引擎驱动，<b>默认不调用模型、不访问外网</b>；只有运行 <code>chat.cmd</code>（本机 127.0.0.1 实物桥）并显式启用可选 AI 解释时，页面才会通过本机桥访问你配置的 AI 服务。对话记录只在当前页面，刷新后重置。</li>
+        <li>规则推演由本地规则引擎驱动，<b>默认不调用模型、不访问外网</b>；只有运行 <code>chat.cmd</code>（本机 127.0.0.1 实物桥）并主动使用 AI 解释、接口测试或 AI 辅助布线时，页面才会通过本机桥访问你配置的 AI 服务。对话记录只在当前页面，刷新后重置。</li>
       </ul>
     </div>
     <div class="dialog-foot">
@@ -338,7 +338,7 @@
   <div class="dialog-top">
     <div>
       <span class="eyebrow">OPTIONAL AI <span class="slash">/</span> 可选模型</span>
-      <h2 id="ai-dialog-title">AI 解释设置</h2>
+      <h2 id="ai-dialog-title">AI 接口设置</h2>
     </div>
     <button class="dialog-close" type="button" data-close-dialog aria-label="关闭 AI 设置">×</button>
   </div>
@@ -361,16 +361,16 @@
       </div>
       <div class="ai-field">
         <label for="ai-model-input">模型 <small>留空使用服务商默认模型</small></label>
-        <input id="ai-model-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" placeholder="deepseek-chat">
+        <input id="ai-model-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" placeholder="deepseek-flash">
       </div>
       <div class="ai-field">
         <label for="ai-base-url-input">接口地址 <small id="ai-base-hint">可选；留空使用服务商默认地址或当前内存配置</small></label>
-        <input id="ai-base-url-input" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="500" placeholder="https://api.deepseek.com/v1">
+        <input id="ai-base-url-input" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="500" placeholder="https://api.deepseek.com">
       </div>
       <ul class="boundary-list compact">
         <li><b>只存在内存</b>：Key 只保存在本机 <code>live.py</code> 进程内，不写盘、不进入页面/health/日志、不回显。刷新页面仍在；关闭 <code>chat.cmd</code> 后需重新填写。</li>
         <li><b>发送范围</b>：Key 只随本机请求发给你填写的 AI 服务；问题、最近对话与实验摘要也会发给该服务；不发送 UID 或工程文件。</li>
-        <li><b>不是操作权限</b>：AI 只做补充解释，不改 JP1/固件、不检测/实测、不导出/烧录；换 Key 或清除配置不影响规则对话。</li>
+        <li><b>AI 辅助布线</b> 需在“绘图与布线”里单独开启。模型可建议寻路偏好，无法改写工程规则或操作硬件。测试接口会发送一条虚拟网络。</li>
       </ul>
       <div class="ai-form-actions">
         <button class="ai-save-btn" id="ai-save-btn" type="submit">保存并启用</button>
@@ -508,6 +508,46 @@
       <p>默认检查同层平行信号 3W 中心距、跨层交叉正交和近邻平行段。差分组内按指定中心距及长度偏差核验。可设置板边和安装孔净空。</p>
       <p>焊盘和过孔引线自动加泪滴，受控阻抗线和差分线保留原形，空间不足时跳过。25℃、1 oz 载流预设须在规则中指定电流才生效，投板前需核实温升及叠层。</p>
     </details>
+    <section id="design-assist" class="route-ai" hidden>
+      <div class="route-line">
+        <label class="route-toggle"><input type="checkbox" id="design-ai" autocomplete="off" role="switch">
+          <span>AI 辅助布线</span></label>
+        <span id="design-provider">本地规则布线</span>
+        <button type="button" id="design-config" class="ai-cancel-btn">设置 API</button>
+      </div>
+      <div id="design-plan" hidden>
+        <label>策略来源<select id="design-origin" autocomplete="off">
+          <option value="api">在线规划 · 使用已配置的 API</option>
+          <option value="R1">离线复用 · R1 的 DeepSeek 策略</option>
+          <option value="DeepLoop-Loop">离线复用 · DeepLoop 多轮 DRC 反馈</option>
+          <option value="DeepLoop">离线复用 · DeepLoop 单次策略</option>
+        </select></label>
+        <p id="design-offline-note" hidden>只使用随项目保存的策略，无需密钥。网络、布局或规则与样例不一致时将停止。</p>
+      </div>
+      <div id="design-options" hidden>
+        <div class="route-line">
+          <label>优先目标<select id="design-goal">
+            <option value="balanced">综合优化</option>
+            <option value="return">回流与隔离</option>
+            <option value="compact">短直少弯</option>
+            <option value="vias">顶层少过孔</option>
+          </select></label>
+          <label>请求上限<select id="design-rounds">
+            <option value="1">1 次 · 单次规划</option>
+            <option value="2">2 次 · DRC 反馈</option>
+            <option value="3">3 次 · DRC 反馈</option>
+            <option value="4">4 次 · DRC 反馈</option>
+            <option value="5">5 次 · DRC 反馈</option>
+            <option value="6">6 次 · DRC 反馈</option>
+          </select></label>
+          <button type="button" id="design-probe" class="ai-cancel-btn" title="发送一个虚拟网络，验证模型能否返回有效策略">测试接口</button>
+          <span id="design-probe-state" role="status">仅发送虚拟网络</span>
+        </div>
+        <label>布线偏好（选填）<input id="design-note" type="text" autocomplete="off" maxlength="240" spellcheck="false" placeholder="例如，缩短 [I2C1_SDA]，减少总线转弯"></label>
+        <p id="design-round-info"></p>
+        <p>发送编号网络、规则与试布摘要、偏好，多轮时附上检查统计。用 [网名] 代指独立网络，其余文字原样发送。请勿填写密钥。每次请求可能计费，测试接口另计一次，预检不调用模型。</p>
+      </div>
+    </section>
     <p id="design-tip">ChipPilot 独立规划路径，嘉立创 CLI 逐段画线。已有 PCB 含布局或布线时停止，避免覆盖。</p>
     <section id="design-pre-result" hidden aria-live="polite"></section>
     <div class="design-foot"><button class="ai-cancel-btn" id="design-pre" type="button">只读预检</button><button class="ai-save-btn" id="design-run" type="button">生成副本并验证</button>
@@ -515,6 +555,7 @@
     <div id="design-output" hidden>
       <a id="design-review" class="cp-review-result" target="_blank" rel="noopener" hidden>复盘当前 PCB · 导出工程包 ↗</a>
       <div id="design-facts"></div><p id="design-check"></p>
+      <section id="design-strategy" class="route-ai" hidden></section>
       <section id="design-audit" hidden>
         <h3>布线与电气预检</h3>
         <div id="design-numbers"></div>

@@ -42,9 +42,15 @@ h3{font-size:14px;margin:16px 0 6px;border-top:1px solid #e3ebf6;padding-top:12p
 .issue-card p{margin:4px 0}.issue-card small{display:block}.issue-card button{margin:8px 3px 0 0}
 #drawing [data-issue]{cursor:crosshair}#list{position:relative}
 @media(max-width:680px){#problem{flex-basis:100%}#navigator{padding:10px;gap:6px}#navigator button{font-size:12px;padding:7px 9px}}
+.loop-history{width:100%;font-size:13px}.loop-history summary{font-weight:600}
+.loop-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(262px,100%),1fr));gap:10px;margin-top:10px}
+.loop-cards>div{background:#f8fbff;border:1px solid #cadbeb;border-radius:9px;padding:9px 12px;line-height:1.8;overflow-wrap:anywhere}
+.loop-cards>div.kept{background:#fff;border-top:3px solid #1481eb;padding-top:7px}
+.loop-cards p{font-variant-numeric:tabular-nums;color:#485e7e;font-size:12px}
+#compareBar .loop-cards button{font-size:12px;padding:3px 7px;margin:6px 6px 0 0}
 </style></head><body><header>
 <svg class="logo" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="28" height="28" rx="7"/><path d="M4 13h11l6 6h11M13 32v-8l5-5M23 4v7"/><circle cx="23" cy="12" r="2"/><circle cx="12" cy="13" r="2"/></svg>
-<b>ChipPilot</b><span>V0.7</span> PCB 复盘台<div class="grow"></div>
+<b>ChipPilot</b><span>V0.8</span> PCB 复盘台<div class="grow"></div>
 <select id="jobs" aria-label="切换本机任务或示例"></select><button id="refresh" hidden>刷新任务</button>
 <button id="export" class="primary" hidden>导出工程包</button></header>
 <main><div id="msg" class="callout" role="status"></div>

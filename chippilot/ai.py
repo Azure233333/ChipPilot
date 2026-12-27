@@ -1,16 +1,16 @@
-"""Optional AI explanation for ChipPilot through an OpenAI-compatible endpoint.
+"""Optional chat and constrained PCB strategy transport for ChipPilot.
 
 This module is opt-in: ChipPilot's rule dialogue and hardware bridge never call a
 model unless ``live.py`` was started with an AI provider / CHIPPILOT_AI_*
 environment settings, or the user saved a provider in the local page dialog.
-AI output is explanatory only.  It cannot change the experiment state, export
-files, run hardware commands or flash firmware.
+Chat is explanatory only. The separate route_ai module validates bounded preferences
+before local search. Neither path can run model-generated commands.
 
 The API key stays in this process (environment variable or page-saved runtime
 config in memory only); it is never sent back to the browser and is redacted
 from error messages.  Base URL examples:
 
-    DeepSeek   https://api.deepseek.com/v1   model: deepseek-chat
+    DeepSeek   https://api.deepseek.com   model: deepseek-flash
     OpenAI     https://api.openai.com/v1     model: gpt-4o-mini
     Ollama     http://127.0.0.1:11434/v1     model: qwen2.5:7b
     Custom     https://host.example/v1       model: (whatever the service serves)
@@ -21,6 +21,7 @@ import json
 import os
 import re
 import socket
+import secrets
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -39,8 +40,8 @@ MAX_REQUEST_BYTES = 64 * 1024
 PROVIDERS = {
     "deepseek": {
         "label": "DeepSeek",
-        "base_url": "https://api.deepseek.com/v1",
-        "model": "deepseek-chat",
+        "base_url": "https://api.deepseek.com",
+        "model": "deepseek-flash",
         "key_env": "DEEPSEEK_API_KEY",
     },
     "openai": {
@@ -98,6 +99,11 @@ class AIConfig:
     label: str = ""
     api_key: str = field(default="", repr=False)
     timeout: float = DEFAULT_TIMEOUT
+    chat_enabled: bool = True
+    revision: str = field(default_factory=lambda: secrets.token_hex(12), compare=False, repr=False)
+
+    def session_info(self):
+        return {"revision":self.revision, "chatEnabled":self.chat_enabled}
 
     def public(self) -> dict:
         """Fields safe to inject into the browser (never the key or URL)."""
@@ -117,7 +123,7 @@ def _normalise_base_url(value: str, provider: str) -> str:
     text = _clean(value)
     if not text:
         raise AIConfigError(
-            "缺少 AI 接口地址：请用 --ai-base-url 或 CHIPPILOT_AI_BASE_URL 指定 OpenAI 兼容 API 根地址（例如 https://api.deepseek.com/v1）。"
+            "缺少 AI 接口地址：请用 --ai-base-url 或 CHIPPILOT_AI_BASE_URL 指定 OpenAI 兼容 API 根地址（例如 https://api.deepseek.com）。"
         )
     if len(text) > 500 or re.search(r"[\s\x00-\x1f]", text):
         raise AIConfigError("AI 接口地址格式无效。")
@@ -171,7 +177,20 @@ def resolve_config(provider=None, model=None, base_url=None, timeout=None, api_k
     if len(final_model) > 160 or not re.fullmatch(r"[A-Za-z0-9_.:/@+-]+", final_model):
         raise AIConfigError("AI 模型名格式无效（仅支持字母、数字和 _ . : / @ + -）。")
     final_base = _normalise_base_url(base_candidate, provider_id)
-    key = explicit_key or key_in or (_clean(os.environ.get(preset["key_env"])) if preset["key_env"] else "")
+    # An environment key belongs to its configured endpoint, never a UI override.
+    env_base = _clean(os.environ.get("CHIPPILOT_AI_BASE_URL"))
+    env_provider = _clean(os.environ.get("CHIPPILOT_AI_PROVIDER")).lower() or "compatible"
+    bound_base = env_base or preset["base_url"]
+    generic = ""
+    if key_in and bound_base and (provider_id == env_provider or (
+            not os.environ.get("CHIPPILOT_AI_PROVIDER") and base_url is None)):
+        if final_base == _normalise_base_url(bound_base,provider_id):
+            generic = key_in
+    preset_key = _clean(os.environ.get(preset["key_env"])) if (
+        preset["key_env"] and preset["base_url"] and final_base == preset["base_url"]) else ""
+    key = explicit_key or generic or preset_key
+    if key and not re.fullmatch(r"[!-~]+",key):
+        raise AIConfigError("API Key 包含空白或无效字符。")
     if provider_id in ("deepseek", "openai") and not key:
         env_name = preset["key_env"]
         raise AIConfigError(
@@ -336,7 +355,12 @@ def _network_error(exc, config: AIConfig) -> AICallError:
     return AICallError("无法连接 AI 服务（%s）：%s" % (config.base_url, _redact(str(reason), config.api_key)))
 
 
-def _open_upstream(config: AIConfig, messages, stream: bool):
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _open_upstream(config: AIConfig, messages, stream: bool, *, routing=False):
     body_obj = {
         "model": config.model,
         "messages": messages,
@@ -344,16 +368,28 @@ def _open_upstream(config: AIConfig, messages, stream: bool):
         "temperature": 0.35,
         "max_tokens": 900,
     }
+    if routing:
+        # Keep the common chat-completions subset, including local endpoints.
+        body_obj.pop("temperature")
+        body_obj.pop("max_tokens")
+    if config.provider == "deepseek" and config.base_url in ("https://api.deepseek.com","https://api.deepseek.com/v1"):
+        if routing:
+            body_obj.update(response_format={"type":"json_object"},max_tokens=750,temperature=0.1)
+        if routing or config.model=="deepseek-flash":
+            body_obj["thinking"]={"type":"disabled"}
     body = json.dumps(body_obj, ensure_ascii=False).encode("utf-8")
     headers = {
         "Content-Type": "application/json",
         "Accept": "text/event-stream" if stream else "application/json",
-        "User-Agent": "ChipPilot/" + "0.7",
+        "User-Agent": "ChipPilot/" + "0.8",
     }
     if config.api_key:
         headers["Authorization"] = "Bearer " + config.api_key
     request = urllib.request.Request(config.base_url + "/chat/completions", data=body, headers=headers, method="POST")
-    return urllib.request.urlopen(request, timeout=config.timeout)
+    handlers = [_NoRedirect()]
+    if urllib.parse.urlsplit(config.base_url).hostname in ("localhost","127.0.0.1","::1"):
+        handlers.append(urllib.request.ProxyHandler({}))
+    return urllib.request.build_opener(*handlers).open(request, timeout=config.timeout)
 
 
 def chat(config: AIConfig, message, context=None, history=None) -> dict:

@@ -181,11 +181,11 @@ class AIConfigTests(unittest.TestCase):
             cfg = ai.resolve_config(provider="deepseek")
         self.assertEqual(cfg.provider, "deepseek")
         self.assertEqual(cfg.label, "DeepSeek")
-        self.assertEqual(cfg.model, "deepseek-chat")
-        self.assertEqual(cfg.base_url, "https://api.deepseek.com/v1")
+        self.assertEqual(cfg.model, "deepseek-flash")
+        self.assertEqual(cfg.base_url, "https://api.deepseek.com")
         self.assertEqual(cfg.api_key, "sk-test-123456789")
         public = cfg.public()
-        self.assertEqual(public, {"enabled": True, "provider": "deepseek", "label": "DeepSeek", "model": "deepseek-chat"})
+        self.assertEqual(public, {"enabled": True, "provider": "deepseek", "label": "DeepSeek", "model": "deepseek-flash"})
         self.assertNotIn("api_key", public)
         self.assertNotIn("sk-test", repr(cfg))
         self.assertNotIn("base_url", public)
@@ -237,7 +237,7 @@ class AIConfigTests(unittest.TestCase):
         env = {
             "CHIPPILOT_AI_PROVIDER": "deepseek",
             "CHIPPILOT_AI_MODEL": "deepseek-reasoner",
-            "CHIPPILOT_AI_BASE_URL": "https://api.deepseek.com/v1",
+            "CHIPPILOT_AI_BASE_URL": "https://api.deepseek.com",
             "CHIPPILOT_AI_API_KEY": "sk-fallback-key-000",
         }
         with mock.patch.dict(os.environ, env, clear=True):
@@ -662,11 +662,11 @@ class LiveAIIntegrationTests(unittest.TestCase):
         base, state = self.start_live()
         with mock.patch.dict(os.environ, {}, clear=True):
             first = json.loads(self.post(base + "/api/ai/config", {
-                "provider": "deepseek", "model": "deepseek-chat", "api_key": "sk-dummy-key-123456",
+                "provider": "deepseek", "model": "deepseek-flash", "api_key": "sk-dummy-key-123456",
             }).read().decode())
             self.assertTrue(first["ok"])
             self.assertEqual(state.ai_config.api_key, "sk-dummy-key-123456")
-            self.assertEqual(state.ai_config.model, "deepseek-chat")
+            self.assertEqual(state.ai_config.model, "deepseek-flash")
             self.assertNotIn("sk-dummy-key", json.dumps(first))
             second = json.loads(self.post(base + "/api/ai/config", {
                 "provider": "deepseek", "model": "deepseek-reasoner",
@@ -684,7 +684,7 @@ class LiveAIIntegrationTests(unittest.TestCase):
                     "provider": "deepseek", "base_url": "https://proxy.example.test/v1",
                 })
             self.assertEqual(ctx.exception.code, 400)
-            self.assertEqual(state.ai_config.base_url, "https://api.deepseek.com/v1")
+            self.assertEqual(state.ai_config.base_url, "https://api.deepseek.com")
             self.assertEqual(state.ai_config.api_key, "sk-dummy-key-123456")
         health = json.loads(self.get(base + "/api/health").read().decode())
         self.assertEqual(health["ai"]["model"], "deepseek-reasoner")

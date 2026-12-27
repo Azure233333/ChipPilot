@@ -148,7 +148,7 @@ def _validate(folder):
                 raise ValueError(file.name+" 格式不通过 "+str(v.get("problems"))[:280])
 
 
-def _route(placed, plan, oled, cfg=None, progress=None):
+def _router(placed, plan, oled, cfg):
     keepouts=[]
     for ref in oled:
         x,y=plan["positions"][ref]
@@ -158,7 +158,13 @@ def _route(placed, plan, oled, cfg=None, progress=None):
             for v in (22.05,959.05):
                 dx,dy=turn(u,v,angle)
                 keepouts.append((x+dx,y+dy,51+(cfg or {}).get("holeClearance",30)))
-    router=Router(placed["pads"],plan["bounds"],keepouts,cfg)
+    return Router(placed["pads"],plan["bounds"],keepouts,cfg)
+
+
+def _route(placed, plan, oled, cfg=None, progress=None, *, strategy=None, record=None):
+    router=_router(placed,plan,oled,cfg)
+    if strategy:
+        return router.candidates(progress,strategy=strategy,record=record)
     return router.candidates(progress) if cfg else router.run()
 
 
@@ -246,7 +252,12 @@ def _prepare(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, outp
     return source,ioc,rules,cfg,output,files
 
 
-def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=DEFAULT_OUT, progress=None):
+def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=DEFAULT_OUT,
+          progress=None, strategy=None):
+    if strategy is not None:
+        from .route_ai import Request,Replay
+        if not route or not isinstance(strategy,(Request,Replay)):
+            raise ValueError("AI 规划仅支持 PCB 布线，请检查配置")
     source,ioc,rules,cfg,output,files=_prepare(source,route=route,rename=rename,ioc=ioc,rules=rules,output=output)
     ext=source.suffix.lower()
     new=ext in (".json",".net",".netlist")
@@ -339,10 +350,10 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
                 report.update(components=placed["count"],zones=plan["zones"],iterations=[])
         if route:
             step("先关键网络后普通网络，按主干和分支规划并比较候选路径")
-            candidates=_route(placed,plan,oled,cfg,step)
             source_folder=folder
             ranked=[]
-            for index,path in enumerate(candidates):
+            def evaluate(index,path):
+                nonlocal project
                 # Each DRC attempt starts at the same saved, unwired layout.
                 folder=job/("route-"+str(index+1))/source_folder.name
                 shutil.copytree(source_folder,folder)
@@ -359,16 +370,16 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
                 try:
                     contacts=plane_contacts(path,preliminary)
                 except ValueError as exc:
-                    report["iterations"].append(dict(candidate=path["selected"],error=str(exc)))
-                    continue
+                    report["iterations"].append(dict(candidate=path["selected"],error=str(exc),drc=preliminary["drc"],unrouted=preliminary["unrouted"]))
+                    return None
                 prelim_audit=audit(dict(path,lines=preliminary["tracks"],vias=preliminary["drills"],bevels=preliminary["bevels"],teardrops=preliminary["teardrops"]),
                                    preliminary["padGeometry"],plane_contacts=contacts)
                 inspection=screen(path,preliminary,preliminary["padGeometry"])
                 try:
                     enforce_reference(path,preliminary,inspection["reference"])
                 except ValueError as exc:
-                    report["iterations"].append(dict(candidate=path["selected"],error=str(exc),screen=inspection))
-                    continue
+                    report["iterations"].append(dict(candidate=path["selected"],error=str(exc),screen=inspection,drc=preliminary["drc"],unrouted=preliminary["unrouted"]))
+                    return None
                 problems=inspection["reference"].get("uncovered",{})
                 grade=(preliminary["unrouted"],len(preliminary["drc"]),
                        len(inspection["silkscreen"]["issues"]),
@@ -381,11 +392,27 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
                 report["iterations"].append(dict(candidate=path["selected"],drc=preliminary["drc"],
                     unrouted=preliminary["unrouted"],score=path["audit"]["score"],screen=inspection,
                     corners=prelim_audit["corners"],groundDrops=len(contacts)))
-                ranked.append((grade,index,project,path,written))
-                if not any(grade):
-                    break
-                if index+1<len(candidates):
-                    step("发现可改进项，保留结果并核验下一组路径")
+                return (grade,index,project,path,written)
+            from . import route_ai
+            multi=bool(strategy and (strategy.rounds>1 or
+                isinstance(strategy,route_ai.Replay) and strategy.has_cycles))
+            if strategy:
+                report["aiRouting"]={}
+            if multi:
+                from .iteration import cycle
+                winner=cycle(lambda:_router(placed,plan,oled,cfg),strategy,evaluate,report,step,
+                             lambda:store(job/"iterations.json",report["aiRouting"]))
+                ranked.append(winner)
+            else:
+                candidates=_route(placed,plan,oled,cfg,step,strategy=strategy,record=report.get("aiRouting"))
+                for index,path in enumerate(candidates):
+                    checked_path=evaluate(index,path)
+                    if checked_path:
+                        ranked.append(checked_path)
+                        if not any(checked_path[0]) and not strategy:
+                            break
+                    if index+1<len(candidates):
+                        step("保留结果并核验下一组路径")
             if not ranked:
                 raise ValueError("参考地校验失败。"+report["iterations"][-1]["error"])
             _,_,project,path,written=min(ranked,key=lambda item:item[:2])
@@ -394,6 +421,21 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
             report.update(project=str(project),plannedLines=len(path["lines"]),
                           selected=path["selected"],order=path["order"],attempts=path["attempts"])
             report.update(written)
+            if strategy and not multi:
+                meta=report["aiRouting"]
+                meta["selected"]="ai" if path["selected"]>cfg["passes"] else "local"
+                meta["selectedPass"]=path["selected"]
+                meta["selectedFocus"]=path["attempts"][path["selected"]-1].get("focus",[])
+                if meta["selected"]=="ai":
+                    reason="AI 引导候选通过筛选并入选"
+                elif not meta["feasible"]:
+                    reason="AI 引导候选未通过本地规则，保留本地方案"
+                elif not meta["unique"]:
+                    reason="AI 可行候选与已有走线相同，保留本地方案"
+                else:
+                    reason="按飞线、DRC、回流风险及综合代价比较，保留本地方案"
+                meta["decision"]=reason
+                step(reason)
         if new:
             step("核验保存后的图纸格式")
             complete_text_style(folder)
@@ -421,11 +463,17 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
         report["schematicDRC"]=checked["sch"]["drc"]
         if route:
             verify_saved(job,project,checked,expected,path,cfg,report,step)
+            if multi:
+                if report["pcbDRC"] or report["unrouted"]:
+                    raise ValueError("迭代结果重开后存在 PCB DRC 或飞线，拒绝交付")
+                if report["aiRouting"].get("stopped"):
+                    report["notice"]=report["aiRouting"]["stopped"]
         if not new and not route:
             report["notice"]="仅修改原理图副本。已有 PCB 未同步，请在嘉立创中检查变更。"
         report["status"]="review" if (report["schematicDRC"] or report.get("pcbDRC")
             or report.get("unrouted") or report.get("screening",{}).get("warnings")
-            or (not new and not route)) else "checked"
+            or (not new and not route)
+            or report.get("aiRouting",{}).get("stopped","").startswith("接口异常")) else "checked"
         if route:
             from .studio import snapshot, save_review
             save_review(job/"review.html",snapshot(job,report))
@@ -488,6 +536,8 @@ def verify_saved(job,project,checked,expected,path,cfg,report,step):
         drc=dict(schematic=report["schematicDRC"],pcb=pcb["drc"],unrouted=pcb["unrouted"]),
         copper=verified,screening=inspection,netlistVerified=True,geometryVerified=True,
         classes=path["rules"],attempts=path["attempts"],selected=path["selected"])
+    if "aiRouting" in report:
+        checks["aiRouting"]=report["aiRouting"]
     store(job/"engineering.json",checks)
     report.update(lines=pcb["lines"],vias=pcb["vias"],geometryVerified=True,
                   unrouted=pcb["unrouted"],pcbDRC=pcb["drc"])
@@ -503,8 +553,28 @@ def main():
     ap.add_argument("--rules",help="本地 JSON 布线规则覆盖文件")
     ap.add_argument("--ioc",help="依据 .ioc 中同名 GPIO 标签调整 F103 引脚")
     ap.add_argument("--rename",nargs=2,metavar=("FROM","TO"))
+    ap.add_argument("--ai-replay",type=Path,help="从相同布局及规则的报告离线复用 AI 策略")
+    ap.add_argument("--ai-route", action="store_true",help="向已配置的 AI 接口发送编号化布线摘要，追加引导寻路")
+    ap.add_argument("--ai-rounds",type=int,help="最多 1–6 次 API 请求，2 轮以上启用 DRC 反馈")
+    ap.add_argument("--ai-goal",choices=["balanced","return","compact","vias"])
+    ap.add_argument("--ai-note",help="可选偏好说明，会发送到 AI 服务，使用 [网名] 引用网络")
     args=ap.parse_args()
     try:
+        strategy=None
+        if args.ai_replay:
+            from .route_ai import Replay
+            if args.ai_route or args.ai_rounds is not None or args.ai_note or args.ai_goal or args.schematic_only:
+                raise ValueError("离线复用策略不能与其他 AI 选项或仅原理图同时使用")
+            strategy=Replay(args.ai_replay.resolve(strict=True))
+            print("离线复用 AI 策略，未请求模型")
+        elif args.ai_route:
+            from . import ai,route_ai
+            if args.schematic_only:
+                raise ValueError("仅原理图不能使用 AI 布线")
+            strategy=route_ai.Request(ai.resolve_config(),args.ai_goal or "balanced",args.ai_note or "",args.ai_rounds if args.ai_rounds is not None else 1)
+            print("AI 布线",strategy.config.provider,strategy.config.model,"预检不调用 API" if args.preflight else "将发送编号化网络摘要与偏好")
+        elif args.ai_rounds is not None or args.ai_note or args.ai_goal:
+            raise ValueError("使用 AI 偏好需要 --ai-route")
         if args.preflight:
             from .preflight import inspect
             result=inspect(args.source,route=not args.schematic_only,rename=args.rename,
@@ -512,7 +582,7 @@ def main():
             print(json.dumps(result,ensure_ascii=False,indent=2))
             return 0 if result["ready"] else 1
         report=build(args.source,output=args.out,rules=args.rules,ioc=args.ioc,rename=args.rename,route=not args.schematic_only,
-                     progress=lambda msg:print(msg,flush=True))
+                     strategy=strategy,progress=lambda msg:print(msg,flush=True))
     except Exception as exc:
         print("生成失败",exc)
         return 1
