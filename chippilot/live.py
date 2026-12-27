@@ -1,4 +1,4 @@
-"""Localhost bridge for ChipPilot v0.6's engineering reconciliation + live hardware chat.
+"""Localhost bridge for ChipPilot v0.7's engineering reconciliation + live hardware chat.
 
 Serves the single-file chat workspace plus a small token-protected JSON API
 that talks to the serial link (chippilot.hardware).  The page can still be
@@ -32,7 +32,7 @@ from . import hardware
 from . import project_review
 from . import reconcile
 from . import lceda
-from . import design, preflight, studio, file_picker
+from . import design, preflight, studio, file_picker, board_check, restore
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "examples" / "chat" / "index.html"
@@ -578,15 +578,27 @@ def make_handler(state: LiveState, index_path: Path = INDEX, verbose: bool = Fal
                     if Path(rules).suffix.lower()!=".json":
                         raise ValueError("规则文件须为 JSON")
                     rules=ROOT/Path(rules)
+                existing=body.get("existing",False)
+                key=body.get("baseline")
+                if key is not None and (not existing or not isinstance(key,str) or not key):
+                    raise ValueError("请选择补线基准")
+                if key is not None:
+                    if Path(source).suffix.lower()!=".eprj3":
+                        raise ValueError("补线需要 .eprj3 工程")
+                    restore.baseline(key)
+                if type(existing)!=bool or (existing and (not source or ioc or rules or body.get("rename") or body["route"])):
+                    raise ValueError("已有板体检需要工程文件，不接受改名、改脚或布线选项")
                 src=Path(source) if source else design.DEMO
                 if not src.is_absolute():
                     src=ROOT/src
-            except (ValueError, TypeError) as exc:
+            except (ValueError, TypeError, OSError, KeyError) as exc:
                 self._send_json(400, {"ok":False,"error":str(exc)})
                 return
             if check_only:
-                checks=preflight.inspect(src,route=body["route"],ioc=ioc or None,
+                checks=preflight.inspect(src,existing=existing,route=body["route"],ioc=ioc or None,
                                          rules=rules or None,rename=body.get("rename"))
+                if key:
+                    checks["checks"].append(dict(level="warn",title="补线基准",detail=key+" · 仅校验基准可读，生成前会核对完整铜线"))
                 self._send_json(200,checks)
                 return
             if not design.LOCK.acquire(blocking=False):
@@ -594,7 +606,12 @@ def make_handler(state: LiveState, index_path: Path = INDEX, verbose: bool = Fal
                 return
             try:
                 state.design_stage="正在检查输入文件"
-                result=design.build(src,route=body["route"],ioc=ioc or None,rules=rules or None,
+                if key:
+                    result=restore.run(src,key=key,progress=lambda msg:setattr(state,"design_stage",msg))
+                elif existing:
+                    result=board_check.run(src,progress=lambda msg:setattr(state,"design_stage",msg))
+                else:
+                    result=design.build(src,route=body["route"],ioc=ioc or None,rules=rules or None,
                                     rename=body.get("rename"),
                                     progress=lambda msg:setattr(state,"design_stage",msg))
                 images={}
@@ -743,7 +760,7 @@ def create_server(http_port: int = 8765, serial_port: str | None = None, include
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="启动 ChipPilot v0.6 本地工程对账与实物桥工作台")
+    parser = argparse.ArgumentParser(description="启动 ChipPilot v0.7 本地工程对账与实物桥工作台")
     parser.add_argument("--http-port", type=int, default=8765, help="本地 HTTP 端口（默认 8765；0 表示自动选择）")
     parser.add_argument("--serial-port", help="串口或 pyserial URL（例如 COM5 / socket://127.0.0.1:9401）；不填则自动扫描 USB 串口")
     parser.add_argument("--all-ports", action="store_true", help="检测时把蓝牙等串口也纳入尝试（默认跳过）")

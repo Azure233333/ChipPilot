@@ -14,16 +14,32 @@ async function openDoc(doc) {
         !await eda.dmt_EditorControl.activateDocument(tab)) throw Error("无法激活目标文档");
 }
 async function schematic() {
-    const wires=(await eda.sch_PrimitiveWire.getAll()).length;
     // The connectivity index can lag behind a just-saved drawing. Retry reads only.
-    for (let i=0; i<5; i++) {
+    let previous=null;
+    for (let i=0; i<8; i++) {
         if (i) await new Promise(resolve=>eda.sys_Timer.setTimeoutTimer("cp-net-read-"+i,400*i,resolve));
+        const wires=(await eda.sch_PrimitiveWire.getAll()).length;
         const drc = await eda.sch_Drc.check(true, false, true);
         if (!Array.isArray(drc)) throw Error("未收到有效的原理图 DRC 数据");
         const file = await eda.sch_ManufactureData.getNetlistFile("net", "Protel2");
         if (!file || file.size > 8000000) throw Error("无法读取原理图网表");
         const net=await file.text();
-        if (!wires || /^\s*\(\s*$/m.test(net)) return {net,drc,wires};
+        if (/^\s*\(\s*$/m.test(net)) {
+            const groups=[];
+            let group=null;
+            for(const row of net.split(/\r?\n/)){
+                const text=row.trim();
+                if(text==="("){group=[];continue}
+                if(!group)continue;
+                if(text===")"){
+                    if(group.length)groups.push([group[0],...group.slice(1).sort()]);
+                    group=null;
+                }else if(text)group.push(text);
+            }
+            const connectivity=JSON.stringify(groups.sort());
+            if (previous===connectivity) return {net,drc,wires};
+            previous=connectivity;
+        } else previous=null;
     }
-    throw Error("已绘制导线，但客户端未导出有效的网络段，未继续布线");
+    throw Error("客户端未导出有效的网络段，请确认原理图已接线");
 }

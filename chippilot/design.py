@@ -103,6 +103,32 @@ def sch_map(report):
     return {(ref,pin):name for ref,items in net["pin_index"].items() for pin,name in items.items()}
 
 
+def export_netlist(job,sch):
+    """Keep editor line endings verbatim, including CRLF on Windows."""
+    target=job/"schematic.net"
+    target.write_bytes(sch["net"].encode("utf8"))
+    if sch_map({"net":target.read_text(encoding="utf-8-sig")})!=sch_map(sch):
+        raise ValueError("保存后的网表无法复现编辑器引脚映射")
+
+
+def confirm_netlist(invoke,sch,expected,step):
+    """Read-only retry for a stale export. Never replay a drawing operation."""
+    for retry in range(4):
+        try:
+            observed=sch_map(sch)
+        except ValueError:
+            observed={}
+        if observed==expected:
+            return sch
+        if retry<3:
+            step(f"等待网表索引 · 已读 {len(observed)}/{len(expected)} 脚，仅读取第 {retry+1} 次")
+            time.sleep(0.4*(retry+1))
+            sch=invoke("check",{"board":False})["sch"]
+    bad=sorted(k for k in expected.keys()|observed.keys() if expected.get(k)!=observed.get(k))
+    raise ValueError("原理图回读的引脚与目标网络不一致，停止。差异引脚 "+
+                     "、".join(".".join(k) for k in bad[:10]))
+
+
 def pcb_map(pads):
     nets={}
     for ref,pin,name in pads:
@@ -276,8 +302,7 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
                     sch=invoke("draw",{"rename":rename})
             if ioc:
                 step("按 .ioc 的 GPIO 标签匹配主控引脚")
-                if sch_map(sch)!=expected:
-                    raise ValueError("原始工程网表回读不匹配")
+                sch=confirm_netlist(invoke,sch,expected,step)
                 moves=align_gpio(ioc,sch["net"],expected)
                 report.update(moves=moves,ioc=ioc.name,iocSHA256=before[ioc])
                 if moves:
@@ -286,9 +311,8 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
                         del expected[m["ref"],m["fromPin"]]
                         expected[m["ref"],m["toPin"]]=m["net"]
                     sch=invoke("draw",{"moves":moves})
-            (job/"schematic.net").write_bytes(sch["net"].encode("utf8"))
-            if sch_map(sch)!=expected:
-                raise ValueError("原理图回读的引脚与目标网络不一致，未继续布线")
+            sch=confirm_netlist(invoke,sch,expected,step)
+            export_netlist(job,sch)
             report.update(nets=len(set(expected.values())),pins=len(expected),wires=sch["wires"])
             if route:
                 step("同步封装并读取实际焊盘")
@@ -378,6 +402,7 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
         step("从磁盘重开并核验网表、飞线和 DRC" if route else "从磁盘重开并核验原理图网表和 DRC")
         with session(project) as invoke:
             checked=invoke("check",{"board":route})
+            checked["sch"]=confirm_netlist(invoke,checked["sch"],expected,step)
             step("导出设计预览")
             try:
                 preview=invoke("preview",{"board":route})
@@ -395,48 +420,7 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
             raise ValueError("重新打开后原理图网表不一致")
         report["schematicDRC"]=checked["sch"]["drc"]
         if route:
-            pcb=checked["pcb"]
-            store(job/"pcb-check.json",pcb)
-            if pcb_map(pcb["pads"])!=expected:
-                raise ValueError("重新打开后 PCB 焊盘与目标网表不一致")
-            verify_geometry(path,pcb)
-            actual=dict(path,lines=pcb["tracks"],vias=pcb["drills"],bevels=pcb["bevels"],teardrops=pcb["teardrops"])
-            step("比较实际铜线连通、丝印、地铜投影与邻线风险")
-            contacts=plane_contacts(path,pcb)
-            verified=audit(actual,pcb["padGeometry"],plane_contacts=contacts)
-            verified["verifiedGroundDrops"]=len(contacts)
-            verified.update(priority=path["priority"],order=path["order"],dropReport=path["dropReport"])
-            verified["finishing"]=path.get("finishing")
-            verified["supply"]=dict(profile=cfg.get("currentProfile"),bands=cfg["currentBands"],
-                missingLoads=[n for n,r in path["rules"].items() if r["class"]=="power" and "currentA" not in r])
-            verified["decoupling"]=[]
-            for entry in path["paths"]:
-                if entry["role"]!="bypass":
-                    continue
-                from math import hypot
-                start=entry["first"]
-                local=path["lines"][start:start+entry["count"]]
-                distance=sum(hypot(a-x,b-y) for _,_,x,y,a,b,_ in local)
-                verified["decoupling"].append(dict(capacitor=entry["capacitor"],powerPin=entry["powerPin"],
-                                                   net=entry["net"],lengthMil=round(distance,3),
-                                                   fromSource=entry.get("fromSource",False),vias=entry["vias"]))
-            inspection=screen(actual,pcb,pcb["padGeometry"])
-            enforce_reference(actual,pcb,inspection["reference"])
-            verified["referenceOnly"]=path.get("referenceOnly",False)
-            if any(p["lengthMil"]>180 for p in verified["decoupling"]):
-                inspection["warnings"].append("去耦支路超过 180 mil，需复核电源环路")
-            report.update(layoutAudit=verified,netlistVerified=True,screening=inspection,
-                          ruleSummary=path["rules"],productionApproved=False)
-            checks=dict(
-                netlist=dict(scope="原理图端点、PCB 焊盘和走线连通比对，不含全器件与模型级 LVS",
-                             pins=len(expected),nets=len(set(expected.values())),matched=True),
-                drc=dict(schematic=report["schematicDRC"],pcb=pcb["drc"],unrouted=pcb["unrouted"]),
-                copper=verified,screening=inspection,netlistVerified=True,geometryVerified=True,
-                classes=path["rules"],attempts=path["attempts"],selected=path["selected"])
-            store(job/"engineering.json",checks)
-            report.update(lines=pcb["lines"],vias=pcb["vias"],geometryVerified=True,
-                          unrouted=pcb["unrouted"],pcbDRC=pcb["drc"])
-            pcb_view.save(job/"copper.html",[pcb_view.board(project.stem,pcb,report,path["bounds"])])
+            verify_saved(job,project,checked,expected,path,cfg,report,step)
         if not new and not route:
             report["notice"]="仅修改原理图副本。已有 PCB 未同步，请在嘉立创中检查变更。"
         report["status"]="review" if (report["schematicDRC"] or report.get("pcbDRC")
@@ -462,6 +446,52 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
                 store(job/"report.json",report)
         if not report["originalUnchanged"]:
             raise RuntimeError("运行期间源文件发生变化，请检查源目录")
+
+
+def verify_saved(job,project,checked,expected,path,cfg,report,step):
+    """Apply the same independent readback checks to generation and restoration."""
+    pcb=checked["pcb"]
+    store(job/"pcb-check.json",pcb)
+    if pcb_map(pcb["pads"])!=expected:
+        raise ValueError("重新打开后 PCB 焊盘与目标网表不一致")
+    verify_geometry(path,pcb)
+    actual=dict(path,lines=pcb["tracks"],vias=pcb["drills"],bevels=pcb["bevels"],teardrops=pcb["teardrops"])
+    step("比较实际铜线连通、丝印、地铜投影与邻线风险")
+    contacts=plane_contacts(path,pcb)
+    verified=audit(actual,pcb["padGeometry"],plane_contacts=contacts)
+    verified["verifiedGroundDrops"]=len(contacts)
+    verified.update(priority=path["priority"],order=path["order"],dropReport=path["dropReport"])
+    verified["finishing"]=path.get("finishing")
+    verified["supply"]=dict(profile=cfg.get("currentProfile"),bands=cfg["currentBands"],
+        missingLoads=[n for n,r in path["rules"].items() if r["class"]=="power" and "currentA" not in r])
+    verified["decoupling"]=[]
+    for entry in path["paths"]:
+        if entry["role"]!="bypass":
+            continue
+        from math import hypot
+        start=entry["first"]
+        local=path["lines"][start:start+entry["count"]]
+        distance=sum(hypot(a-x,b-y) for _,_,x,y,a,b,_ in local)
+        verified["decoupling"].append(dict(capacitor=entry["capacitor"],powerPin=entry["powerPin"],
+                                           net=entry["net"],lengthMil=round(distance,3),
+                                           fromSource=entry.get("fromSource",False),vias=entry["vias"]))
+    inspection=screen(actual,pcb,pcb["padGeometry"])
+    enforce_reference(actual,pcb,inspection["reference"])
+    verified["referenceOnly"]=path.get("referenceOnly",False)
+    if any(p["lengthMil"]>180 for p in verified["decoupling"]):
+        inspection["warnings"].append("去耦支路超过 180 mil，需复核电源环路")
+    report.update(layoutAudit=verified,netlistVerified=True,screening=inspection,
+                  ruleSummary=path["rules"],productionApproved=False)
+    checks=dict(
+        netlist=dict(scope="原理图端点、PCB 焊盘和走线连通比对，不含全器件与模型级 LVS",
+                     pins=len(expected),nets=len(set(expected.values())),matched=True),
+        drc=dict(schematic=report["schematicDRC"],pcb=pcb["drc"],unrouted=pcb["unrouted"]),
+        copper=verified,screening=inspection,netlistVerified=True,geometryVerified=True,
+        classes=path["rules"],attempts=path["attempts"],selected=path["selected"])
+    store(job/"engineering.json",checks)
+    report.update(lines=pcb["lines"],vias=pcb["vias"],geometryVerified=True,
+                  unrouted=pcb["unrouted"],pcbDRC=pcb["drc"])
+    pcb_view.save(job/"copper.html",[pcb_view.board(project.stem,pcb,report,path["bounds"])])
 
 
 def main():

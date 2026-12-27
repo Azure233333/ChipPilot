@@ -33,14 +33,29 @@ h3{font-size:14px;margin:16px 0 6px;border-top:1px solid #e3ebf6;padding-top:12p
 [hidden]{display:none!important}
 @media(max-width:1100px){.wrap{grid-template-columns:214px minmax(300px,1fr)}.info{grid-column:1/-1;height:auto}.bar{display:grid;grid-template-columns:repeat(3,1fr)}.metric{min-width:0}}
 @media(max-width:680px){.wrap{display:flex;flex-direction:column}.board{height:450px;order:-1}.nets{height:300px}.metric{padding:8px}.metric b{font-size:17px}main{padding:12px}header b{font-size:16px}header .grow{display:none}#baseline{width:100%}label[for=baseline]{display:none}h1{font-size:20px}}
+#compareBar{padding:10px 16px;background:#e2eeff;border:1px solid #bad4f5;border-radius:12px;color:#194887;gap:16px;margin-top:12px}
+#compareBar button{font-size:13px;padding:5px 9px}
+#navigator{background:#fff4ee;border:1px solid #ffd3c2;border-radius:12px;padding:12px 16px;margin-top:12px;color:#873c1e}
+#navigator.empty{background:#e8f9f6;border-color:#addfd7;color:#0b665d}
+#navigator small{color:inherit}#problem{flex:1;min-width:185px}
+#navigator button{border-color:#edcbb7}.issue-card{margin-bottom:14px;padding:12px;background:#fff3ed;border-radius:10px;color:#91371b;font-size:13px;overflow-wrap:anywhere}
+.issue-card p{margin:4px 0}.issue-card small{display:block}.issue-card button{margin:8px 3px 0 0}
+#drawing [data-issue]{cursor:crosshair}#list{position:relative}
+@media(max-width:680px){#problem{flex-basis:100%}#navigator{padding:10px;gap:6px}#navigator button{font-size:12px;padding:7px 9px}}
 </style></head><body><header>
 <svg class="logo" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="28" height="28" rx="7"/><path d="M4 13h11l6 6h11M13 32v-8l5-5M23 4v7"/><circle cx="23" cy="12" r="2"/><circle cx="12" cy="13" r="2"/></svg>
-<b>ChipPilot</b><span>V0.6</span> PCB 复盘台<div class="grow"></div>
+<b>ChipPilot</b><span>V0.7</span> PCB 复盘台<div class="grow"></div>
 <select id="jobs" aria-label="切换本机任务或示例"></select><button id="refresh" hidden>刷新任务</button>
 <button id="export" class="primary" hidden>导出工程包</button></header>
 <main><div id="msg" class="callout" role="status"></div>
 <div class="row"><h1 id="name">工程复盘</h1><div class="grow"></div><label for="baseline">对照版本</label><select id="baseline"></select><button id="csv">导出网络表 CSV</button></div>
 <p class="muted" id="meta"></p><div class="bar" id="metrics"></div>
+<section class="row" id="navigator" hidden>
+ <div><strong id="summary"></strong><br><small id="diff"></small></div>
+ <select id="problem" aria-label="问题清单"></select>
+ <button id="back">上一条</button><button id="forward">下一条</button><button id="issueCsv">问题 CSV</button>
+</section>
+<section id="compareBar" hidden class="row" aria-live="polite"></section>
 <div class="wrap"><aside class="panel nets"><div class="row"><h2>网络定位</h2><div class="grow"></div><small id="count"></small></div>
 <input id="search" type="search" placeholder="网络、位号或 U1.19" aria-label="搜索网络或引脚">
 <select id="filter" aria-label="筛选网络"><option value="all">按布线顺序</option><option value="critical">时钟与敏感网</option><option value="power">电源与地</option><option value="long">按长度降序</option><option value="changes">只看有变化的网络</option></select>
@@ -53,5 +68,5 @@ h3{font-size:14px;margin:16px 0 6px;border-top:1px solid #e3ebf6;padding-top:12p
 <aside class="panel info"><div id="details"></div></aside></div>
 <details class="panel notes" open><summary id="reviewTitle">工程复核</summary><ul id="notes"></ul></details>
 <details class="panel notes"><summary>寻路记录</summary><ol id="runs"></ol></details>
-<footer>来自嘉立创保存并重开的 PCB。长度按走线中心计算，单位 mm。复盘仅用于几何与网络审查，未完成投板签核。</footer></main>
+<footer>依据嘉立创实际回读。已有板体检只显示直线、过孔和焊盘，尺寸与长度以回读范围为准。长度按走线中心计算，单位 mm。复盘仅用于几何与网络审查，未完成投板签核。</footer></main>
 <script type="application/json" id="payload">/*BOARDS*/</script><script>/*STUDIO_JS*/</script></body></html>

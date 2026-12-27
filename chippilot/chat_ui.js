@@ -1,4 +1,4 @@
-/* ChipPilot 芯航 v0.6 — reconciliation + chat + hardware bridge UI. All content escapes before markup. */
+/* ChipPilot 芯航 v0.7 — reconciliation + chat + hardware bridge UI. All content escapes before markup. */
 (function () {
   "use strict";
 
@@ -1809,7 +1809,7 @@
       }
     }
     return {
-    product: "ChipPilot 芯航 v0.6",
+    product: "ChipPilot 芯航 v0.7",
       jp1: v.jp1,
       firmware: v.firmware,
       firmwareLabel: v.firmwareLabel,
@@ -3215,13 +3215,15 @@
     const clean=id=>field(id).value.trim().replace(/^"|"$/g,"");
     const source=field("source").value==="local"?clean("file"):field("source").value;
     if(field("source").value==="local"&&!source){designState.textContent="请填写本机工程路径";return}
-    const from=clean("from"),to=clean("to"),route=field("mode").value==="pcb";
+    const restoring=field("mode").value==="restore",existing=restoring||field("mode").value==="inspect";
+    const baseline=restoring?field("baseline").value:null;
+    const from=existing?"":clean("from"),to=existing?"":clean("to"),route=field("mode").value==="pcb";
     const ticket=++revision;
     pre.disabled=true;result.hidden=true;designState.textContent="只读检查文件和规则…";
     try{
       const resp=await fetch("/api/design/preflight",{method:"POST",headers:{
         "Content-Type":"application/json","X-ChipPilot-Token":hardware.token},
-        body:JSON.stringify({source,route,rename:from||to?[from,to]:null,ioc:clean("ioc"),rules:route?clean("rules"):""})});
+        body:JSON.stringify({source,route,existing,baseline,rename:from||to?[from,to]:null,ioc:existing?"":clean("ioc"),rules:route?clean("rules"):""})});
       const r=await resp.json();
       if(ticket!==revision)return;
       if(!resp.ok)throw Error(r.error||"预检失败");
@@ -3234,15 +3236,22 @@
       }
       result.hidden=false;
       result.scrollIntoView({block:"center"});
-      designState.textContent=r.ready?"可启动生成，实际连通和 DRC 待验证":"请先处理阻断项";
+      designState.textContent=r.ready?"预检通过，实际连通和 DRC 待验证":"请先处理阻断项";
     }catch(e){if(ticket===revision)designState.textContent=e.message}
     finally{pre.disabled=designRun.disabled}
   };
   function designFields() {
     const local = field("source").value === "local", pcb = field("mode").value === "pcb";
+    const restoring=field("mode").value==="restore",existing=restoring||field("mode").value==="inspect";
+    const baseline=restoring?field("baseline").value:null;
+    field("restore").hidden=!restoring;
+    field("from").closest(".design-row").hidden=existing;
+    field("pin-settings").hidden=existing;
+    designRun.textContent=restoring?"新建补线副本并验证":existing?"开始只读体检":"生成副本并验证";
     field("local").hidden = !local;
     field("routing").hidden = !pcb;
-    field("tip").textContent = pcb
+    field("tip").textContent = restoring?"需要原始布局和相符的已验证基准。未找到可恢复的单一缺口时停止。":existing
+      ? "仅检查单图页工程，原件保持不变。体检报告包含焊盘、直线段和网络信息，请按需分享。" : pcb
       ? "ChipPilot 自主规划路径，嘉立创 CLI 逐段画线。需要空白 PCB，已有布局或走线会停止。"
       : "已有 EDA 工程需指定网络改名或 .ioc 改脚。仅修改副本原理图，已有 PCB 需另行同步。";
     if (!hardware.live) {
@@ -3250,11 +3259,27 @@
       designState.textContent = "使用 chat.cmd 启动本机桥后可生成工程。";
     }
   }
-  function openDesign() { designFields(); openDialog(designDialog); }
+  async function refreshBaselines(){
+    if(!hardware.live)return;
+    try{
+      const response=await fetch("/api/studio/history",{headers:{"X-ChipPilot-Token":hardware.token}});
+      if(!response.ok)return;
+      const select=field("baseline"),selected=select.value;
+      const jobs=await response.json();
+      while(select.options.length>2)select.remove(2);
+      for(const job of jobs)if(job.available&&job.canRestore)
+        select.add(new Option(job.name+" · "+job.id,job.id));
+      if(Array.from(select.options).some(o=>o.value===selected))select.value=selected;
+    }catch(_){}
+  }
+  function openDesign() { designFields(); openDialog(designDialog);refreshBaselines(); }
   field("open").addEventListener("click",openDesign);
   document.getElementById("hero-design").addEventListener("click",openDesign);
   field("source").addEventListener("change", function () {
     const demo=field("source").value.includes("design-demo-complex/");
+    const inspectDemo=field("source").value.includes("examples/board-check/");
+    if(inspectDemo){field("mode").value="inspect";field("baseline").value="R1"}
+    else if(["inspect","restore"].includes(field("mode").value)&&field("source").value!=="local")field("mode").value="pcb";
     const preset="examples/design-demo-complex/";
     field("ioc").value=demo ? preset+"CubeMX/DeepLoop/DeepLoop.ioc" : "";
     if (demo || field("rules").value===preset+"deeploop-rules.json") {
@@ -3280,7 +3305,13 @@
     designState.textContent="示例会将 PROBE_IN 移到 PB1。未使用的主控引脚会产生 DRC 提示。";
     designFields();
   });
-  field("mode").addEventListener("change", function () { field("output").hidden=true; designFields(); });
+  field("mode").addEventListener("change", function () { if(["inspect","restore"].includes(field("mode").value)&&!field("source").value.startsWith("examples/board-check/")){
+      field("source").value="local";
+    }else if(!["inspect","restore"].includes(field("mode").value)&&field("source").value.startsWith("examples/board-check/")){
+      field("source").value="";
+    }
+    invalidateDesign();designFields();
+  });
   function showDesignAudit(r) {
     const audit=r.layoutAudit, check=r.screening;
     field("audit").hidden=!audit || !check;
@@ -3289,7 +3320,7 @@
       sensitive:"敏感",bus:"总线",signal:"信号"};
     const mm=value=>(value*.0254).toFixed(2);
     const plane=check.reference;
-    field("numbers").textContent="共 "+r.attempts.length+" 轮规划，选用第 "+r.selected+" 轮 · 铜线 "+mm(audit.length)+
+    field("numbers").textContent=(r.restored?"补回 "+mm(r.restored.lengthMil)+" mm 顶层线":("共 "+r.attempts.length+" 轮规划，选用第 "+r.selected+" 轮"))+" · 铜线 "+mm(audit.length)+
       " mm · "+(r.netlistVerified ? "逐脚网表与铜线连通一致" : "网表待核验");
     const turns=audit.corners;
     const caps=audit.decoupling || [];
@@ -3344,7 +3375,7 @@
   }
   field("copy").addEventListener("click",async function () {
     field("path").select();
-    try { await navigator.clipboard.writeText(field("path").value); toast("已复制工程路径"); }
+    try { await navigator.clipboard.writeText(field("path").value); toast("已复制路径"); }
     catch (_) { toast("路径已选中，按 Ctrl+C 复制"); }
   });
   field("save").addEventListener("click",function () {
@@ -3354,8 +3385,10 @@
     if (!hardware.live || designRun.disabled) return;
     const local = field("source").value === "local";
     const source = local ? field("file").value.trim().replace(/^"|"$/g,"") : field("source").value;
-    const from = field("from").value.trim(), to = field("to").value.trim();
-    const ioc = field("ioc").value.trim().replace(/^"|"$/g,"");
+    const restoring=field("mode").value==="restore",existing=restoring||field("mode").value==="inspect";
+    const baseline=restoring?field("baseline").value:null;
+    const from = existing?"":field("from").value.trim(), to = existing?"":field("to").value.trim();
+    const ioc = existing?"":field("ioc").value.trim().replace(/^"|"$/g,"");
     if (ioc && (from || to)) { designState.textContent = "改脚与改名请分开执行，请清空其中一项。"; return; }
     field("output").hidden = true;
     if (local && !source) { designState.textContent = "请填写本机文件的完整路径。"; return; }
@@ -3375,23 +3408,26 @@
     },1600);
     try {
       const response = await fetch("/api/design/build",{method:"POST",headers,
-        body:JSON.stringify({source,route,ioc,rules:route?field("rules").value.trim().replace(/^"|"$/g,""):"",rename:from ? [from,to] : null})});
+        body:JSON.stringify({source,route,existing,baseline,ioc,rules:route?field("rules").value.trim().replace(/^"|"$/g,""):"",rename:from ? [from,to] : null})});
       const data = await response.json();
       if (!response.ok || !data.ok) throw Error(data.error || "生成失败");
       const r = lastDesign = data.result;
-      designState.textContent = r.status==="checked" ? "已重开验证 · 本地检查通过" : "已生成 · 请复核报告";
+      field("pathname").textContent=existing&&!restoring?"离线体检报告路径":"生成的工程路径";
+      field("copy").textContent=existing&&!restoring?"复制报告路径":"复制工程路径";
+      field("review").textContent=existing&&!restoring?"查看问题与飞线 · 导出体检报告 ↗":"复盘当前 PCB · 导出工程包 ↗";
+      designState.textContent = restoring?"已保存补线副本 · 重开验证通过":existing?"体检完成 · "+r.issues+" 条问题记录":r.status==="checked" ? "已重开验证 · 本地检查通过" : "已生成 · 请复核报告";
       const task=r.directory.split(/[\\/]/).pop();
-      field("review").hidden=!r.geometryVerified;
+      field("review").hidden=!r.geometryVerified&&!existing;
       field("review").href="/studio#"+encodeURIComponent(task);
       showDesignAudit(r);
       field("path").value=r.project;
       field("output").dataset.status=r.status;
-      field("facts").textContent = r.nets+" 个网络  ·  "+r.pins+" 个引脚"+(route ?
+      field("facts").textContent = r.nets+" 个网络  ·  "+r.pins+" 个引脚"+(route||existing ?
         "  ·  "+r.lines+" 段铜线  ·  "+r.vias+" 个过孔  ·  "+r.unrouted+" 条飞线" : "");
       const moved = r.moves ? (r.moves.length ? r.moves.map(m=>m.net+" 由 "+m.old+" 移到 "+m.new).join("，")+"。" : "匹配的 GPIO 引脚已一致。") : "";
       field("check").textContent = moved+"原理图 DRC "+r.schematicDRC.length+" 组"+
-        (route ? "，PCB DRC "+r.pcbDRC.length+" 组。" : "。")+(r.notice||"")+" 请在投板前人工复核。";
-      const rules = [...new Set([...r.schematicDRC, ...(r.pcbDRC || [])].map(x=>x.rule).filter(Boolean))];
+        (route||existing ? "，PCB DRC "+r.pcbDRC.length+" 组。" : "。")+(r.notice||"")+" 请在投板前人工复核。";
+      const rules = [...new Set([...r.schematicDRC, ...(r.pcbDRC || [])].map(x=>x.rule||x.name).filter(Boolean))];
       if (rules.length) field("check").textContent += " 需复核的规则包括 "+rules.slice(0,5).join("、")+"。";
       const pictures=field("pictures");
       pictures.replaceChildren();
@@ -3403,6 +3439,7 @@
         pictures.appendChild(img);
       }
       field("output").hidden=false;
+      field("output").scrollIntoView({block:"start"});
     } catch (err) { designState.textContent=err.message; }
     finally { clearInterval(ticker); controls.forEach(el=>el.disabled=false); }
   });

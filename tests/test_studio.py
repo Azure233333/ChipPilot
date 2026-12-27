@@ -1,4 +1,4 @@
-"""v0.6 offline compatibility, reproducibility and local handoff."""
+"""v0.7 offline compatibility, reproducibility and local handoff."""
 import io
 import json
 from pathlib import Path
@@ -130,8 +130,8 @@ class Delivery(unittest.TestCase):
         base=ROOT/"examples/studio"
         samples=studio.load(base/"boards.json")
         self.assertEqual(studio.page(samples),(base/"index.html").read_text(encoding="utf8"))
-        self.assertEqual(len(samples),3)
-        self.assertEqual([len(b["stats"]) for b in samples],[22,22,10])
+        self.assertEqual(len(samples),7)
+        self.assertEqual([len(b["stats"]) for b in samples],[22,22,10,10,10,10,10])
 
     def test_local_endpoints_require_session_token(self):
         server,state=live.create_server(0,token="local-tests")

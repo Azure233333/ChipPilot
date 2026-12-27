@@ -452,13 +452,13 @@
 
 <dialog class="dialog cp-design" id="design-dialog" aria-labelledby="design-title">
   <div class="dialog-top">
-    <div><span class="eyebrow">CHIPPILOT / EDA</span><h2 id="design-title">生成设计副本</h2></div>
+    <div><span class="eyebrow">CHIPPILOT / EDA</span><h2 id="design-title">生成设计副本与 PCB 体检</h2></div>
     <button class="dialog-close" type="button" data-close-dialog aria-label="关闭绘图窗口">×</button>
   </div>
   <div class="dialog-body">
     <div class="cp-review-link"><div><strong>PCB 复盘台</strong><br><span id="design-studio-tip">离线查看示例，定位网络与引脚，叠加版本差异</span></div>
       <a id="design-studio" href="../studio/index.html" target="_blank" rel="noopener">打开复盘台 ↗</a></div>
-    <p class="design-intro">网表可生成新原理图。已有工程会先复制到独立目录，所有修改只写入副本。</p>
+    <p class="design-intro">网表可生成新原理图。已有布线可选“只读体检”，在临时副本上核对飞线、DRC 和逐脚网络。</p>
     <div class="design-row">
       <label>选择输入<select id="design-source">
         <option value="">R1 底板 · 13 个器件</option>
@@ -466,11 +466,24 @@
         <option value="examples/reconcile/original.net">引脚演示 · PB1</option>
         <option value="examples/reconcile/rerouted.net">引脚演示 · PA7</option>
         <option value="local">我的网表或工程文件</option>
+        <optgroup label="已有板体检">
+          <option value="examples/board-check/reference/ChipPilot.eprj3">R1 · 正常板</option>
+          <option value="examples/board-check/open/ChipPilot.eprj3">R1 · 断线样例</option>
+          <option value="examples/board-check/wrong-pin/ChipPilot.eprj3">R1 · 错网样例</option>
+        </optgroup>
       </select></label>
       <label>输出模式<select id="design-mode">
         <option value="pcb">原理图 + 双层 PCB 布线</option>
         <option value="sch">仅原理图</option>
+          <option value="inspect">已有 PCB · 只读体检</option>
+          <option value="restore">按基准补线 · 新副本</option>
       </select></label>
+    </div>
+    <div id="design-restore" hidden>
+      <label>已验证的基准<select id="design-baseline">
+        <option value="R1">内置 R1 回环板</option><option value="DeepLoop">内置 DeepLoop（PB1）</option>
+      </select></label>
+      <p>只恢复单段顶层缺线。焊盘、网表、过孔和其余铜线必须与基准相符。错网或多处断线会停止。仅在新副本中补线，重开后检查 DRC 和连通性。</p>
     </div>
     <div id="design-local" hidden>
       <div class="cp-pick"><label>本机文件完整路径<input id="design-file" type="text" placeholder="D:\Projects\Board\Board.eprj3" maxlength="1024"></label><button type="button" class="ai-cancel-btn" data-pick="file" hidden>浏览…</button></div>
@@ -513,7 +526,7 @@
         </details>
         <p id="design-caution"></p>
       </section>
-      <label>生成的工程路径<input id="design-path" readonly></label>
+      <label><span id="design-pathname">生成的工程路径</span><input id="design-path" readonly></label>
       <button type="button" id="design-copy" class="ai-cancel-btn">复制工程路径</button>
       <button type="button" id="design-save" class="ai-cancel-btn">下载报告 JSON</button>
       <div id="design-pictures"></div>

@@ -29,6 +29,8 @@ def load(path,limit=32*1024*1024):
 
 def snapshot(job,report=None):
     r=report or load(job/"report.json")
+    if r.get("mode")=="inspect":
+        return load(job/"inspection.json")
     if r["status"] not in ("checked","review") or not r.get("geometryVerified") or not r.get("netlistVerified"):
         raise ValueError("任务没有通过铜线与网表回读")
     pcb=load(job/"pcb-check.json")
@@ -36,7 +38,8 @@ def snapshot(job,report=None):
     a=r["layoutAudit"]
     from .signoff import contour
     planes=[[contour(h) for h in region] for plane in pcb.get("planes",[]) for region in plane["regions"]]
-    return dict(id=job.name,name=Path(r["source"]).stem,status=r["status"],bounds=routes["bounds"],
+    from .findings import issues
+    return dict(restored=r.get("restored"),baseline=r.get("baseline"),findings=issues(pcb,[],r["screening"]["routing"]),netlistVerified=True,id=job.name,name=Path(r["source"]).stem,status=r["status"],bounds=routes["bounds"],
                 tracks=pcb["tracks"],vias=pcb["drills"],pads=pcb["padGeometry"],planes=planes,
                 bevels=pcb["bevels"],drops=pcb["teardrops"],stats=a["stats"],rules=r["ruleSummary"],
                 corners=a["corners"],length=a["length"],short=a.get("shortSpans"),caps=a["decoupling"],
@@ -71,8 +74,9 @@ def history(root):
             continue
         try:
             r=load(safe(job)/"report.json",8*1024*1024)
-            jobs.append(dict(id=job.name,name=r["source"],status=r["status"],error=r.get("error",""),
-                             available=bool(r.get("geometryVerified") and (job/"manifest.json").is_file())))
+            jobs.append(dict(id=job.name,name=r["source"],mode=r.get("mode"),canRestore=not bool(r.get("pcbDRC") or r.get("unrouted") or r.get("mode")=="inspect"),status=r["status"],error=r.get("error",""),
+                             available=bool((r.get("geometryVerified") or r.get("mode")=="inspect")
+                             and r.get("status") in ("checked","review") and (job/"manifest.json").is_file())))
         except (OSError,ValueError,KeyError,TypeError,AttributeError):
             continue
         if len(jobs)>=80:
@@ -82,6 +86,12 @@ def history(root):
 
 def files(job,r):
     # Only known reports and the chosen editor project, never sibling candidates.
+    if r.get("mode")=="inspect":
+        keys=("report.json","inspection.json","pcb-check.json","schematic.net","review.html")
+        paths={k:safe(job/k) for k in keys}
+        if sum(p.stat().st_size for p in paths.values())>LIMIT:
+            raise ValueError("体检记录超过交付限制")
+        return paths
     project=Path(r["project"])
     if project.is_absolute():
         # Archives and moved installations are always resolved inside this job.
@@ -129,7 +139,7 @@ def verify(job,archive=None):
     paths=files(job,r)
     if set(paths)!=set(manifest):
         raise ValueError("交付文件有增减，请重新生成并验证")
-    if not r.get("originalUnchanged") or r["status"] not in ("checked","review") or not r.get("geometryVerified"):
+    if not r.get("originalUnchanged") or r["status"] not in ("checked","review") or (not r.get("geometryVerified") and r.get("mode")!="inspect"):
         raise ValueError("没有可交付的回读结果")
     hashes={}
     for key,path in paths.items():
@@ -139,14 +149,16 @@ def verify(job,archive=None):
         if archive is not None:
             if key=="report.json":
                 r["directory"]="."
-                r["project"]=Path(*Path(r["project"]).parts[-3:]).as_posix()
+                r["project"]="review.html" if r.get("mode")=="inspect" else Path(*Path(r["project"]).parts[-3:]).as_posix()
                 content=json.dumps(r,ensure_ascii=False,indent=2).encode()
             hashes[key]=sha(content)
             archive.writestr("ChipPilot/"+key,content)
     if archive is not None:
         archive.writestr("ChipPilot/manifest.json",json.dumps(hashes,ensure_ascii=False,indent=2))
-        note=("ChipPilot v0.6 · "+r["status"]+"\n请完整解压，在嘉立创专业版打开 "+r["project"]+
+        note=("ChipPilot v0.7 · "+r["status"]+"\n请完整解压，在嘉立创专业版打开 "+r["project"]+
               "\n双击 review.html 复盘，查看 report.json 中的警告。\n仅完成本地检查，未作生产签核。")
+        if r.get("mode")=="inspect":
+            note="ChipPilot v0.7 · 只读体检报告包。双击 review.html 检查网络差异和飞线。未包含工程原件，未作生产签核。"
         archive.writestr("ChipPilot/先读我.txt",note.encode("utf-8-sig"))
     return r
 

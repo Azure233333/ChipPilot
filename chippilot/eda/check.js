@@ -21,6 +21,30 @@ if (cfg.board) {
     const raw = primitive => JSON.parse(JSON.stringify(primitive));
     const tracks=lines.map(raw).map(l=>[l.net,l.layer,l.startX,-l.startY,l.endX,-l.endY,l.lineWidth]);
     const drills=vias.map(raw).map(v=>[v.net,v.x,-v.y,v.holeDiameter,v.diameter]);
+    if(cfg.inspect) {
+        // Read-only mode tolerates other shapes and reports the limits of the preview.
+        const extra={};
+        for(const kind of ["Arc","Polyline","Region","Fill","Pour","Pad"]){
+            extra[kind]=(await eda["pcb_Primitive"+kind].getAll()).length;
+        }
+        const outlines=(await eda.pcb_PrimitivePolyline.getAll()).map(raw).filter(o=>o.layer===11);
+        const ids=Object.fromEntries([...lines,...vias].map(item=>{
+            const p=raw(item);
+            return [item.getState_PrimitiveId(),p.net];
+        }));
+        const labels=(await eda.pcb_PrimitiveAttribute.getAll()).map(raw)
+            .filter(a=>a.valueVisible && a.key==="Designator" && [3,4].includes(a.layer))
+            .map(a=>[a.value,a.x,-a.y,a.fontSize,a.rotation,a.alignMode,a.layer]);
+        result.pcb={pads,padGeometry,drc,tracks,drills,silk:labels,extra,ids,outlines,unrouted:rat.total,
+                    ratlines:JSON.parse(JSON.stringify(rat)),lines:lines.length,vias:vias.length};
+        return result;
+    }
+    if(cfg.restore){
+        result.outlines=(await eda.pcb_PrimitivePolyline.getAll()).map(raw).filter(o=>o.layer===11);
+        result.ratlines=JSON.parse(JSON.stringify(rat));
+        if((await eda.pcb_PrimitiveArc.getAll()).length || (await eda.pcb_PrimitiveRegion.getAll()).length)
+            throw Error("补线仅适用于无额外弧线和区域的双层板");
+    }
     const copperFills=(await eda.pcb_PrimitiveFill.getAll()).map(raw).map(f=>{
         const pts=f.complexPolygon?.polygon;
         if (f.fillMode!==0 || Math.abs(f.lineWidth-0.2)>1e-6 || !Array.isArray(pts))

@@ -33,7 +33,7 @@ def priorities(pads, rules, cfg):
     return result
 
 
-def trace_quality(path, lines):
+def trace_quality(path, lines, *, locate=False):
     """Measure copper centre pitch and projected signal crossings on the two layers."""
     rules=path["rules"]
     coupled={frozenset(group["nets"]) for group in path.get("groups",[]) if group["mode"]=="pair"}
@@ -73,6 +73,12 @@ def trace_quality(path, lines):
             continue
         item=dict(nets=[n,m],layer=z if k==z else None,pitch=round(pitch,3),
                   required=limit,span=round(run,3),critical=critical)
+        if locate:
+            # Project the middle of the common span onto both centrelines.
+            t=(max(0,lo)+run/2)/length
+            px,py=x+dx*t,y+dy*t
+            f=((px-a)*du+(py-b)*dv)/(du*du+dv*dv)
+            item["xy"]=[round((px+a+f*du)/2,3),round((py+b+f*dv)/2,3)]
         (exceptions if k==z else parallel).append(item)
     return dict(topSignalPercent=round(100*top/total,2) if total else None,
                 topSignalMil=round(top,3),bottomSignalMil=round(total-top,3),

@@ -1,0 +1,49 @@
+{
+  "title": "ChipPilot",
+  "profile": {
+    "boards": {
+      "4d76badb0c078faf": {
+        "uuid": "4d76badb0c078faf",
+        "title": "Board1",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "f1a3621d2aa5f5dd": {
+        "uuid": "f1a3621d2aa5f5dd",
+        "name": "Circuit",
+        "board": "4d76badb0c078faf",
+        "source": "",
+        "version": "1798268309159",
+        "updateTime": 1798268309159
+      }
+    },
+    "sheets": {
+      "2921a19042c69190": {
+        "uuid": "2921a19042c69190",
+        "title": "P1",
+        "schematic_uuid": "f1a3621d2aa5f5dd",
+        "zIndex": 1,
+        "source": "",
+        "version": "1798268309159",
+        "updateTime": 1798268309159
+      }
+    },
+    "pcbs": {
+      "b3d744845633dbc1": {
+        "uuid": "b3d744845633dbc1",
+        "title": "PCB1",
+        "board": "4d76badb0c078faf",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1798268334667",
+        "updateTime": 1798268334667
+      }
+    },
+    "panels": {},
+    "blockSymbols": {},
+    "owner": {},
+    "simSchematics": {},
+    "simulations": {}
+  }
+}

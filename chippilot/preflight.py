@@ -23,7 +23,7 @@ def _records(path, kind):
     return counts
 
 
-def inspect(source=design.DEMO, *, route=True, ioc=None, rules=None, rename=None,
+def inspect(source=design.DEMO, *, existing=False, route=True, ioc=None, rules=None, rename=None,
             output=design.DEFAULT_OUT):
     checks=[]
     def add(level,title,detail):
@@ -35,6 +35,16 @@ def inspect(source=design.DEMO, *, route=True, ioc=None, rules=None, rename=None
         add("stop","本机环境",str(exc))
     section="输入文件"
     try:
+        if existing:
+            from .board_check import prepare
+            if ioc or rules or rename:
+                raise ValueError("体检只读取工程，请移除改名、改脚和生成规则")
+            src,_,files=prepare(source,output)
+            if src.suffix.lower()==".epro2":
+                eda_source.archive_parts(src)
+            add("pass",section,f"{src.name} · {len(files)} 个源文件")
+            add("pass","只读体检","允许已有布局和铜线，将在临时副本上检查 DRC、飞线与引脚网络")
+            return dict(ready=not any(c["level"]=="stop" for c in checks),checks=checks)
         source,ioc,rules,cfg,_,files=design._prepare(source,route=route,ioc=ioc,rules=rules,
                                                      rename=rename,output=output)
         ext=source.suffix.lower()

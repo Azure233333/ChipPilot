@@ -301,3 +301,9 @@ Python 211 项、Node 26 项通过。新增 9 项覆盖横竖两种扇出、等�
 新增 `tests/test_studio.py` 的 13 项测试，覆盖只读预检、已有铜线、BLOB 归档提示、改脚配置、规则、文件选择、包内相对路径、清单复核、文件变化、历史范围、离线页面和本机接口授权。验收方法见 [使用指南](STUDIO.md)。
 
 DeepLoop 和 R1 均重新运行嘉立创 CLI 并重开。DeepLoop 为 22 网、99 脚、201 段，PCB DRC 与飞线为零，原理图保留 3 组警告。R1 为 10 网、34 脚、57 段，原理图及 PCB DRC 为空，飞线为零。
+
+## v0.7 体检与单段补线
+
+Python 243 项及 Node 26 项通过。新增 19 项覆盖跨平台网表读写、逐脚差异、坐标换算、飞线、3W 定位、只读副本、补线边界和原理图索引延迟。运行 `python -B -m unittest discover -s tests -v` 及 `node --test tests/chat_core.test.js` 即可执行。
+
+R1 和 DeepLoop 已经通过编辑器保存重开，PCB DRC 和飞线均为零。DeepLoop 保留 3 组原理图警告。另在嘉立创实际读取 R1 正常板、断线板、错网板。错网补线被拒绝，断线补线副本重开后 34 个引脚网络一致、PCB DRC 和飞线为零。详见 [对照实验](BOARD-CHECK.md)。

@@ -1,9 +1,13 @@
-# ChipPilot 芯航 v0.6 文件清单
+# ChipPilot 芯航 v0.7 文件清单
 
 运行与验收见 [README.md](README.md)。本版增加以下设计文件，后半部分保留 v0.4 文件说明和历史数量。
 
 | 文件 | 用途 |
 | --- | --- |
+| [board_check.py](chippilot/board_check.py) / [findings.py](chippilot/findings.py) | 只读体检、引脚差异、飞线与 DRC 定位 |
+| [restore.py](chippilot/restore.py) / [restore.js](chippilot/eda/restore.js) | 根据已验证基准，在新副本中恢复单一缺线 |
+| [tests/test_board_check.py](tests/test_board_check.py) | 19 项离线回归测试 |
+| [examples/board-check](examples/board-check/README.md) | 正常板、断线板、错网板和两份基准数据 |
 | [studio.cmd](studio.cmd) / [examples/studio/](examples/studio/) | 离线复盘示例与启动入口 |
 | [chippilot/preflight.py](chippilot/preflight.py) / [chippilot/file_picker.py](chippilot/file_picker.py) | 文件选择与输入预检 |
 | [chippilot/studio.py](chippilot/studio.py) / [交互界面](chippilot/studio.js) / [页面](chippilot/studio.html) | 历史任务、网络查找、对比、校验和交付包 |
