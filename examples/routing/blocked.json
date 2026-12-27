@@ -1,0 +1,61 @@
+{
+  "bounds": [
+    1200,
+    1200
+  ],
+  "positions": {
+    "J1": [
+      600,
+      200
+    ],
+    "J2": [
+      600,
+      980
+    ]
+  },
+  "groups": [
+    {
+      "mode": "pair",
+      "nets": [
+        "TEST_P",
+        "TEST_N"
+      ],
+      "pitch": 100,
+      "maxSkew": 1
+    }
+  ],
+  "nets": {
+    "VCC": {
+      "root": "J1.4",
+      "currentA": 0.1,
+      "maxDropMv": 25,
+      "sheetMilliOhm": 0.5,
+      "viaMilliOhm": 1.5
+    },
+    "TEST_P": {
+      "width": 8,
+      "maxVias": 0,
+      "maxLength": 810
+    },
+    "TEST_N": {
+      "width": 8,
+      "maxVias": 0,
+      "maxLength": 810
+    }
+  },
+  "currentBands": [
+    [
+      0.1,
+      18
+    ]
+  ],
+  "keepouts": [
+    [
+      500,
+      460,
+      700,
+      560
+    ]
+  ],
+  "reference": null
+}

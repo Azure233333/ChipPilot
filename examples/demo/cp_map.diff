@@ -1,0 +1,10 @@
+--- a/firmware/include/cp_map.h
++++ b/firmware/include/cp_map.h
+@@ -8,5 +8,5 @@
+ #define CP_ALT_PORT GPIOA
+ #define CP_ALT_PIN GPIO_PIN_7
+-#define CP_IN_PORT GPIOB
+-#define CP_IN_PIN GPIO_PIN_1
++#define CP_IN_PORT GPIOA
++#define CP_IN_PIN GPIO_PIN_7
+ #endif

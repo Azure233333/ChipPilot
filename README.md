@@ -4,9 +4,11 @@ ChipPilot 从网表生成可编辑的嘉立创原理图，也可以读取已有�
 
 ## 本次布线更新
 
-[对比两版地铜和 SPI 回流](examples/design-demo-complex/expected/return.html) · [逐一查看泪滴与接点倒角](examples/design-demo-complex/expected/copper.html) · [规则说明](docs/ROUTING.md)
+[查看扩展口、供电与 SPI 回流对照](examples/design-demo-complex/expected/return.html) · [逐一查看泪滴与接点倒角](examples/design-demo-complex/expected/copper.html) · [规则说明](docs/ROUTING.md)
 
-同层走线只允许直行或 45° 转弯，禁用锐角分叉。分支的正交内角用同网实心铜斜切。默认倒角目标 8 mil，空间不足的方案会被淘汰。保存后重新校验走线和倒角图元。DeepLoop 回读 94 处泪滴与 26 处倒角，R1 回读 42 处泪滴与 5 处倒角。每次生成后可在任务目录内打开 `copper.html` 放大查看。
+DeepLoop 的 J3 接口改用四路对称扇出。U5 一侧节距 50 mil，J3 一侧 100 mil。此次调整了 LED、限流电阻和部分去耦电容的位置。相对上版全顶层方案，45° 转向由 136 处降至 122 处，短于 15 mil 的物理直段由 27 段降至 16 段。
+
+同层走线只允许直行或 45° 转弯，禁用锐角分叉。分支的正交内角用同网实心铜斜切。默认倒角目标 8 mil，空间不足的方案会被淘汰。保存后重新校验走线和倒角图元。DeepLoop 回读 103 处泪滴与 25 处倒角，R1 回读 41 处泪滴与 5 处倒角。每次生成后可在任务目录内打开 `copper.html` 放大查看。
 
 
 优先走顶层。按关键器件、网络类别和引脚局部密度分配通道。去耦电容电源端作为供电入口，地端就近接地。默认严格检查同层信号平行段的 3W 中心距与跨层信号正交。板边和已声明的安装孔设禁布边界。25 ℃、1 oz 预设须输入实测或经设计确认的电流上限才会加粗，详见规则说明。
@@ -22,8 +24,8 @@ ChipPilot 从网表生成可编辑的嘉立创原理图，也可以读取已有�
 - **嘉立创EDA**：`examples/design-demo-complex/EDA/DeepLoop/DeepLoop.eprj3` — STM32F103C8T6 + AHT20 + 24LC256 + W25Q64 + PCF8574T + AMS1117-3.3，另含 6 个电阻、7 个电容、LED、按键、3 个排针；**24 器件 / 22 网络 / 99 个已接引脚 / 130 焊盘**。`PROBE_IN` 故意接 PA7，等待 `.ioc` 把它移到 PB1。
 - **STM32CubeMX**：`examples/design-demo-complex/CubeMX/DeepLoop/DeepLoop.ioc` — STM32F103C8T6，I2C1 + SPI2 + USART1 + SWD，7 个带 GPIO Label 的引脚，附带 `Inc/`、`Src/` 生成代码。
 - 在 **绘图与布线** 的输入下拉框中选择 **DeepLoop**，工作台自动填入 .ioc 和专用规则。5 轮寻路会花几分钟。
-- 新版按 6 区摆放，7 条去耦电源支路均无过孔。回读 22 个网络与 99 个已接引脚一致，PCB DRC 0 组、0 飞线。总铜线 564.26 mm，信号与供电走线全部在顶层，25 个过孔全部接地。SPI2_SCK 顶层直连 3.175 mm，同层两段转角未发现直角或锐角。
-- [查看本次工程检查报告](examples/design-demo-complex/expected/engineering.json)。底层为一片连通地铜，2,627 个有效信号采样点均有地铜覆盖。原理图保留 3 组警告，电流、温升与信号完整性需复核。状态为 `review`。
+- 新版按 6 区摆放，7 条去耦电源支路均无过孔。回读 22 个网络与 99 个已接引脚一致，PCB DRC 0 组、0 飞线。总铜线 555.33 mm，信号与供电走线全部在顶层，25 个过孔全部接地。SPI2_SCK 顶层直连 3.175 mm，同层两段转角未发现直角或锐角。
+- [查看本次工程检查报告](examples/design-demo-complex/expected/engineering.json)。底层为一片连通地铜，2,590 个有效信号采样点均有地铜覆盖。原理图保留 3 组警告，电流、温升与信号完整性需复核。状态为 `review`。
 
 完整器件表、网络、预期、规则说明与命令见 **[examples/design-demo-complex/README.md](examples/design-demo-complex/README.md)**。
 
@@ -50,7 +52,7 @@ $env:CHIPPILOT_LCEDA_EXE = 'D:\lceda-pro\lceda-pro.exe'
 
 | 案例 | 命令 | 预期结果 |
 | --- | --- | --- |
-| R1 网表生成原理图和双层板 | `python -B -m chippilot.design` | 13 个器件、10 个网络、34 个已接引脚。实测重开为 59 段铜线、6 个接地过孔、0 飞线，原理图和 PCB DRC 均为空。 |
+| R1 网表生成原理图和双层板 | `python -B -m chippilot.design` | 13 个器件、10 个网络、34 个已接引脚。实测重开为 57 段铜线、6 个接地过孔、0 飞线，原理图和 PCB DRC 均为空。 |
 | 网表生成时改网络名 | `python -B -m chippilot.design hardware/ChipPilot-netlist.json --schematic-only --rename PROBE_OUT LOOP_TX` | 导出的 `schematic.net` 中两个相关端点都改为 LOOP_TX，原网表不变。只检查原理图。 |
 | 依据固件工程改脚并布线 | `python -B -m chippilot.design examples/reconcile/rerouted.net --ioc examples/reconcile/firmware/Loopback.ioc` | U1 的 PROBE_IN 从 PA7（17 脚）移到 PB1（19 脚）。8 个连接点、0 飞线。教学网表只接 4 根信号线，原理图保留悬空脚警告，预期返回 `review`。 |
 

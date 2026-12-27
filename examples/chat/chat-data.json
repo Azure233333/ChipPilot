@@ -1,0 +1,1450 @@
+{
+  "schema": "chippilot.chat/1",
+  "pinExamples": {
+    "original": {
+      "kind": "reconcile",
+      "title": "教学示例 · 工程对账：Loopback · STM32F103C8Tx ↔ original.net",
+      "path": "firmware/Loopback.ioc ↔ original.net",
+      "summary": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 2,
+        "total": 2
+      },
+      "issues": [
+        {
+          "severity": "info",
+          "code": "netlist-imported",
+          "title": "已导入 Protel 网表",
+          "detail": "解析到 2 个器件、4 个网络；只用于引脚级对账，没有运行 EDA DRC。",
+          "evidence": "",
+          "suggestion": "需要 DRC/BOM 时，请在嘉立创EDA 中打开工程并运行 DRC，或保存 .eprj2/.eprj3 副本后走本机 LCEDA CLI。"
+        },
+        {
+          "severity": "info",
+          "code": "cross-pin-ok",
+          "title": "引脚级对账未发现“已接线未配置 / 已配置未接线”",
+          "detail": "主控 U1：硬件已接网络且 .ioc 已配置的引脚 4 个；自动映射成功 4 个，未发现未配置或未连接。",
+          "evidence": "",
+          "suggestion": "继续人工确认网络名/标签含义、外设复用和电气参数；并查看软件侧 main.h / gpio.c 对账结果。"
+        }
+      ],
+      "stats": {
+        "software_mcu": "STM32F103C8Tx",
+        "hardware_mcu": "STM32F103C8T6",
+        "hardware_mcu_designator": "U1",
+        "hardware_board": "",
+        "hardware_nets": 4,
+        "hardware_components": 2,
+        "pin_rows": 6,
+        "matched_pins": 4,
+        "expected_pins": 4,
+        "unconfigured_pins": 0,
+        "unconnected_pins": 0,
+        "source_files": 3,
+        "code_lines": 29,
+        "gpio_init_blocks": 2,
+        "keil_device": ""
+      },
+      "extra": {
+        "software": {
+          "title": "Loopback · STM32F103C8Tx",
+          "kind": "cubemx",
+          "summary": {
+            "errors": 0,
+            "warnings": 0,
+            "infos": 0,
+            "total": 0
+          },
+          "path": "firmware/Loopback.ioc"
+        },
+        "hardware": {
+          "title": "original.net",
+          "kind": "eda_netlist",
+          "summary": {
+            "errors": 0,
+            "warnings": 0,
+            "infos": 1,
+            "total": 1
+          },
+          "path": "original.net"
+        },
+        "pinTable": [
+          {
+            "pin": "PA9",
+            "pinName": "PA9",
+            "position": "30",
+            "signal": "USART1_TX",
+            "label": "",
+            "net": "USART1_TX",
+            "netPins": 2,
+            "mainh": "no-label",
+            "gpio": "not-gpio",
+            "mainhText": "未设 User Label",
+            "gpioText": "",
+            "status": "matched",
+            "statusText": "硬件网络 + .ioc 已对应",
+            "nameHint": false
+          },
+          {
+            "pin": "PA10",
+            "pinName": "PA10",
+            "position": "31",
+            "signal": "USART1_RX",
+            "label": "",
+            "net": "USART1_RX",
+            "netPins": 2,
+            "mainh": "no-label",
+            "gpio": "not-gpio",
+            "mainhText": "未设 User Label",
+            "gpioText": "",
+            "status": "matched",
+            "statusText": "硬件网络 + .ioc 已对应",
+            "nameHint": false
+          },
+          {
+            "pin": "PA13",
+            "pinName": "PA13",
+            "position": "34",
+            "signal": "SYS_JTMS-SWDIO",
+            "label": "",
+            "net": "",
+            "netPins": 0,
+            "mainh": "no-label",
+            "gpio": "not-gpio",
+            "mainhText": "未设 User Label",
+            "gpioText": "",
+            "status": "skipped",
+            "statusText": "虚拟、调试或时钟脚，不计入覆盖",
+            "nameHint": false
+          },
+          {
+            "pin": "PA14",
+            "pinName": "PA14",
+            "position": "37",
+            "signal": "SYS_JTCK-SWCLK",
+            "label": "",
+            "net": "",
+            "netPins": 0,
+            "mainh": "no-label",
+            "gpio": "not-gpio",
+            "mainhText": "未设 User Label",
+            "gpioText": "",
+            "status": "skipped",
+            "statusText": "虚拟、调试或时钟脚，不计入覆盖",
+            "nameHint": false
+          },
+          {
+            "pin": "PB0",
+            "pinName": "PB0",
+            "position": "18",
+            "signal": "GPIO_Output",
+            "label": "PROBE_OUT",
+            "net": "PROBE_OUT",
+            "netPins": 2,
+            "mainh": "ok",
+            "gpio": "ok",
+            "mainhText": "main.h 已对应",
+            "gpioText": "gpio.c 初始化一致",
+            "status": "matched",
+            "statusText": "硬件网络 + .ioc 已对应",
+            "nameHint": false
+          },
+          {
+            "pin": "PB1",
+            "pinName": "PB1",
+            "position": "19",
+            "signal": "GPIO_Input",
+            "label": "PROBE_IN",
+            "net": "PROBE_IN",
+            "netPins": 2,
+            "mainh": "ok",
+            "gpio": "ok",
+            "mainhText": "main.h 已对应",
+            "gpioText": "gpio.c 初始化一致",
+            "status": "matched",
+            "statusText": "硬件网络 + .ioc 已对应",
+            "nameHint": false
+          }
+        ],
+        "cross": {
+          "available": true,
+          "hardware_mcu": "STM32F103C8T6",
+          "hardware_mcu_designator": "U1",
+          "hardware_board": "",
+          "software_mcu": "STM32F103C8Tx",
+          "pinout": "STM32F103C8Tx",
+          "hardware_nets": 4,
+          "hardware_components": 2,
+          "mcu_candidates": [
+            "U1"
+          ],
+          "hardware_mcu_family": "STM32F103C",
+          "hardware_mcu_part": "STM32F103C8T6",
+          "pinout_package": "LQFP48",
+          "pinout_source": "hardware/lqfp48.json",
+          "matched_pins": 4,
+          "expected_pins": 4,
+          "unconfigured_pins": 0,
+          "unconnected_pins": 0,
+          "unmapped_mcu_pins": 0,
+          "connected_io_pins": 4,
+          "pin_rows": 6,
+          "name_diffs": 0
+        },
+        "sources": {
+          "software": "firmware/Loopback.ioc",
+          "hardware": "original.net"
+        }
+      },
+      "notes": [
+        "只读核对 CubeMX .ioc、生成代码、Keil 工程与 EDA 网表的引脚对应关系。",
+        "硬件主控：U1（STM32F103C8T6，封装 LQFP48）",
+        "封装映射来源为 hardware/lqfp48.json，覆盖数只表示两边均出现该脚。",
+        "读取范围：.ioc 引脚/信号/标签/时钟字段 + 已生成 Core 文件",
+        "网表文件：original.net；未运行 EDA DRC/ERC。"
+      ],
+      "limitations": [
+        "引脚级对账按封装位置把 EDA 网表的符号引脚号映射到端口名。若符号与封装编号不同，请人工核对引脚。",
+        "只检查“硬件接了网络但 .ioc 未配置 / .ioc 配置了但网表未连接”以及软件侧 main.h、gpio.c 的一致性；不验证复用功能 AF、电气参数、外围器件选型和实际性能。",
+        "网络名与 User Label 不同不代表错误（已作为表格提示）；SYS 调试与 RCC 时钟引脚不参与自动未连接判断。",
+        "EDA 网表来自原理图导出（若无原理图网表则退回 PCB 网表）；同系列有多个候选主控时须指定位号。多板卡工程请核对板卡名称。",
+        "软件工程与硬件工程必须来自同一版硬件/同一块板；否则对账发现的不一致可能是版本混用。",
+        "静态检查只覆盖读到的字段；未读取全部外设参数、NVIC、DMA、时钟树数学计算和生成代码行为。",
+        "若 .ioc 与已生成代码不是同一版本，main.h 对照会提示不一致；请先确认文件来源与生成时间。",
+        "直接导入的网表不包含工程 DRC/BOM 结果；不能验证线宽/铜距/制造规则。"
+      ],
+      "context": {
+        "kind": "reconcile",
+        "title": "工程对账：Loopback · STM32F103C8Tx ↔ original.net",
+        "summary": {
+          "errors": 0,
+          "warnings": 0,
+          "infos": 2,
+          "total": 2
+        },
+        "issues": [
+          {
+            "severity": "info",
+            "code": "netlist-imported",
+            "title": "已导入 Protel 网表",
+            "detail": "解析到 2 个器件、4 个网络；只用于引脚级对账，没有运行 EDA DRC。"
+          },
+          {
+            "severity": "info",
+            "code": "cross-pin-ok",
+            "title": "引脚级对账未发现“已接线未配置 / 已配置未接线”",
+            "detail": "主控 U1：硬件已接网络且 .ioc 已配置的引脚 4 个；自动映射成功 4 个，未发现未配置或未连接。"
+          }
+        ],
+        "stats": {
+          "source_files": 3,
+          "code_lines": 29,
+          "keil_device": "",
+          "gpio_init_blocks": 2,
+          "hardware_mcu": "STM32F103C8T6",
+          "software_mcu": "STM32F103C8Tx",
+          "hardware_nets": 4,
+          "matched_pins": 4,
+          "expected_pins": 4,
+          "unconfigured_pins": 0,
+          "unconnected_pins": 0,
+          "hardware_mcu_designator": "U1"
+        }
+      }
+    },
+    "rerouted": {
+      "kind": "reconcile",
+      "title": "教学示例 · 工程对账：Loopback · STM32F103C8Tx ↔ rerouted.net",
+      "path": "firmware/Loopback.ioc ↔ rerouted.net",
+      "summary": {
+        "errors": 0,
+        "warnings": 2,
+        "infos": 1,
+        "total": 3
+      },
+      "issues": [
+        {
+          "severity": "warning",
+          "code": "cross-pin-unconfigured",
+          "title": "硬件接线的 MCU 引脚在 CubeMX .ioc 中未配置",
+          "detail": "EDA 网表里 1 个主控 I/O 引脚接了网络，但 .ioc 没有配置对应引脚（可能漏配、复用功能不匹配或工程版本旧）。",
+          "evidence": "PA7（脚17，网络 PROBE_IN）",
+          "suggestion": "在 CubeMX 的 Pinout 中核对上述引脚（配置为所需 GPIO/外设），重新生成代码后再对账；若该网络并非实际使用或符号引脚号不对应，请先核实网表。"
+        },
+        {
+          "severity": "warning",
+          "code": "cross-pin-unconnected",
+          "title": "CubeMX .ioc 配置的引脚在 EDA 网表中没有连接",
+          "detail": "有 1 个 .ioc 中配置了 GPIO/外设信号的引脚，在 EDA 网表里没有接到任何网络。",
+          "evidence": "PB1（PROBE_IN，.ioc 脚）",
+          "suggestion": "确认是漏画连线/漏接网络，还是有意预留（未使用/测试点）；若为旧电路或旧符号，同步更新 EDA 工程与 .ioc。"
+        },
+        {
+          "severity": "info",
+          "code": "netlist-imported",
+          "title": "已导入 Protel 网表",
+          "detail": "解析到 2 个器件、4 个网络；只用于引脚级对账，没有运行 EDA DRC。",
+          "evidence": "",
+          "suggestion": "需要 DRC/BOM 时，请在嘉立创EDA 中打开工程并运行 DRC，或保存 .eprj2/.eprj3 副本后走本机 LCEDA CLI。"
+        }
+      ],
+      "stats": {
+        "software_mcu": "STM32F103C8Tx",
+        "hardware_mcu": "STM32F103C8T6",
+        "hardware_mcu_designator": "U1",
+        "hardware_board": "",
+        "hardware_nets": 4,
+        "hardware_components": 2,
+        "pin_rows": 7,
+        "matched_pins": 3,
+        "expected_pins": 4,
+        "unconfigured_pins": 1,
+        "unconnected_pins": 1,
+        "source_files": 3,
+        "code_lines": 29,
+        "gpio_init_blocks": 2,
+        "keil_device": ""
+      },
+      "extra": {
+        "software": {
+          "title": "Loopback · STM32F103C8Tx",
+          "kind": "cubemx",
+          "summary": {
+            "errors": 0,
+            "warnings": 0,
+            "infos": 0,
+            "total": 0
+          },
+          "path": "firmware/Loopback.ioc"
+        },
+        "hardware": {
+          "title": "rerouted.net",
+          "kind": "eda_netlist",
+          "summary": {
+            "errors": 0,
+            "warnings": 0,
+            "infos": 1,
+            "total": 1
+          },
+          "path": "rerouted.net"
+        },
+        "pinTable": [
+          {
+            "pin": "PA7",
+            "pinName": "PA7",
+            "position": "17",
+            "signal": "",
+            "label": "",
+            "net": "PROBE_IN",
+            "netPins": 2,
+            "mainh": "",
+            "gpio": "",
+            "mainhText": "",
+            "gpioText": "",
+            "status": "net-unconfigured",
+            "statusText": ".ioc 未配置该引脚",
+            "nameHint": false
+          },
+          {
+            "pin": "PA9",
+            "pinName": "PA9",
+            "position": "30",
+            "signal": "USART1_TX",
+            "label": "",
+            "net": "USART1_TX",
+            "netPins": 2,
+            "mainh": "no-label",
+            "gpio": "not-gpio",
+            "mainhText": "未设 User Label",
+            "gpioText": "",
+            "status": "matched",
+            "statusText": "硬件网络 + .ioc 已对应",
+            "nameHint": false
+          },
+          {
+            "pin": "PA10",
+            "pinName": "PA10",
+            "position": "31",
+            "signal": "USART1_RX",
+            "label": "",
+            "net": "USART1_RX",
+            "netPins": 2,
+            "mainh": "no-label",
+            "gpio": "not-gpio",
+            "mainhText": "未设 User Label",
+            "gpioText": "",
+            "status": "matched",
+            "statusText": "硬件网络 + .ioc 已对应",
+            "nameHint": false
+          },
+          {
+            "pin": "PA13",
+            "pinName": "PA13",
+            "position": "34",
+            "signal": "SYS_JTMS-SWDIO",
+            "label": "",
+            "net": "",
+            "netPins": 0,
+            "mainh": "no-label",
+            "gpio": "not-gpio",
+            "mainhText": "未设 User Label",
+            "gpioText": "",
+            "status": "skipped",
+            "statusText": "虚拟、调试或时钟脚，不计入覆盖",
+            "nameHint": false
+          },
+          {
+            "pin": "PA14",
+            "pinName": "PA14",
+            "position": "37",
+            "signal": "SYS_JTCK-SWCLK",
+            "label": "",
+            "net": "",
+            "netPins": 0,
+            "mainh": "no-label",
+            "gpio": "not-gpio",
+            "mainhText": "未设 User Label",
+            "gpioText": "",
+            "status": "skipped",
+            "statusText": "虚拟、调试或时钟脚，不计入覆盖",
+            "nameHint": false
+          },
+          {
+            "pin": "PB0",
+            "pinName": "PB0",
+            "position": "18",
+            "signal": "GPIO_Output",
+            "label": "PROBE_OUT",
+            "net": "PROBE_OUT",
+            "netPins": 2,
+            "mainh": "ok",
+            "gpio": "ok",
+            "mainhText": "main.h 已对应",
+            "gpioText": "gpio.c 初始化一致",
+            "status": "matched",
+            "statusText": "硬件网络 + .ioc 已对应",
+            "nameHint": false
+          },
+          {
+            "pin": "PB1",
+            "pinName": "PB1",
+            "position": "19",
+            "signal": "GPIO_Input",
+            "label": "PROBE_IN",
+            "net": "",
+            "netPins": 0,
+            "mainh": "ok",
+            "gpio": "ok",
+            "mainhText": "main.h 已对应",
+            "gpioText": "gpio.c 初始化一致",
+            "status": "net-unconnected",
+            "statusText": "EDA 网表未连接该 .ioc 引脚",
+            "nameHint": false
+          }
+        ],
+        "cross": {
+          "available": true,
+          "hardware_mcu": "STM32F103C8T6",
+          "hardware_mcu_designator": "U1",
+          "hardware_board": "",
+          "software_mcu": "STM32F103C8Tx",
+          "pinout": "STM32F103C8Tx",
+          "hardware_nets": 4,
+          "hardware_components": 2,
+          "mcu_candidates": [
+            "U1"
+          ],
+          "hardware_mcu_family": "STM32F103C",
+          "hardware_mcu_part": "STM32F103C8T6",
+          "pinout_package": "LQFP48",
+          "pinout_source": "hardware/lqfp48.json",
+          "matched_pins": 3,
+          "expected_pins": 4,
+          "unconfigured_pins": 1,
+          "unconnected_pins": 1,
+          "unmapped_mcu_pins": 0,
+          "connected_io_pins": 4,
+          "pin_rows": 7,
+          "name_diffs": 0
+        },
+        "sources": {
+          "software": "firmware/Loopback.ioc",
+          "hardware": "rerouted.net"
+        }
+      },
+      "notes": [
+        "只读核对 CubeMX .ioc、生成代码、Keil 工程与 EDA 网表的引脚对应关系。",
+        "硬件主控：U1（STM32F103C8T6，封装 LQFP48）",
+        "封装映射来源为 hardware/lqfp48.json，覆盖数只表示两边均出现该脚。",
+        "读取范围：.ioc 引脚/信号/标签/时钟字段 + 已生成 Core 文件",
+        "网表文件：rerouted.net；未运行 EDA DRC/ERC。"
+      ],
+      "limitations": [
+        "引脚级对账按封装位置把 EDA 网表的符号引脚号映射到端口名。若符号与封装编号不同，请人工核对引脚。",
+        "只检查“硬件接了网络但 .ioc 未配置 / .ioc 配置了但网表未连接”以及软件侧 main.h、gpio.c 的一致性；不验证复用功能 AF、电气参数、外围器件选型和实际性能。",
+        "网络名与 User Label 不同不代表错误（已作为表格提示）；SYS 调试与 RCC 时钟引脚不参与自动未连接判断。",
+        "EDA 网表来自原理图导出（若无原理图网表则退回 PCB 网表）；同系列有多个候选主控时须指定位号。多板卡工程请核对板卡名称。",
+        "软件工程与硬件工程必须来自同一版硬件/同一块板；否则对账发现的不一致可能是版本混用。",
+        "静态检查只覆盖读到的字段；未读取全部外设参数、NVIC、DMA、时钟树数学计算和生成代码行为。",
+        "若 .ioc 与已生成代码不是同一版本，main.h 对照会提示不一致；请先确认文件来源与生成时间。",
+        "直接导入的网表不包含工程 DRC/BOM 结果；不能验证线宽/铜距/制造规则。"
+      ],
+      "context": {
+        "kind": "reconcile",
+        "title": "工程对账：Loopback · STM32F103C8Tx ↔ rerouted.net",
+        "summary": {
+          "errors": 0,
+          "warnings": 2,
+          "infos": 1,
+          "total": 3
+        },
+        "issues": [
+          {
+            "severity": "warning",
+            "code": "cross-pin-unconfigured",
+            "title": "硬件接线的 MCU 引脚在 CubeMX .ioc 中未配置",
+            "detail": "EDA 网表里 1 个主控 I/O 引脚接了网络，但 .ioc 没有配置对应引脚（可能漏配、复用功能不匹配或工程版本旧）。"
+          },
+          {
+            "severity": "warning",
+            "code": "cross-pin-unconnected",
+            "title": "CubeMX .ioc 配置的引脚在 EDA 网表中没有连接",
+            "detail": "有 1 个 .ioc 中配置了 GPIO/外设信号的引脚，在 EDA 网表里没有接到任何网络。"
+          },
+          {
+            "severity": "info",
+            "code": "netlist-imported",
+            "title": "已导入 Protel 网表",
+            "detail": "解析到 2 个器件、4 个网络；只用于引脚级对账，没有运行 EDA DRC。"
+          }
+        ],
+        "stats": {
+          "source_files": 3,
+          "code_lines": 29,
+          "keil_device": "",
+          "gpio_init_blocks": 2,
+          "hardware_mcu": "STM32F103C8T6",
+          "software_mcu": "STM32F103C8Tx",
+          "hardware_nets": 4,
+          "matched_pins": 3,
+          "expected_pins": 4,
+          "unconfigured_pins": 1,
+          "unconnected_pins": 1,
+          "hardware_mcu_designator": "U1"
+        }
+      }
+    }
+  },
+  "meta": {
+    "product": "ChipPilot 芯航",
+    "version": "v0.5",
+    "edition": "副本设计 + 工程对账版",
+    "subtitle": "STM32 软硬件工程对账",
+    "board": "F103 BASE / R1",
+    "status": "只读工程对账 · 离线推演 · 可选串口检测",
+    "evidence": "offline_rules_serial_simulator_and_f103_pb1_bench",
+    "notice": "2026-12-22 的 F103 台架记录显示 PB1 等效回环通过。R1 仍未做 PCB 板级验证，PA7 接线待实测。本次设备状态以当前页面的串口回读为准。工程对账示例使用教学文件，尚未验证同一产品的真实 CubeMX 与 STM32 EDA 工程。"
+  },
+  "board": {
+    "part": "STM32F103C8T6",
+    "boardName": "R1",
+    "components": [
+      "C1",
+      "C2",
+      "C3",
+      "J1",
+      "J2",
+      "JP1",
+      "JP2",
+      "JP3",
+      "R1",
+      "R2",
+      "R3",
+      "U2",
+      "U3"
+    ],
+    "pins": [
+      {
+        "pin": 8,
+        "name": "VSSA",
+        "net": "GND",
+        "header": "J1.1",
+        "role": "on_dev_board_power_reference"
+      },
+      {
+        "pin": 9,
+        "name": "VDDA",
+        "net": "3V3",
+        "header": "J1.2",
+        "role": "on_dev_board_power_reference"
+      },
+      {
+        "pin": 17,
+        "name": "PA7",
+        "net": "PROBE_ALT",
+        "header": "J2.3",
+        "role": "input_pulldown_alternate"
+      },
+      {
+        "pin": 18,
+        "name": "PB0",
+        "net": "PROBE_OUT",
+        "header": "J2.1",
+        "role": "output_push_pull_initial_low"
+      },
+      {
+        "pin": 19,
+        "name": "PB1",
+        "net": "PROBE_IN",
+        "header": "J2.2",
+        "role": "input_pulldown_default"
+      },
+      {
+        "pin": 23,
+        "name": "VSS_1",
+        "net": "GND",
+        "header": "J1.1",
+        "role": "on_dev_board_power_reference"
+      },
+      {
+        "pin": 24,
+        "name": "VDD_1",
+        "net": "3V3",
+        "header": "J1.2",
+        "role": "on_dev_board_power_reference"
+      },
+      {
+        "pin": 35,
+        "name": "VSS_2",
+        "net": "GND",
+        "header": "J1.1",
+        "role": "on_dev_board_power_reference"
+      },
+      {
+        "pin": 36,
+        "name": "VDD_2",
+        "net": "3V3",
+        "header": "J1.2",
+        "role": "on_dev_board_power_reference"
+      },
+      {
+        "pin": 42,
+        "name": "PB6",
+        "net": "I2C1_SCL",
+        "header": "J1.3",
+        "role": "I2C1_SCL"
+      },
+      {
+        "pin": 43,
+        "name": "PB7",
+        "net": "I2C1_SDA",
+        "header": "J1.4",
+        "role": "I2C1_SDA"
+      },
+      {
+        "pin": 47,
+        "name": "VSS_3",
+        "net": "GND",
+        "header": "J1.1",
+        "role": "on_dev_board_power_reference"
+      },
+      {
+        "pin": 48,
+        "name": "VDD_3",
+        "net": "3V3",
+        "header": "J1.2",
+        "role": "on_dev_board_power_reference"
+      }
+    ],
+    "headerPins": [
+      {
+        "header": "J1.1",
+        "net": "GND",
+        "name": "VSSA",
+        "pin": 8,
+        "role": "on_dev_board_power_reference",
+        "power": true
+      },
+      {
+        "header": "J1.2",
+        "net": "3V3",
+        "name": "VDDA",
+        "pin": 9,
+        "role": "on_dev_board_power_reference",
+        "power": true
+      },
+      {
+        "header": "J1.3",
+        "net": "I2C1_SCL",
+        "name": "PB6",
+        "pin": 42,
+        "role": "I2C1_SCL",
+        "power": false
+      },
+      {
+        "header": "J1.4",
+        "net": "I2C1_SDA",
+        "name": "PB7",
+        "pin": 43,
+        "role": "I2C1_SDA",
+        "power": false
+      },
+      {
+        "header": "J2.1",
+        "net": "PROBE_OUT",
+        "name": "PB0",
+        "pin": 18,
+        "role": "output_push_pull_initial_low",
+        "power": false
+      },
+      {
+        "header": "J2.2",
+        "net": "PROBE_IN",
+        "name": "PB1",
+        "pin": 19,
+        "role": "input_pulldown_default",
+        "power": false
+      },
+      {
+        "header": "J2.3",
+        "net": "PROBE_ALT",
+        "name": "PA7",
+        "pin": 17,
+        "role": "input_pulldown_alternate",
+        "power": false
+      }
+    ],
+    "signals": {
+      "PROBE_ALT": "PA7",
+      "PROBE_OUT": "PB0",
+      "PROBE_IN": "PB1",
+      "I2C1_SCL": "PB6",
+      "I2C1_SDA": "PB7"
+    },
+    "routes": {
+      "1-2": "PB1",
+      "2-3": "PA7",
+      "open": null
+    },
+    "reserved": [
+      "PA13",
+      "PA14",
+      "PA15",
+      "PB3",
+      "PB4",
+      "PB2",
+      "PA11",
+      "PA12"
+    ],
+    "busy": [],
+    "profile": {
+      "busy_gpio": [],
+      "jp2": "1-2",
+      "jp3": "1-2",
+      "oled_candidates_7bit": [
+        "0x3C",
+        "0x3D"
+      ],
+      "sensor_7bit": "0x38"
+    },
+    "i2c": {
+      "bus": "I2C1",
+      "scl": "PB6",
+      "sda": "PB7",
+      "speed": "100 kHz",
+      "electrical": "开漏 · 3.3 V 共地",
+      "pullups": "R1 / R2 各 4.7 kΩ → 3V3",
+      "decoupling": "C1 10 µF · C2 / C3 各 100 nF",
+      "oled": {
+        "model": "HS96L03W2C03",
+        "controller": "SSD1315",
+        "resolution": "128 × 64",
+        "candidates": [
+          "0x3C",
+          "0x3D"
+        ],
+        "note": "两个 7 位候选地址；实际模块的电源极性需先核对。"
+      },
+      "sensor": {
+        "model": "AHT20",
+        "address": "0x38",
+        "note": "按贴片裸片设计；若到货是模块，须按模块丝印重新映射。"
+      },
+      "jp2": "1-2",
+      "jp3": "1-2",
+      "openLines": [],
+      "note": "当前页面没有执行 I²C 探测。地址应答只能证明有设备响应，无法确认型号或数据准确性。"
+    },
+    "sensorLinesOpen": [],
+    "output": "PB0",
+    "series": "R3 · 1 kΩ",
+    "defaultInput": "PB1",
+    "alternateInput": "PA7"
+  },
+  "firmware": {
+    "old": {
+      "label": "旧固件",
+      "button": "旧 · 读 PB1",
+      "active": "PB1",
+      "source": "firmware/include/cp_map.h",
+      "note": "包内基准头文件；采样脚指向 PB1。"
+    },
+    "new": {
+      "label": "新固件",
+      "button": "新 · 读 PA7",
+      "active": "PA7",
+      "source": "由 JP1 2-3 导出的 cp_map.h",
+      "note": "按 JP1 2-3 的新头文件重新编译并人工烧录后的假设版本。"
+    }
+  },
+  "analysis": {
+    "1-2|old": {
+      "state": "MATCH",
+      "position": "1-2",
+      "output": "PB0",
+      "connected": "PB1",
+      "reads": "PB1",
+      "advice": "固件与声明接线一致，仍需实测确认。",
+      "prediction": {
+        "result": "CP_PASS",
+        "checks": 10,
+        "samples": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "patch": "",
+      "key": "1-2|old",
+      "firmware": "old"
+    },
+    "1-2|new": {
+      "state": "CHANGE",
+      "position": "1-2",
+      "output": "PB0",
+      "connected": "PB1",
+      "reads": "PA7",
+      "advice": "固件仍读 PA7，JP1 已选择 PB1。保留两个下拉输入，仅修改采样端口和位号。",
+      "prediction": {
+        "result": "CP_HIGH_MISMATCH",
+        "checks": 2,
+        "samples": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "patch": "--- a/firmware/include/cp_map.h\n+++ b/firmware/include/cp_map.h\n@@ -8,5 +8,5 @@\n #define CP_ALT_PORT GPIOA\n #define CP_ALT_PIN GPIO_PIN_7\n-#define CP_IN_PORT GPIOA\n-#define CP_IN_PIN GPIO_PIN_7\n+#define CP_IN_PORT GPIOB\n+#define CP_IN_PIN GPIO_PIN_1\n #endif\n",
+      "key": "1-2|new",
+      "firmware": "new"
+    },
+    "2-3|old": {
+      "state": "CHANGE",
+      "position": "2-3",
+      "output": "PB0",
+      "connected": "PA7",
+      "reads": "PB1",
+      "advice": "固件仍读 PB1，JP1 已选择 PA7。保留两个下拉输入，仅修改采样端口和位号。",
+      "prediction": {
+        "result": "CP_HIGH_MISMATCH",
+        "checks": 2,
+        "samples": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "patch": "--- a/firmware/include/cp_map.h\n+++ b/firmware/include/cp_map.h\n@@ -8,5 +8,5 @@\n #define CP_ALT_PORT GPIOA\n #define CP_ALT_PIN GPIO_PIN_7\n-#define CP_IN_PORT GPIOB\n-#define CP_IN_PIN GPIO_PIN_1\n+#define CP_IN_PORT GPIOA\n+#define CP_IN_PIN GPIO_PIN_7\n #endif\n",
+      "key": "2-3|old",
+      "firmware": "old"
+    },
+    "2-3|new": {
+      "state": "MATCH",
+      "position": "2-3",
+      "output": "PB0",
+      "connected": "PA7",
+      "reads": "PA7",
+      "advice": "固件与声明接线一致，仍需实测确认。",
+      "prediction": {
+        "result": "CP_PASS",
+        "checks": 10,
+        "samples": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "patch": "",
+      "key": "2-3|new",
+      "firmware": "new"
+    },
+    "open|old": {
+      "state": "OPEN",
+      "position": "open",
+      "output": "PB0",
+      "connected": null,
+      "reads": "PB1",
+      "advice": "JP1 已声明为断开。先断电检查跳帽和 R3，软件改脚无法接通断路。",
+      "prediction": {
+        "result": "CP_HIGH_MISMATCH",
+        "checks": 2,
+        "samples": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "patch": "",
+      "key": "open|old",
+      "firmware": "old"
+    },
+    "open|new": {
+      "state": "OPEN",
+      "position": "open",
+      "output": "PB0",
+      "connected": null,
+      "reads": "PA7",
+      "advice": "JP1 已声明为断开。先断电检查跳帽和 R3，软件改脚无法接通断路。",
+      "prediction": {
+        "result": "CP_HIGH_MISMATCH",
+        "checks": 2,
+        "samples": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "patch": "",
+      "key": "open|new",
+      "firmware": "new"
+    }
+  },
+  "exports": {
+    "1-2|new": {
+      "target": "PB1",
+      "firmware": "new",
+      "files": [
+        {
+          "name": "cp_map.h",
+          "mime": "text/x-c",
+          "hint": "JP1 1-2 的新映射 · 读取脚 PB1",
+          "content": "#ifndef CP_MAP_H\n#define CP_MAP_H\n/* ChipPilot v0.3 / STM32F103C8T6 / review before use */\n#define CP_OUT_PORT GPIOB\n#define CP_OUT_PIN GPIO_PIN_0\n#define CP_DEFAULT_PORT GPIOB\n#define CP_DEFAULT_PIN GPIO_PIN_1\n#define CP_ALT_PORT GPIOA\n#define CP_ALT_PIN GPIO_PIN_7\n#define CP_IN_PORT GPIOB\n#define CP_IN_PIN GPIO_PIN_1\n#endif\n"
+        },
+        {
+          "name": "cp_map.diff",
+          "mime": "text/plain",
+          "hint": "审查用：本次只有两行差异",
+          "content": "--- a/firmware/include/cp_map.h\n+++ b/firmware/include/cp_map.h\n@@ -8,5 +8,5 @@\n #define CP_ALT_PORT GPIOA\n #define CP_ALT_PIN GPIO_PIN_7\n-#define CP_IN_PORT GPIOA\n-#define CP_IN_PIN GPIO_PIN_7\n+#define CP_IN_PORT GPIOB\n+#define CP_IN_PIN GPIO_PIN_1\n #endif\n"
+        },
+        {
+          "name": "review.json",
+          "mime": "application/json",
+          "hint": "当时的离线推演记录",
+          "content": "{\n  \"mode\": \"check\",\n  \"evidence\": \"offline_model_only\",\n  \"part\": \"STM32F103C8T6\",\n  \"components\": [\n    \"C1\",\n    \"C2\",\n    \"C3\",\n    \"J1\",\n    \"J2\",\n    \"JP1\",\n    \"JP2\",\n    \"JP3\",\n    \"R1\",\n    \"R2\",\n    \"R3\",\n    \"U2\",\n    \"U3\"\n  ],\n  \"pins\": [\n    {\n      \"pin\": 8,\n      \"name\": \"VSSA\",\n      \"net\": \"GND\",\n      \"header\": \"J1.1\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 9,\n      \"name\": \"VDDA\",\n      \"net\": \"3V3\",\n      \"header\": \"J1.2\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 17,\n      \"name\": \"PA7\",\n      \"net\": \"PROBE_ALT\",\n      \"header\": \"J2.3\",\n      \"role\": \"input_pulldown_alternate\"\n    },\n    {\n      \"pin\": 18,\n      \"name\": \"PB0\",\n      \"net\": \"PROBE_OUT\",\n      \"header\": \"J2.1\",\n      \"role\": \"output_push_pull_initial_low\"\n    },\n    {\n      \"pin\": 19,\n      \"name\": \"PB1\",\n      \"net\": \"PROBE_IN\",\n      \"header\": \"J2.2\",\n      \"role\": \"input_pulldown_default\"\n    },\n    {\n      \"pin\": 23,\n      \"name\": \"VSS_1\",\n      \"net\": \"GND\",\n      \"header\": \"J1.1\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 24,\n      \"name\": \"VDD_1\",\n      \"net\": \"3V3\",\n      \"header\": \"J1.2\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 35,\n      \"name\": \"VSS_2\",\n      \"net\": \"GND\",\n      \"header\": \"J1.1\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 36,\n      \"name\": \"VDD_2\",\n      \"net\": \"3V3\",\n      \"header\": \"J1.2\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 42,\n      \"name\": \"PB6\",\n      \"net\": \"I2C1_SCL\",\n      \"header\": \"J1.3\",\n      \"role\": \"I2C1_SCL\"\n    },\n    {\n      \"pin\": 43,\n      \"name\": \"PB7\",\n      \"net\": \"I2C1_SDA\",\n      \"header\": \"J1.4\",\n      \"role\": \"I2C1_SDA\"\n    },\n    {\n      \"pin\": 47,\n      \"name\": \"VSS_3\",\n      \"net\": \"GND\",\n      \"header\": \"J1.1\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 48,\n      \"name\": \"VDD_3\",\n      \"net\": \"3V3\",\n      \"header\": \"J1.2\",\n      \"role\": \"on_dev_board_power_reference\"\n    }\n  ],\n  \"profile\": {\n    \"busy_gpio\": [],\n    \"jp2\": \"1-2\",\n    \"jp3\": \"1-2\",\n    \"oled_candidates_7bit\": [\n      \"0x3C\",\n      \"0x3D\"\n    ],\n    \"sensor_7bit\": \"0x38\"\n  },\n  \"sensor_lines_open\": [],\n  \"current\": {\n    \"state\": \"CHANGE\",\n    \"position\": \"1-2\",\n    \"output\": \"PB0\",\n    \"connected\": \"PB1\",\n    \"reads\": \"PA7\",\n    \"advice\": \"固件仍读 PA7，JP1 已选择 PB1。保留两个下拉输入，仅修改采样端口和位号。\",\n    \"prediction\": {\n      \"result\": \"CP_HIGH_MISMATCH\",\n      \"checks\": 2,\n      \"samples\": [\n        [\n          0,\n          0\n        ],\n        [\n          1,\n          0\n        ]\n      ]\n    },\n    \"patch\": \"--- a/firmware/include/cp_map.h\\n+++ b/firmware/include/cp_map.h\\n@@ -8,5 +8,5 @@\\n #define CP_ALT_PORT GPIOA\\n #define CP_ALT_PIN GPIO_PIN_7\\n-#define CP_IN_PORT GPIOA\\n-#define CP_IN_PIN GPIO_PIN_7\\n+#define CP_IN_PORT GPIOB\\n+#define CP_IN_PIN GPIO_PIN_1\\n #endif\\n\"\n  },\n  \"steps\": []\n}\n"
+        }
+      ]
+    },
+    "2-3|old": {
+      "target": "PA7",
+      "firmware": "old",
+      "files": [
+        {
+          "name": "cp_map.h",
+          "mime": "text/x-c",
+          "hint": "JP1 2-3 的新映射 · 读取脚 PA7",
+          "content": "#ifndef CP_MAP_H\n#define CP_MAP_H\n/* ChipPilot v0.3 / STM32F103C8T6 / review before use */\n#define CP_OUT_PORT GPIOB\n#define CP_OUT_PIN GPIO_PIN_0\n#define CP_DEFAULT_PORT GPIOB\n#define CP_DEFAULT_PIN GPIO_PIN_1\n#define CP_ALT_PORT GPIOA\n#define CP_ALT_PIN GPIO_PIN_7\n#define CP_IN_PORT GPIOA\n#define CP_IN_PIN GPIO_PIN_7\n#endif\n"
+        },
+        {
+          "name": "cp_map.diff",
+          "mime": "text/plain",
+          "hint": "审查用：本次只有两行差异",
+          "content": "--- a/firmware/include/cp_map.h\n+++ b/firmware/include/cp_map.h\n@@ -8,5 +8,5 @@\n #define CP_ALT_PORT GPIOA\n #define CP_ALT_PIN GPIO_PIN_7\n-#define CP_IN_PORT GPIOB\n-#define CP_IN_PIN GPIO_PIN_1\n+#define CP_IN_PORT GPIOA\n+#define CP_IN_PIN GPIO_PIN_7\n #endif\n"
+        },
+        {
+          "name": "review.json",
+          "mime": "application/json",
+          "hint": "当时的离线推演记录",
+          "content": "{\n  \"mode\": \"check\",\n  \"evidence\": \"offline_model_only\",\n  \"part\": \"STM32F103C8T6\",\n  \"components\": [\n    \"C1\",\n    \"C2\",\n    \"C3\",\n    \"J1\",\n    \"J2\",\n    \"JP1\",\n    \"JP2\",\n    \"JP3\",\n    \"R1\",\n    \"R2\",\n    \"R3\",\n    \"U2\",\n    \"U3\"\n  ],\n  \"pins\": [\n    {\n      \"pin\": 8,\n      \"name\": \"VSSA\",\n      \"net\": \"GND\",\n      \"header\": \"J1.1\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 9,\n      \"name\": \"VDDA\",\n      \"net\": \"3V3\",\n      \"header\": \"J1.2\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 17,\n      \"name\": \"PA7\",\n      \"net\": \"PROBE_ALT\",\n      \"header\": \"J2.3\",\n      \"role\": \"input_pulldown_alternate\"\n    },\n    {\n      \"pin\": 18,\n      \"name\": \"PB0\",\n      \"net\": \"PROBE_OUT\",\n      \"header\": \"J2.1\",\n      \"role\": \"output_push_pull_initial_low\"\n    },\n    {\n      \"pin\": 19,\n      \"name\": \"PB1\",\n      \"net\": \"PROBE_IN\",\n      \"header\": \"J2.2\",\n      \"role\": \"input_pulldown_default\"\n    },\n    {\n      \"pin\": 23,\n      \"name\": \"VSS_1\",\n      \"net\": \"GND\",\n      \"header\": \"J1.1\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 24,\n      \"name\": \"VDD_1\",\n      \"net\": \"3V3\",\n      \"header\": \"J1.2\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 35,\n      \"name\": \"VSS_2\",\n      \"net\": \"GND\",\n      \"header\": \"J1.1\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 36,\n      \"name\": \"VDD_2\",\n      \"net\": \"3V3\",\n      \"header\": \"J1.2\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 42,\n      \"name\": \"PB6\",\n      \"net\": \"I2C1_SCL\",\n      \"header\": \"J1.3\",\n      \"role\": \"I2C1_SCL\"\n    },\n    {\n      \"pin\": 43,\n      \"name\": \"PB7\",\n      \"net\": \"I2C1_SDA\",\n      \"header\": \"J1.4\",\n      \"role\": \"I2C1_SDA\"\n    },\n    {\n      \"pin\": 47,\n      \"name\": \"VSS_3\",\n      \"net\": \"GND\",\n      \"header\": \"J1.1\",\n      \"role\": \"on_dev_board_power_reference\"\n    },\n    {\n      \"pin\": 48,\n      \"name\": \"VDD_3\",\n      \"net\": \"3V3\",\n      \"header\": \"J1.2\",\n      \"role\": \"on_dev_board_power_reference\"\n    }\n  ],\n  \"profile\": {\n    \"busy_gpio\": [],\n    \"jp2\": \"1-2\",\n    \"jp3\": \"1-2\",\n    \"oled_candidates_7bit\": [\n      \"0x3C\",\n      \"0x3D\"\n    ],\n    \"sensor_7bit\": \"0x38\"\n  },\n  \"sensor_lines_open\": [],\n  \"current\": {\n    \"state\": \"CHANGE\",\n    \"position\": \"2-3\",\n    \"output\": \"PB0\",\n    \"connected\": \"PA7\",\n    \"reads\": \"PB1\",\n    \"advice\": \"固件仍读 PB1，JP1 已选择 PA7。保留两个下拉输入，仅修改采样端口和位号。\",\n    \"prediction\": {\n      \"result\": \"CP_HIGH_MISMATCH\",\n      \"checks\": 2,\n      \"samples\": [\n        [\n          0,\n          0\n        ],\n        [\n          1,\n          0\n        ]\n      ]\n    },\n    \"patch\": \"--- a/firmware/include/cp_map.h\\n+++ b/firmware/include/cp_map.h\\n@@ -8,5 +8,5 @@\\n #define CP_ALT_PORT GPIOA\\n #define CP_ALT_PIN GPIO_PIN_7\\n-#define CP_IN_PORT GPIOB\\n-#define CP_IN_PIN GPIO_PIN_1\\n+#define CP_IN_PORT GPIOA\\n+#define CP_IN_PIN GPIO_PIN_7\\n #endif\\n\"\n  },\n  \"steps\": []\n}\n"
+        }
+      ]
+    }
+  },
+  "demo": {
+    "title": "四步回环",
+    "note": "第 2、3 步的采样结果相同；把它们区分开来的，是你明确声明的 JP1 位置。",
+    "steps": [
+      {
+        "index": 0,
+        "title": "正常回环",
+        "state": "MATCH",
+        "position": "1-2",
+        "output": "PB0",
+        "connected": "PB1",
+        "reads": "PB1",
+        "advice": "固件与声明接线一致，仍需实测确认。",
+        "prediction": {
+          "result": "CP_PASS",
+          "checks": 10,
+          "samples": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "patch": ""
+      },
+      {
+        "index": 1,
+        "title": "拔下跳帽",
+        "state": "OPEN",
+        "position": "open",
+        "output": "PB0",
+        "connected": null,
+        "reads": "PB1",
+        "advice": "JP1 已声明为断开。先断电检查跳帽和 R3，软件改脚无法接通断路。",
+        "prediction": {
+          "result": "CP_HIGH_MISMATCH",
+          "checks": 2,
+          "samples": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        "patch": ""
+      },
+      {
+        "index": 2,
+        "title": "改脚，旧固件",
+        "state": "CHANGE",
+        "position": "2-3",
+        "output": "PB0",
+        "connected": "PA7",
+        "reads": "PB1",
+        "advice": "固件仍读 PB1，JP1 已选择 PA7。保留两个下拉输入，仅修改采样端口和位号。",
+        "prediction": {
+          "result": "CP_HIGH_MISMATCH",
+          "checks": 2,
+          "samples": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        "patch": "--- a/firmware/include/cp_map.h\n+++ b/firmware/include/cp_map.h\n@@ -8,5 +8,5 @@\n #define CP_ALT_PORT GPIOA\n #define CP_ALT_PIN GPIO_PIN_7\n-#define CP_IN_PORT GPIOB\n-#define CP_IN_PIN GPIO_PIN_1\n+#define CP_IN_PORT GPIOA\n+#define CP_IN_PIN GPIO_PIN_7\n #endif\n"
+      },
+      {
+        "index": 3,
+        "title": "改脚，新固件",
+        "state": "MATCH",
+        "position": "2-3",
+        "output": "PB0",
+        "connected": "PA7",
+        "reads": "PA7",
+        "advice": "固件与声明接线一致，仍需实测确认。",
+        "prediction": {
+          "result": "CP_PASS",
+          "checks": 10,
+          "samples": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "patch": ""
+      }
+    ]
+  },
+  "mcu": {
+    "note": "右侧实验台、R1 回环推演与 cp_map.h 导出只针对 STM32F103C8T6；下面是多 MCU 通用速查和 AI 讨论背景。具体引脚、电压、时钟与工具链请以对应料号的数据手册和开发板原理图为准。",
+    "families": [
+      {
+        "id": "stm32f103",
+        "short": "STM32F103C8T6",
+        "name": "STM32F103C8T6（当前 R1）",
+        "vendor": "STMicroelectronics",
+        "family": "STM32F1 · Arm Cortex-M3",
+        "core": "Arm Cortex-M3",
+        "voltage": "2.0–3.6 V；本页 R1 用 3.3 V",
+        "clock": "最高 72 MHz；R1 独立固件用内部 HSI 8 MHz",
+        "debug": "SWD · ST-Link（PA13/PA14）",
+        "toolchain": "Keil MDK / STM32CubeF1（HAL 或 LL）/ STM32CubeIDE",
+        "highlights": "资料多、外设和时钟树规整；本页的实验台、GPIO 回环与导出只针对这块 R1 板。",
+        "watch": "AFIO 重映射；PB3/PB4/PA15 默认调试占用；ADC 时钟与采样时间；多数 GPIO 为 5 V 容忍（FT），但并非全部。",
+        "ask": "STM32F103C8T6 的启动流程、时钟树和 SWD 调试要注意什么？",
+        "r1": true
+      },
+      {
+        "id": "stm32f4",
+        "short": "STM32F4",
+        "name": "STM32F4（F407 / F411 等）",
+        "vendor": "STMicroelectronics",
+        "family": "STM32F4 · Arm Cortex-M4F",
+        "core": "Arm Cortex-M4F（FPU/DSP）",
+        "voltage": "1.8–3.6 V（常见 3.3 V）",
+        "clock": "84–180 MHz，按具体型号",
+        "debug": "SWD / JTAG",
+        "toolchain": "STM32CubeF4 · HAL/LL · Keil / STM32CubeIDE",
+        "highlights": "FPU/DSP、DMA 流、USB OTG、FSMC 等外设丰富，常做信号处理与控制。",
+        "watch": "时钟树与 Flash 等待周期；DMA 流/通道冲突；不同 F4 型号的 RAM 布局与 CCM RAM 用法。",
+        "ask": "STM32F407 的时钟树、DMA 和 Flash 等待周期有哪些易错点？",
+        "r1": false
+      },
+      {
+        "id": "stm32g4",
+        "short": "STM32G4",
+        "name": "STM32G4（G431 / G474 等）",
+        "vendor": "STMicroelectronics",
+        "family": "STM32G4 · Arm Cortex-M4F",
+        "core": "Arm Cortex-M4F（FPU/DSP）",
+        "voltage": "1.71–3.6 V",
+        "clock": "最高约 170 MHz，按型号",
+        "debug": "SWD",
+        "toolchain": "STM32CubeG4 · HAL/LL · Keil / STM32CubeIDE",
+        "highlights": "混合信号外设强：比较器、运放、高速 ADC、HRTIM，适合电机与数字电源。",
+        "watch": "模拟外设的引脚/通道复用与地线布局；HRTIM/定时器时钟；高分辨率 PWM 的采样时序。",
+        "ask": "STM32G4 的混合信号外设和 HRTIM 适合哪些应用，要注意什么？",
+        "r1": false
+      },
+      {
+        "id": "stm32h7",
+        "short": "STM32H7",
+        "name": "STM32H7（H743 / H750 等）",
+        "vendor": "STMicroelectronics",
+        "family": "STM32H7 · Arm Cortex-M7",
+        "core": "Arm Cortex-M7",
+        "voltage": "1.62–3.6 V",
+        "clock": "最高 480–550 MHz，按型号",
+        "debug": "SWD / JTAG",
+        "toolchain": "STM32CubeH7 · HAL/LL · Keil / STM32CubeIDE",
+        "highlights": "高主频、大容量、外部存储接口、多域电源与 Cache；适合高速采集与复杂控制。",
+        "watch": "Cache 一致性与 DMA 可见性；AXI/SRAM/DTCM 地址；多电源域与上电时序；外部 Flash 启动/烧录。",
+        "ask": "STM32H7 的 Cache、DMA 和电源域设计要注意哪些问题？",
+        "r1": false
+      },
+      {
+        "id": "esp32",
+        "short": "ESP32",
+        "name": "ESP32（ESP32-WROOM-32 等）",
+        "vendor": "Espressif",
+        "family": "ESP32 · Xtensa LX6 双核",
+        "core": "Xtensa LX6 双核",
+        "voltage": "3.0–3.6 V（模组常见 3.3 V）",
+        "clock": "最高 240 MHz",
+        "debug": "UART0（日志/烧录）；JTAG 可选",
+        "toolchain": "ESP-IDF / Arduino-ESP32 / MicroPython",
+        "highlights": "Wi‑Fi + 蓝牙、双核、丰富外设；IoT 与联网控制常用。",
+        "watch": "3.3 V 逻辑且不耐 5 V；GPIO0/2/5/12/15 等 strapping 脚；ADC2 与 Wi‑Fi 的冲突；34–39 仅输入；启动模式。",
+        "ask": "ESP32 的 strapping 脚、启动模式和 ADC2/Wi‑Fi 限制怎么理解？",
+        "r1": false
+      },
+      {
+        "id": "esp32c3",
+        "short": "ESP32-C3",
+        "name": "ESP32-C3（RISC-V）",
+        "vendor": "Espressif",
+        "family": "ESP32-C3 · RISC-V 单核",
+        "core": "RISC-V 单核",
+        "voltage": "3.3 V",
+        "clock": "最高 160 MHz",
+        "debug": "USB Serial/JTAG、UART",
+        "toolchain": "ESP-IDF / Arduino-ESP32",
+        "highlights": "Wi‑Fi + BLE 5、USB Serial/JTAG、成本低，适合小节点。",
+        "watch": "GPIO 数量较少；strapping 脚（如 GPIO2/8/9）；USB/JTAG 与串口共用；3.3 V 逻辑；启动模式。",
+        "ask": "ESP32-C3 和 ESP32 在工具链、下载调试和 GPIO 上有什么区别？",
+        "r1": false
+      },
+      {
+        "id": "rp2040",
+        "short": "RP2040",
+        "name": "RP2040（Raspberry Pi Pico 等）",
+        "vendor": "Raspberry Pi",
+        "family": "RP2040 · Cortex-M0+ 双核",
+        "core": "Arm Cortex-M0+ 双核",
+        "voltage": "3.3 V IO（核心电压按数据手册）",
+        "clock": "最高 133 MHz",
+        "debug": "SWD + BOOTSEL；USB 也可用",
+        "toolchain": "C/C++ SDK / MicroPython / Arduino-Pico",
+        "highlights": "PIO 可编程 IO、双核、264 KB SRAM、USB 1.1；实时 IO 和教学项目常用。",
+        "watch": "无片内 Flash，依赖外部 QSPI Flash 与 boot2；BOOTSEL 与 USB 启动；3.3 V IO；PIO 资源与 DMA；ADC 数量有限。",
+        "ask": "RP2040 的 PIO、BOOTSEL 和外部 Flash 启动要注意什么？",
+        "r1": false
+      },
+      {
+        "id": "atmega328p",
+        "short": "ATmega328P",
+        "name": "ATmega328P（Arduino Uno R3 等）",
+        "vendor": "Microchip（Atmel）",
+        "family": "AVR · 8 位",
+        "core": "AVR 8 位（ATmega328P）",
+        "voltage": "2.7–5.5 V；Uno 通常用 5 V",
+        "clock": "通常 16 MHz（Arduino Uno）",
+        "debug": "ISP/ICSP；Arduino 经 USB‑串口 bootloader",
+        "toolchain": "Arduino IDE / avr-gcc / Atmel Studio",
+        "highlights": "简单、5 V 逻辑、资料和模块生态丰富；入门与低复杂度控制。",
+        "watch": "Uno 的 5 V 逻辑接 3.3 V 器件需电平转换；Flash/RAM 很小（32 KB / 2 KB）；无 FPU；fuse 位与时钟源；ADC 参考电压。",
+        "ask": "ATmega328P/Arduino Uno 和 3.3 V 传感器混接时要注意什么？",
+        "r1": false
+      },
+      {
+        "id": "stc89c52",
+        "short": "STC89C52",
+        "name": "STC89C52（8051 兼容）",
+        "vendor": "STC",
+        "family": "8051 · 8 位",
+        "core": "增强型 8051 8 位",
+        "voltage": "5 V 常见（具体型号以数据手册为准）",
+        "clock": "常见 11.0592 / 12 MHz",
+        "debug": "UART 串口 ISP（STC‑ISP，通常需冷启动）；无硬件在线调试时靠串口/仿真器",
+        "toolchain": "Keil C51 / STC‑ISP",
+        "highlights": "便宜、5 V、国内教学与老设备维护常见；适合简单控制与串口实验。",
+        "watch": "5 V 逻辑；P0 为开漏（常需上拉）；传统 89C52 无片上 ADC；12T/1T 时序差异；串口 ISP 需断电冷启动；RAM/ROM 很小。",
+        "ask": "STC89C52 的串口 ISP 下载、P0 上拉和 5 V 电平要注意什么？",
+        "r1": false
+      },
+      {
+        "id": "nrf52840",
+        "short": "nRF52840",
+        "name": "nRF52840（DK / 模组）",
+        "vendor": "Nordic Semiconductor",
+        "family": "nRF52 · Arm Cortex-M4F",
+        "core": "Arm Cortex-M4F",
+        "voltage": "1.7–5.5 V 供电；IO 常见 3.3 V",
+        "clock": "最高 64 MHz",
+        "debug": "SWD",
+        "toolchain": "nRF Connect SDK（Zephyr）/ nRF5 SDK",
+        "highlights": "BLE 5、Thread/Zigbee、USB、低功耗；适合无线节点与可穿戴。",
+        "watch": "2.4 GHz 天线/匹配与地平面；低功耗模式与时钟；NCS/Zephyr 版本差异；3.3 V IO；USB 供电与电池供电切换。",
+        "ask": "nRF52840 的 BLE 天线匹配、低功耗调试和 SDK 选择要注意什么？",
+        "r1": false
+      },
+      {
+        "id": "gd32f303",
+        "short": "GD32F303",
+        "name": "GD32F303（GD32F103 亦可参考）",
+        "vendor": "GigaDevice",
+        "family": "GD32 · Arm Cortex-M4F / M3",
+        "core": "Cortex-M4F（F303）；F103 为 Cortex-M3",
+        "voltage": "3.3 V 常见",
+        "clock": "F303 最高约 120 MHz；F103 约 108 MHz",
+        "debug": "SWD",
+        "toolchain": "GD32 官方固件库 / Keil / 厂商支持的工具链",
+        "highlights": "常被用作 STM32 的低成本替代或兼容升级路径，开发板生态多。",
+        "watch": "与 STM32 的时钟、Flash 等待周期、ADC 时序和外设差异；不要默认 HAL/寄存器和时序完全一致；量产前需实测。",
+        "ask": "GD32F303 能不能直接替换 STM32F103？软硬件上要核对哪些差异？",
+        "r1": false
+      },
+      {
+        "id": "ch32v203",
+        "short": "CH32V203",
+        "name": "CH32V203（WCH RISC‑V）",
+        "vendor": "WCH（沁恒）",
+        "family": "CH32V · RISC‑V",
+        "core": "RISC‑V（WCH 青稞系列）",
+        "voltage": "3.3 V 常见",
+        "clock": "最高约 144 MHz（以具体型号为准）",
+        "debug": "WCH‑Link / 两线调试（按型号与工具链）",
+        "toolchain": "MounRiver Studio / WCH SDK / RISC‑V GCC",
+        "highlights": "低成本 RISC‑V、USB/串口等外设齐全；国产替代与 USB 设备常用。",
+        "watch": "启动文件/链接脚本、SDK 与工具链版本；WCH‑Link 接线；中断/时钟命名差异；引脚与外设功能以手册为准。",
+        "ask": "从 STM32 转到 CH32V203（RISC‑V）时，工具链、启动和调试要怎么迁移？",
+        "r1": false
+      },
+      {
+        "id": "pic16f877a",
+        "short": "PIC16F877A",
+        "name": "PIC16F877A",
+        "vendor": "Microchip",
+        "family": "PIC16 · 8 位",
+        "core": "PIC 8 位（14 位指令字）",
+        "voltage": "4.0–5.5 V 常见（宽压型号以数据手册为准）",
+        "clock": "最高 20 MHz",
+        "debug": "ICSP（PGD / PGC / MCLR）",
+        "toolchain": "MPLAB X IDE + XC8",
+        "highlights": "经典 8 位 PIC、5 V 逻辑、抗干扰与教学/legacy 控制常见。",
+        "watch": "配置位（振荡器、看门狗等）；14 KB Flash / 368 B RAM；无 USB；PGD/PGC/MCLR 复用；5 V 外设电平。",
+        "ask": "PIC16F877A 的配置位、ICSP 接线和 MPLAB XC8 入门要注意什么？",
+        "r1": false
+      }
+    ]
+  }
+}

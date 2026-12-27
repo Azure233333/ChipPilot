@@ -1,0 +1,1631 @@
+{
+  "status": "review",
+  "nets": 22,
+  "pins": 99,
+  "components": 24,
+  "lines": 201,
+  "vias": 25,
+  "unrouted": 0,
+  "selected": 3,
+  "attempts": [
+    {
+      "passNumber": 1,
+      "error": "3V3 分支到 U4.7 无路（3V3 找不到满足间距和转角的通路）"
+    },
+    {
+      "passNumber": 2,
+      "error": "3V3 分支到 U4.7 无路（3V3 找不到满足间距和转角的通路）"
+    },
+    {
+      "passNumber": 3,
+      "score": 35522.36,
+      "vias": 25,
+      "length": 21863.36,
+      "segments": 197,
+      "corners": {
+        "turns45": 122,
+        "rightAngles": 0,
+        "acuteAngles": 0,
+        "junctions": 16,
+        "junctionRight": 25,
+        "junctionAcute": 0,
+        "issues": [],
+        "beveledSectors": 25,
+        "unbeveledSectors": 0
+      },
+      "parallelRisks": 0
+    },
+    {
+      "passNumber": 4,
+      "error": "3V3 分支到 U4.7 无路（3V3 找不到满足间距和转角的通路）"
+    },
+    {
+      "passNumber": 5,
+      "score": 37016.79,
+      "vias": 25,
+      "length": 21836.79,
+      "segments": 198,
+      "corners": {
+        "turns45": 122,
+        "rightAngles": 0,
+        "acuteAngles": 0,
+        "junctions": 16,
+        "junctionRight": 24,
+        "junctionAcute": 0,
+        "issues": [],
+        "beveledSectors": 24,
+        "unbeveledSectors": 0
+      },
+      "parallelRisks": 1
+    }
+  ],
+  "productionApproved": false,
+  "geometryVerified": true,
+  "netlistVerified": true,
+  "originalUnchanged": true,
+  "moves": [
+    {
+      "ref": "U1",
+      "net": "PROBE_IN",
+      "fromPin": "17",
+      "toPin": "19",
+      "old": "PA7",
+      "new": "PB1"
+    }
+  ],
+  "schematicDRC": [
+    {
+      "type": "warn",
+      "rule": "ATTRMATCHCODE",
+      "primitives": [
+        {
+          "primitiveId": "192849b263236a2d",
+          "sheet": "f0cb6b9d743ca0da",
+          "name": "U2($1I3)"
+        },
+        {
+          "primitiveId": "90c915ae3266107a",
+          "sheet": "f0cb6b9d743ca0da",
+          "name": "C1($1I14)"
+        },
+        {
+          "primitiveId": "a90353537a81dd44",
+          "sheet": "f0cb6b9d743ca0da",
+          "name": "C2($1I15)"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "CHECKFLOATPIN",
+      "primitives": [
+        {
+          "primitiveId": "dc91d4b1ca63b56d-e9",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U1",
+          "name": "2"
+        },
+        {
+          "primitiveId": "dc91d4b1ca63b56d-e13",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U1",
+          "name": "3"
+        },
+        {
+          "primitiveId": "dc91d4b1ca63b56d-e17",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U1",
+          "name": "4"
+        },
+        {
+          "primitiveId": "dc91d4b1ca63b56d-e21",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U1",
+          "name": "5"
+        },
+        {
+          "primitiveId": "dc91d4b1ca63b56d-e25",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U1",
+          "name": "6"
+        },
+        {
+          "primitiveId": "dc91d4b1ca63b56d-e29",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U1",
+          "name": "7"
+        },
+        {
+          "primitiveId": "dc91d4b1ca63b56d-e41",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U1",
+          "name": "10"
+        },
+        {
+          "primitiveId": "dc91d4b1ca63b56d-e45",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U1",
+          "name": "11"
+        },
+        {
+          "primitiveId": "dc91d4b1ca63b56d-e49",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U1",
+          "name": "12"
+        },
+        {
+          "primitiveId": "dc91d4b1ca63b56d-e53",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U1",
+          "name": "13"
+        },
+        {
+          "primitiveId": "dc91d4b1ca63b56d-e57",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U1",
+          "name": "14"
+        },
+        {
+          "primitiveId": "dc91d4b1ca63b56d-e61",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U1",
+          "name": "15"
+        },
+        {
+          "primitiveId": "dc91d4b1ca63b56d-e65",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U1",
+          "name": "16"
+        },
+        {
+          "primitiveId": "dc91d4b1ca63b56d-e69",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U1",
+          "name": "17"
+        },
+        {
+          "primitiveId": "dc91d4b1ca63b56d-e81",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U1",
+          "name": "20"
+        },
+        {
+          "primitiveId": "dc91d4b1ca63b56d-e117",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U1",
+          "name": "29"
+        },
+        {
+          "primitiveId": "dc91d4b1ca63b56d-e129",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U1",
+          "name": "32"
+        },
+        {
+          "primitiveId": "dc91d4b1ca63b56d-e133",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U1",
+          "name": "33"
+        },
+        {
+          "primitiveId": "dc91d4b1ca63b56d-e137",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U1",
+          "name": "34"
+        },
+        {
+          "primitiveId": "dc91d4b1ca63b56d-e149",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U1",
+          "name": "37"
+        },
+        {
+          "primitiveId": "dc91d4b1ca63b56d-e153",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U1",
+          "name": "38"
+        },
+        {
+          "primitiveId": "dc91d4b1ca63b56d-e157",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U1",
+          "name": "39"
+        },
+        {
+          "primitiveId": "dc91d4b1ca63b56d-e161",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U1",
+          "name": "40"
+        },
+        {
+          "primitiveId": "dc91d4b1ca63b56d-e165",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U1",
+          "name": "41"
+        },
+        {
+          "primitiveId": "dc91d4b1ca63b56d-e177",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U1",
+          "name": "44"
+        },
+        {
+          "primitiveId": "192849b263236a2d-e2",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U2",
+          "name": "1"
+        },
+        {
+          "primitiveId": "192849b263236a2d-e22",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U2",
+          "name": "6"
+        },
+        {
+          "primitiveId": "579750ef202ce127-e37",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U5",
+          "name": "9"
+        },
+        {
+          "primitiveId": "579750ef202ce127-e41",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U5",
+          "name": "10"
+        },
+        {
+          "primitiveId": "579750ef202ce127-e45",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U5",
+          "name": "11"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "CHECKFLOATPIN",
+      "primitives": [
+        {
+          "primitiveId": "579750ef202ce127-e49",
+          "sheet": "f0cb6b9d743ca0da",
+          "designator": "U5",
+          "name": "12"
+        }
+      ]
+    }
+  ],
+  "pcbDRC": [],
+  "zones": {
+    "输入与稳压": [
+      "J2",
+      "U6",
+      "C1",
+      "C2"
+    ],
+    "主控": [
+      "U1",
+      "C3"
+    ],
+    "传感与 I²C 存储": [
+      "U2",
+      "U3",
+      "R1",
+      "R2",
+      "R4",
+      "C4",
+      "C7"
+    ],
+    "SPI 闪存": [
+      "U4",
+      "R3",
+      "C5"
+    ],
+    "I/O 扩展": [
+      "U5",
+      "C6",
+      "J3"
+    ],
+    "调试与交互": [
+      "J1",
+      "R5",
+      "R6",
+      "SW1",
+      "LED1"
+    ]
+  },
+  "layoutAudit": {
+    "shortSpans": 16,
+    "teardrops": 103,
+    "length": 21863.36,
+    "nonGroundBottom": 0,
+    "score": 35606.36,
+    "topology": "connected",
+    "netCount": 22,
+    "stats": {
+      "3V3": {
+        "length": 6743.524,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 62
+      },
+      "5V": {
+        "length": 697.487,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 4
+      },
+      "EEPROM_WP": {
+        "length": 1122.487,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 14
+      },
+      "EXP_INT": {
+        "length": 658.553,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 4
+      },
+      "EXP_IO0": {
+        "length": 276.066,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 3
+      },
+      "EXP_IO1": {
+        "length": 255.355,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 3
+      },
+      "EXP_IO2": {
+        "length": 255.355,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 3
+      },
+      "EXP_IO3": {
+        "length": 276.066,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 3
+      },
+      "FLASH_CS": {
+        "length": 551.421,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 7
+      },
+      "GND": {
+        "length": 1185.0,
+        "lower": 0,
+        "vias": 25,
+        "tracks": 25
+      },
+      "I2C1_SCL": {
+        "length": 1782.279,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 11
+      },
+      "I2C1_SDA": {
+        "length": 2243.234,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 22
+      },
+      "KEY1": {
+        "length": 672.99,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 5
+      },
+      "LED_A": {
+        "length": 110.0,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 1
+      },
+      "LED_RUN": {
+        "length": 206.421,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 3
+      },
+      "PROBE_IN": {
+        "length": 1420.538,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 8
+      },
+      "PROBE_OUT": {
+        "length": 1441.751,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 6
+      },
+      "SPI2_MISO": {
+        "length": 438.137,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 5
+      },
+      "SPI2_MOSI": {
+        "length": 129.142,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 3
+      },
+      "SPI2_SCK": {
+        "length": 125.0,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 1
+      },
+      "USART1_RX": {
+        "length": 636.274,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 4
+      },
+      "USART1_TX": {
+        "length": 636.274,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 4
+      }
+    },
+    "warnings": [],
+    "matches": [
+      {
+        "nets": [
+          "EXP_IO0",
+          "EXP_IO1",
+          "EXP_IO2",
+          "EXP_IO3"
+        ],
+        "skew": 20.711,
+        "mode": "fanout",
+        "pitch": 50,
+        "endPitch": 100
+      }
+    ],
+    "corners": {
+      "turns45": 122,
+      "rightAngles": 0,
+      "acuteAngles": 0,
+      "junctions": 16,
+      "junctionRight": 25,
+      "junctionAcute": 0,
+      "issues": [],
+      "beveledSectors": 25,
+      "unbeveledSectors": 0
+    },
+    "spacing": "passed",
+    "angle": "45-degree turns; beveled junctions",
+    "minimumClearanceLowerBoundMil": 6,
+    "verifiedGroundDrops": 25,
+    "priority": {
+      "3V3": {
+        "criticalRefs": [
+          "U1",
+          "U4"
+        ],
+        "density": 18,
+        "peakPin": "U1.24",
+        "kind": "power"
+      },
+      "5V": {
+        "criticalRefs": [],
+        "density": 7,
+        "peakPin": "U6.3",
+        "kind": "power"
+      },
+      "EEPROM_WP": {
+        "criticalRefs": [
+          "U1"
+        ],
+        "density": 16,
+        "peakPin": "U1.22",
+        "kind": "signal"
+      },
+      "EXP_INT": {
+        "criticalRefs": [
+          "U1"
+        ],
+        "density": 13,
+        "peakPin": "U1.45",
+        "kind": "signal"
+      },
+      "EXP_IO0": {
+        "criticalRefs": [],
+        "density": 9,
+        "peakPin": "U5.4",
+        "kind": "signal"
+      },
+      "EXP_IO1": {
+        "criticalRefs": [],
+        "density": 9,
+        "peakPin": "U5.5",
+        "kind": "signal"
+      },
+      "EXP_IO2": {
+        "criticalRefs": [],
+        "density": 9,
+        "peakPin": "U5.6",
+        "kind": "signal"
+      },
+      "EXP_IO3": {
+        "criticalRefs": [],
+        "density": 8,
+        "peakPin": "U5.7",
+        "kind": "signal"
+      },
+      "FLASH_CS": {
+        "criticalRefs": [
+          "U1",
+          "U4"
+        ],
+        "density": 20,
+        "peakPin": "U1.25",
+        "kind": "highSpeed"
+      },
+      "GND": {
+        "criticalRefs": [
+          "U1",
+          "U4"
+        ],
+        "density": 17,
+        "peakPin": "U1.23",
+        "kind": "ground"
+      },
+      "I2C1_SCL": {
+        "criticalRefs": [
+          "U1"
+        ],
+        "density": 13,
+        "peakPin": "U1.42",
+        "kind": "bus"
+      },
+      "I2C1_SDA": {
+        "criticalRefs": [
+          "U1"
+        ],
+        "density": 12,
+        "peakPin": "U1.43",
+        "kind": "bus"
+      },
+      "KEY1": {
+        "criticalRefs": [
+          "U1"
+        ],
+        "density": 15,
+        "peakPin": "U1.21",
+        "kind": "signal"
+      },
+      "LED_A": {
+        "criticalRefs": [],
+        "density": 11,
+        "peakPin": "R5.2",
+        "kind": "signal"
+      },
+      "LED_RUN": {
+        "criticalRefs": [
+          "U1"
+        ],
+        "density": 14,
+        "peakPin": "U1.46",
+        "kind": "signal"
+      },
+      "PROBE_IN": {
+        "criticalRefs": [
+          "U1"
+        ],
+        "density": 14,
+        "peakPin": "U1.19",
+        "kind": "signal"
+      },
+      "PROBE_OUT": {
+        "criticalRefs": [
+          "U1"
+        ],
+        "density": 13,
+        "peakPin": "U1.18",
+        "kind": "signal"
+      },
+      "SPI2_MISO": {
+        "criticalRefs": [
+          "U1",
+          "U4"
+        ],
+        "density": 20,
+        "peakPin": "U1.27",
+        "kind": "highSpeed"
+      },
+      "SPI2_MOSI": {
+        "criticalRefs": [
+          "U1",
+          "U4"
+        ],
+        "density": 20,
+        "peakPin": "U1.28",
+        "kind": "highSpeed"
+      },
+      "SPI2_SCK": {
+        "criticalRefs": [
+          "U1",
+          "U4"
+        ],
+        "density": 20,
+        "peakPin": "U1.26",
+        "kind": "clock"
+      },
+      "USART1_RX": {
+        "criticalRefs": [
+          "U1"
+        ],
+        "density": 21,
+        "peakPin": "U1.31",
+        "kind": "bus"
+      },
+      "USART1_TX": {
+        "criticalRefs": [
+          "U1"
+        ],
+        "density": 21,
+        "peakPin": "U1.30",
+        "kind": "bus"
+      }
+    },
+    "order": [
+      "GND",
+      "SPI2_SCK",
+      "SPI2_MOSI",
+      "FLASH_CS",
+      "SPI2_MISO",
+      "3V3",
+      "5V",
+      "I2C1_SCL",
+      "I2C1_SDA",
+      "USART1_RX",
+      "USART1_TX",
+      "LED_RUN",
+      "EXP_INT",
+      "EEPROM_WP",
+      "KEY1",
+      "PROBE_IN",
+      "PROBE_OUT",
+      "LED_A",
+      "EXP_IO0",
+      "EXP_IO1",
+      "EXP_IO2",
+      "EXP_IO3"
+    ],
+    "dropReport": {
+      "count": 103,
+      "viaEntries": 25,
+      "skipped": {
+        "short": 42,
+        "narrow": 9,
+        "shapeOrClearance": 7
+      },
+      "contacts": [
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "U2.2",
+          "x": 430,
+          "y": 1089.4
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "C3.1",
+          "x": 1420.6,
+          "y": 930
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "U4.7",
+          "x": 1740,
+          "y": 909
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "C7.1",
+          "x": 389.4,
+          "y": 1200
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "C4.1",
+          "x": 1040.6,
+          "y": 1065
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "R3.1",
+          "x": 1974.4,
+          "y": 610
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "R4.1",
+          "x": 1195,
+          "y": 905.6
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "R4.1",
+          "x": 1195,
+          "y": 905.6
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "C5.1",
+          "x": 1850.6,
+          "y": 910
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "U4.8",
+          "x": 1790,
+          "y": 909
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "R6.1",
+          "x": 2035.6,
+          "y": 1045
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "C4.1",
+          "x": 1040.6,
+          "y": 1065
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "U3.8",
+          "x": 935,
+          "y": 1067.4
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "C6.1",
+          "x": 674.4,
+          "y": 1525
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "U5.16",
+          "x": 755,
+          "y": 1523.1
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "C5.1",
+          "x": 1850.6,
+          "y": 910
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "R1.1",
+          "x": 870,
+          "y": 665.6
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "R1.1",
+          "x": 870,
+          "y": 665.6
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "U6.4",
+          "x": 503.1,
+          "y": 490
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "C2.1",
+          "x": 820.6,
+          "y": 490
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "U6.2",
+          "x": 736.9,
+          "y": 490
+        },
+        {
+          "net": "5V",
+          "layer": 1,
+          "contact": "U6.3",
+          "x": 736.9,
+          "y": 399.4
+        },
+        {
+          "net": "5V",
+          "layer": 1,
+          "contact": "C1.1",
+          "x": 730.6,
+          "y": 280
+        },
+        {
+          "net": "EEPROM_WP",
+          "layer": 1,
+          "contact": "R4.2",
+          "x": 1195,
+          "y": 984.4
+        },
+        {
+          "net": "EEPROM_WP",
+          "layer": 1,
+          "contact": "U3.7",
+          "x": 885,
+          "y": 1067.4
+        },
+        {
+          "net": "EXP_INT",
+          "layer": 1,
+          "contact": "U5.13",
+          "x": 905,
+          "y": 1523.1
+        },
+        {
+          "net": "EXP_IO0",
+          "layer": 1,
+          "contact": "J3.1",
+          "x": 830,
+          "y": 2160
+        },
+        {
+          "net": "EXP_IO0",
+          "layer": 1,
+          "contact": "U5.4",
+          "x": 905,
+          "y": 1916.8
+        },
+        {
+          "net": "EXP_IO1",
+          "layer": 1,
+          "contact": "J3.2",
+          "x": 930,
+          "y": 2160
+        },
+        {
+          "net": "EXP_IO1",
+          "layer": 1,
+          "contact": "U5.5",
+          "x": 955,
+          "y": 1916.8
+        },
+        {
+          "net": "EXP_IO2",
+          "layer": 1,
+          "contact": "U5.6",
+          "x": 1005,
+          "y": 1916.8
+        },
+        {
+          "net": "EXP_IO2",
+          "layer": 1,
+          "contact": "J3.3",
+          "x": 1030,
+          "y": 2160
+        },
+        {
+          "net": "EXP_IO3",
+          "layer": 1,
+          "contact": "U5.7",
+          "x": 1055,
+          "y": 1916.8
+        },
+        {
+          "net": "EXP_IO3",
+          "layer": 1,
+          "contact": "J3.4",
+          "x": 1130,
+          "y": 2160
+        },
+        {
+          "net": "FLASH_CS",
+          "layer": 1,
+          "contact": "U4.1",
+          "x": 1790,
+          "y": 631
+        },
+        {
+          "net": "FLASH_CS",
+          "layer": 1,
+          "contact": "R3.2",
+          "x": 1895.6,
+          "y": 610
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "U2.5",
+          "x": 430,
+          "y": 1010.6
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 430,
+          "y": 975
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "U6.1",
+          "x": 736.9,
+          "y": 580.6
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 735,
+          "y": 535
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "U5.2",
+          "x": 805,
+          "y": 1916.8
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 805,
+          "y": 1850
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "C1.2",
+          "x": 809.4,
+          "y": 280
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 810,
+          "y": 230
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "U3.3",
+          "x": 835,
+          "y": 862.6
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 835,
+          "y": 920
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "U5.3",
+          "x": 855,
+          "y": 1916.8
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 855,
+          "y": 1850
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "U3.2",
+          "x": 885,
+          "y": 862.6
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 885,
+          "y": 920
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "C2.2",
+          "x": 899.4,
+          "y": 490
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 900,
+          "y": 440
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "C4.2",
+          "x": 1119.4,
+          "y": 1065
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 1120,
+          "y": 1015
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "C3.2",
+          "x": 1499.4,
+          "y": 930
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 1500,
+          "y": 880
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 1510,
+          "y": 1085
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 1630,
+          "y": 1315
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "C5.2",
+          "x": 1929.4,
+          "y": 910
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 1930,
+          "y": 860
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "J2.2",
+          "x": 325,
+          "y": 450
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 380,
+          "y": 450
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "U4.4",
+          "x": 1640,
+          "y": 631
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 1605,
+          "y": 630
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "U3.4",
+          "x": 785,
+          "y": 862.6
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 750,
+          "y": 865
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "U3.1",
+          "x": 935,
+          "y": 862.6
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 970,
+          "y": 865
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "SW1.2",
+          "x": 2435,
+          "y": 1095
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 2390,
+          "y": 1095
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 1715,
+          "y": 1110
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "C7.2",
+          "x": 310.6,
+          "y": 1200
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 260,
+          "y": 1200
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 1485,
+          "y": 1290
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "LED1.1",
+          "x": 1300.6,
+          "y": 1510
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 1260,
+          "y": 1510
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "C6.2",
+          "x": 595.6,
+          "y": 1525
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 545,
+          "y": 1525
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "U5.1",
+          "x": 755,
+          "y": 1916.8
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 720,
+          "y": 1915
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "U5.8",
+          "x": 1105,
+          "y": 1916.8
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 1140,
+          "y": 1915
+        },
+        {
+          "net": "I2C1_SCL",
+          "layer": 1,
+          "contact": "U3.6",
+          "x": 835,
+          "y": 1067.4
+        },
+        {
+          "net": "I2C1_SCL",
+          "layer": 1,
+          "contact": "U3.6",
+          "x": 835,
+          "y": 1067.4
+        },
+        {
+          "net": "I2C1_SCL",
+          "layer": 1,
+          "contact": "U1.42",
+          "x": 1432.7,
+          "y": 1190.2
+        },
+        {
+          "net": "I2C1_SCL",
+          "layer": 1,
+          "contact": "U5.14",
+          "x": 855,
+          "y": 1523.1
+        },
+        {
+          "net": "I2C1_SDA",
+          "layer": 1,
+          "contact": "U2.4",
+          "x": 469.4,
+          "y": 1010.6
+        },
+        {
+          "net": "I2C1_SDA",
+          "layer": 1,
+          "contact": "R2.2",
+          "x": 755,
+          "y": 744.4
+        },
+        {
+          "net": "I2C1_SDA",
+          "layer": 1,
+          "contact": "U5.15",
+          "x": 805,
+          "y": 1523.1
+        },
+        {
+          "net": "I2C1_SDA",
+          "layer": 1,
+          "contact": "U5.15",
+          "x": 805,
+          "y": 1523.1
+        },
+        {
+          "net": "KEY1",
+          "layer": 1,
+          "contact": "SW1.1",
+          "x": 2265,
+          "y": 1095
+        },
+        {
+          "net": "KEY1",
+          "layer": 1,
+          "contact": "R6.2",
+          "x": 2114.4,
+          "y": 1045
+        },
+        {
+          "net": "LED_A",
+          "layer": 1,
+          "contact": "LED1.2",
+          "x": 1379.4,
+          "y": 1510
+        },
+        {
+          "net": "LED_A",
+          "layer": 1,
+          "contact": "R5.2",
+          "x": 1379.4,
+          "y": 1400
+        },
+        {
+          "net": "PROBE_IN",
+          "layer": 1,
+          "contact": "U1.19",
+          "x": 1767.3,
+          "y": 1190.2
+        },
+        {
+          "net": "PROBE_IN",
+          "layer": 1,
+          "contact": "J1.2",
+          "x": 1870,
+          "y": 465
+        },
+        {
+          "net": "PROBE_OUT",
+          "layer": 1,
+          "contact": "J1.1",
+          "x": 1970,
+          "y": 465
+        },
+        {
+          "net": "SPI2_MOSI",
+          "layer": 1,
+          "contact": "U4.5",
+          "x": 1640,
+          "y": 909
+        },
+        {
+          "net": "SPI2_SCK",
+          "layer": 1,
+          "contact": "U4.6",
+          "x": 1690,
+          "y": 909
+        },
+        {
+          "net": "USART1_RX",
+          "layer": 1,
+          "contact": "U1.31",
+          "x": 1590.2,
+          "y": 1032.7
+        },
+        {
+          "net": "USART1_RX",
+          "layer": 1,
+          "contact": "J1.4",
+          "x": 1670,
+          "y": 465
+        },
+        {
+          "net": "USART1_TX",
+          "layer": 1,
+          "contact": "U1.30",
+          "x": 1609.8,
+          "y": 1032.7
+        },
+        {
+          "net": "USART1_TX",
+          "layer": 1,
+          "contact": "J1.3",
+          "x": 1770,
+          "y": 465
+        }
+      ]
+    },
+    "finishing": {
+      "edits": [
+        {
+          "net": "3V3",
+          "before": [
+            14,
+            1,
+            1427.106781
+          ],
+          "after": [
+            14,
+            0,
+            1427.106781
+          ]
+        },
+        {
+          "net": "3V3",
+          "before": [
+            9,
+            2,
+            1136.837662
+          ],
+          "after": [
+            7,
+            1,
+            1136.837662
+          ]
+        },
+        {
+          "net": "3V3",
+          "before": [
+            7,
+            1,
+            1136.837662
+          ],
+          "after": [
+            7,
+            0,
+            1136.837662
+          ]
+        }
+      ],
+      "before": 19,
+      "after": 16
+    },
+    "supply": {
+      "profile": "25C-1oz",
+      "bands": [
+        [
+          0.65,
+          10
+        ],
+        [
+          2.3,
+          40
+        ]
+      ],
+      "missingLoads": [
+        "3V3",
+        "5V"
+      ]
+    },
+    "decoupling": [
+      {
+        "capacitor": "C2.1",
+        "powerPin": "U6.2",
+        "net": "3V3",
+        "lengthMil": 85.0,
+        "fromSource": true,
+        "vias": 0
+      },
+      {
+        "capacitor": "C3.1",
+        "powerPin": "U1.36",
+        "net": "3V3",
+        "lengthMil": 133.995,
+        "fromSource": false,
+        "vias": 0
+      },
+      {
+        "capacitor": "C4.1",
+        "powerPin": "U3.8",
+        "net": "3V3",
+        "lengthMil": 105.0,
+        "fromSource": false,
+        "vias": 0
+      },
+      {
+        "capacitor": "C5.1",
+        "powerPin": "U4.8",
+        "net": "3V3",
+        "lengthMil": 60.0,
+        "fromSource": false,
+        "vias": 0
+      },
+      {
+        "capacitor": "C6.1",
+        "powerPin": "U5.16",
+        "net": "3V3",
+        "lengthMil": 80.0,
+        "fromSource": false,
+        "vias": 0
+      },
+      {
+        "capacitor": "C7.1",
+        "powerPin": "U2.2",
+        "net": "3V3",
+        "lengthMil": 126.569,
+        "fromSource": false,
+        "vias": 0
+      },
+      {
+        "capacitor": "C1.1",
+        "powerPin": "U6.3",
+        "net": "5V",
+        "lengthMil": 122.071,
+        "fromSource": false,
+        "vias": 0
+      }
+    ],
+    "referenceOnly": true
+  },
+  "screening": {
+    "routing": {
+      "topSignalPercent": 100.0,
+      "topSignalMil": 13237.346,
+      "bottomSignalMil": 0.0,
+      "pitchExceptions": [],
+      "layerParallel": [],
+      "orthogonalCrossings": 0,
+      "obliqueCrossings": []
+    },
+    "reference": {
+      "status": "screened",
+      "criticalCorridors": {
+        "SPI2_SCK": {
+          "segments": 1,
+          "violations": 0,
+          "minimumMarginMil": 70.057
+        },
+        "SPI2_MOSI": {
+          "segments": 3,
+          "violations": 0,
+          "minimumMarginMil": 90.247
+        },
+        "FLASH_CS": {
+          "segments": 7,
+          "violations": 0,
+          "minimumMarginMil": 66.166
+        },
+        "SPI2_MISO": {
+          "segments": 5,
+          "violations": 0,
+          "minimumMarginMil": 78.464
+        }
+      },
+      "referenceOnly": true,
+      "samples": 2590,
+      "excludedPadEscapes": 83,
+      "uncovered": {},
+      "regions": 1,
+      "bottomSignals": [],
+      "pitchMil": 5
+    },
+    "silkscreen": {
+      "checked": 24,
+      "issues": []
+    },
+    "parallelRisks": [],
+    "critical": [
+      "FLASH_CS",
+      "SPI2_MISO",
+      "SPI2_MOSI",
+      "SPI2_SCK"
+    ],
+    "rails": [
+      "3V3",
+      "5V",
+      "GND"
+    ],
+    "unbudgeted": [
+      "3V3",
+      "5V",
+      "GND"
+    ],
+    "warnings": [
+      "高速或敏感网须结合叠层和器件模型复核"
+    ],
+    "productionApproved": false,
+    "limits": [
+      "SI 仅筛查长度、换层和邻线，阻抗及眼图待板厂叠层和器件模型验证",
+      "PI 按给定载流表和可选直流压降预算检查，温升和瞬态压降待验证",
+      "EMC 仅检查地铜投影和换层风险，辐射、传导及安全绝缘待专项复核"
+    ]
+  }
+}

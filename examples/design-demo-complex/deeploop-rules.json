@@ -1,0 +1,397 @@
+{
+  "bounds": [
+    3200,
+    2400
+  ],
+  "reference": "GND",
+  "gap": 6,
+  "passes": 5,
+  "groundMode": "drops",
+  "positions": {
+    "U1": [
+      1600,
+      1200
+    ],
+    "U2": [
+      430,
+      1050
+    ],
+    "U3": [
+      860,
+      965
+    ],
+    "U4": [
+      1715,
+      770
+    ],
+    "U5": [
+      930,
+      1720
+    ],
+    "U6": [
+      620,
+      490
+    ],
+    "J1": [
+      1820,
+      465
+    ],
+    "J2": [
+      275,
+      450
+    ],
+    "J3": [
+      980,
+      2160
+    ],
+    "R1": [
+      870,
+      705
+    ],
+    "R2": [
+      755,
+      705
+    ],
+    "R3": [
+      1935,
+      610
+    ],
+    "R4": [
+      1195,
+      945
+    ],
+    "R5": [
+      1340,
+      1400
+    ],
+    "R6": [
+      2075,
+      1045
+    ],
+    "SW1": [
+      2350,
+      1095
+    ],
+    "LED1": [
+      1340,
+      1510
+    ],
+    "C1": [
+      770,
+      280
+    ],
+    "C2": [
+      860,
+      490
+    ],
+    "C3": [
+      1460,
+      930
+    ],
+    "C4": [
+      1080,
+      1065
+    ],
+    "C5": [
+      1890,
+      910
+    ],
+    "C6": [
+      635,
+      1525
+    ],
+    "C7": [
+      350,
+      1200
+    ]
+  },
+  "rotations": {
+    "U4": 180,
+    "J1": 180,
+    "C3": 0,
+    "C1": 0,
+    "C2": 0,
+    "C4": 0,
+    "C5": 0,
+    "C6": 180,
+    "C7": 180,
+    "R3": 180,
+    "R1": 270,
+    "R2": 270,
+    "U3": 180,
+    "R4": 270,
+    "U2": 270
+  },
+  "zones": {
+    "输入与稳压": [
+      "J2",
+      "U6",
+      "C1",
+      "C2"
+    ],
+    "主控": [
+      "U1",
+      "C3"
+    ],
+    "传感与 I²C 存储": [
+      "U2",
+      "U3",
+      "R1",
+      "R2",
+      "R4",
+      "C4",
+      "C7"
+    ],
+    "SPI 闪存": [
+      "U4",
+      "R3",
+      "C5"
+    ],
+    "I/O 扩展": [
+      "U5",
+      "C6",
+      "J3"
+    ],
+    "调试与交互": [
+      "J1",
+      "R5",
+      "R6",
+      "SW1",
+      "LED1"
+    ]
+  },
+  "decoupling": {
+    "C1": "U6.3",
+    "C2": "U6.2",
+    "C3": "U1.36",
+    "C4": "U3.8",
+    "C5": "U4.8",
+    "C6": "U5.16",
+    "C7": "U2.2"
+  },
+  "order": [
+    "ground",
+    "clock",
+    "pair",
+    "highSpeed",
+    "sensitive",
+    "power",
+    "bus",
+    "signal"
+  ],
+  "classes": {
+    "ground": {
+      "width": 18,
+      "branch": 12,
+      "gap": 6
+    },
+    "power": {
+      "width": 22,
+      "branch": 12,
+      "gap": 6
+    },
+    "bus": {
+      "width": 8,
+      "branch": 8,
+      "gap": 6
+    },
+    "signal": {
+      "width": 7,
+      "branch": 7,
+      "gap": 6
+    }
+  },
+  "nets": {
+    "SPI2_SCK": {
+      "class": "clock",
+      "width": 6,
+      "branch": 6,
+      "gap": 6,
+      "maxVias": 0,
+      "maxLength": 300
+    },
+    "3V3": {
+      "root": "U6.2",
+      "trunkEnd": "U5.16",
+      "maxVias": 0,
+      "through": [
+        [
+          360,
+          1050
+        ]
+      ]
+    },
+    "5V": {
+      "root": "J2.1",
+      "width": 28,
+      "branch": 22,
+      "maxVias": 0
+    },
+    "SPI2_MOSI": {
+      "priority": 1,
+      "class": "highSpeed",
+      "maxVias": 0,
+      "gap": 6,
+      "width": 6,
+      "branch": 6,
+      "maxLength": 200
+    },
+    "SPI2_MISO": {
+      "priority": 3,
+      "class": "highSpeed",
+      "maxVias": 0,
+      "gap": 6,
+      "width": 6,
+      "branch": 6,
+      "maxLength": 500
+    },
+    "FLASH_CS": {
+      "priority": 2,
+      "class": "highSpeed",
+      "maxVias": 0,
+      "gap": 6,
+      "root": "U1.25",
+      "trunkEnd": "U4.1",
+      "through": [
+        [
+          1715,
+          795
+        ]
+      ],
+      "width": 6,
+      "branch": 6,
+      "maxLength": 700
+    },
+    "LED_RUN": {
+      "priority": 1,
+      "width": 6,
+      "branch": 6,
+      "maxVias": 0
+    },
+    "EXP_INT": {
+      "priority": 2,
+      "width": 6,
+      "branch": 6,
+      "maxVias": 0
+    },
+    "I2C1_SCL": {
+      "width": 6,
+      "branch": 6,
+      "maxVias": 0,
+      "priority": 1,
+      "root": "U1.42",
+      "trunkEnd": "U5.14",
+      "through": [
+        [
+          835,
+          1190
+        ]
+      ]
+    },
+    "I2C1_SDA": {
+      "width": 6,
+      "branch": 6,
+      "maxVias": 0,
+      "priority": 2,
+      "root": "U5.15",
+      "trunkEnd": "U1.43",
+      "through": [
+        [
+          880,
+          1430
+        ],
+        [
+          1090,
+          1220
+        ],
+        [
+          1330,
+          1220
+        ]
+      ]
+    },
+    "PROBE_IN": {
+      "width": 6,
+      "branch": 6,
+      "maxVias": 0
+    },
+    "PROBE_OUT": {
+      "width": 6,
+      "branch": 6,
+      "maxVias": 0,
+      "root": "U1.18",
+      "trunkEnd": "J1.1",
+      "through": [
+        [
+          2160,
+          1240
+        ]
+      ]
+    },
+    "EEPROM_WP": {
+      "width": 6,
+      "branch": 6,
+      "maxVias": 0,
+      "root": "U3.7",
+      "trunkEnd": "U1.22",
+      "through": [
+        [
+          1180,
+          1135
+        ],
+        [
+          1695,
+          1135
+        ]
+      ]
+    },
+    "USART1_RX": {
+      "maxVias": 0,
+      "width": 6,
+      "branch": 6,
+      "root": "U1.31",
+      "trunkEnd": "J1.4",
+      "through": [
+        [
+          1550,
+          905
+        ]
+      ]
+    },
+    "USART1_TX": {
+      "maxVias": 0,
+      "width": 6,
+      "branch": 6,
+      "root": "U1.30",
+      "trunkEnd": "J1.3",
+      "through": [
+        [
+          1610,
+          830
+        ]
+      ]
+    }
+  },
+  "currentProfile": "25C-1oz",
+  "criticalRefs": [
+    "U1",
+    "U4"
+  ],
+  "referenceOnly": true,
+  "strictSignals": true,
+  "antipadClearance": 20,
+  "groups": [
+    {
+      "mode": "fanout",
+      "pitch": 50,
+      "endPitch": 100,
+      "maxSkew": 21,
+      "nets": [
+        "EXP_IO0",
+        "EXP_IO1",
+        "EXP_IO2",
+        "EXP_IO3"
+      ]
+    }
+  ]
+}

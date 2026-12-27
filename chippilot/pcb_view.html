@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChipPilot · 泪滴与接点复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px;color:#193351;background:#ecf3ff;font:15px/1.7 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1160px;margin:auto}header{background:linear-gradient(115deg,#06193b,#11499d);border-radius:18px;color:white;padding:24px 26px}
+h1{margin:0;font-size:26px}p{margin:4px 0}header small{color:#86dcff;letter-spacing:2px}
+section{margin:15px 0;border:1px solid #d4e4fa;border-radius:16px;background:white;padding:16px}
+nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+select,button{padding:8px 12px;font:inherit;color:#1253ba;background:#f2f7ff;border-radius:8px;border:1px solid #c9dcf4;cursor:pointer}
+label{cursor:pointer}input{accent-color:#1565ee}article{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+svg{display:block;width:100%;height:100%;background:#081c38;border-radius:10px}
+aside{min-width:0;display:flex;flex-direction:column;gap:6px}h3{font-size:15px;margin:0}
+#summary{color:#c5e0ff}footer{font-size:13px;color:#475e7d} .key{margin:12px 0 0}
+@media(max-width:750px){article{grid-template-columns:1fr}body{padding:9px}header{padding:17px}select{max-width:100%}}
+</style></head><body><main><header><small>CHIPPILOT  /  V0.5</small><h1>泪滴与接点复核</h1>
+<p id="summary"></p></header>
+<section><nav><select id="board" aria-label="选择板卡"></select><select id="type" aria-label="查看内容"><option>泪滴</option><option>分支倒角</option></select><button id="prev">上一个</button><select id="point" aria-label="选择接点"></select><button id="next">下一个</button><label><input id="show" type="checkbox" checked>显示附加铜</label></nav>
+<article><aside><h3>所选铜层 · 点击圆圈查看接点</h3><svg id="map"></svg></aside><aside><h3 id="label"></h3><svg id="detail" viewBox="-82 -82 164 164"></svg></aside></article>
+<p class="key">浅蓝为所选网络，金色为泪滴，绿色为分支倒角，灰色为焊盘。取消勾选可对照加铜前后的形状。</p></section>
+<footer>几何来自嘉立创保存重开后的走线、焊盘、过孔和填充图元。图示按正投影绘制，隐藏底层铺铜和丝印。T 形分支保留正交中心线，铜边采用斜切。此检查不涵盖封装外形和热焊盘。本图仅显示走线几何。回流与投板条件见工程检查报告。</footer>
+</main><script>
+const boards=DATA;
+const id=s=>document.getElementById(s);
+const B=id('board'),P=id('point'),S=id('show'),M=id('map'),D=id('detail');
+let data,groups;
+function shape(svg,tag,props) {
+ const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const [k,v] of Object.entries(props)) el.setAttribute(k,v);
+ svg.appendChild(el);return el;
+}
+function render(){
+ const idx=P.selectedIndex, item=groups[idx];
+ const {x,y,n,z}=item||{x:data.bounds[0]/2,y:data.bounds[1]/2,n:'',z:1};
+ id('label').textContent=n+' · '+(z===1?'顶层':'底层')+' · ('+x+', '+y+') mil';
+ M.setAttribute('viewBox','0 0 '+data.bounds.join(' '));
+ for(const svg of [M,D]){
+  svg.replaceChildren();
+  const g=shape(svg,'g',{transform:svg===D?'translate('+(-x)+','+(-y)+')':'translate(0 0)'});
+  for (const [net,k,a,b,u,v,w] of data.tracks) if(k===z)
+    shape(g,'line',{x1:a,y1:b,x2:u,y2:v,stroke:net===n?'#60bdff':'#245181','stroke-width':w,'stroke-linecap':'round'});
+  for (const p of data.pads) if(p.layer===z||p.layer===12){
+   let [type,w,h]=p.shape;if(Math.abs(Math.round(p.rotation/90))%2)[w,h]=[h,w];
+   shape(g,'rect',{x:p.x-w/2,y:p.y-h/2,width:w,height:h,rx:type==='RECT'?0:Math.min(w,h)/2,fill:'#839fc0',opacity:.8});
+  }
+  for(const [net,a,b,h,d] of data.vias) shape(g,'circle',{cx:a,cy:b,r:(h+d)/4,fill:'#07172d',stroke:'#a0bfd6','stroke-width':(d-h)/2});
+  if(S.checked) for(const [net,k,pts] of [...data.drops,...data.bevels])if(k===z)
+    shape(g,'polygon',{points:pts.map(q=>q.join(',')).join(' '),fill:pts.length===6?'#ffbe45':'#44dac4',stroke:'none','stroke-width':.2});
+ }
+ groups.forEach(({x,y,z:k},i)=>{if(k===z){const el=shape(M,'circle',{cx:x,cy:y,r:i===idx?40:15,fill:'#74dcff24',stroke:i===idx?'#ffd265':'#7dd9ff','stroke-width':i===idx?8:4,cursor:'pointer'});el.onclick=()=>{P.selectedIndex=i;render()}}});
+}
+function load(){
+ data=boards[B.selectedIndex];
+ const c=data.corners;
+ id('summary').textContent=data.nets+' 个网络 · 顶层信号 '+(data.top==null?'—':data.top+'%')+' · 泪滴 '+data.drops.length+' 处 · PCB DRC '+data.drc+' 组 · 飞线 '+data.unrouted+' 条 · '+c.junctions+' 个分支接点 · '+c.beveledSectors+' 处倒角 · 直角转弯 '+c.rightAngles+' 处 · 锐角转弯或分叉 '+(c.acuteAngles+c.junctionAcute)+' 处';
+ groups=[];P.replaceChildren();
+ const entries=id('type').selectedIndex?data.bevels:data.drops;
+ for(const [n,z,pts] of entries){
+   const [x,y]=pts.length===3?pts[0]:[0,1].map(axis=>Math.round(pts.reduce((a,p)=>a+p[axis],0)*100/pts.length)/100);
+   if(!groups.some(q=>q.n===n&&q.z===z&&q.x===x&&q.y===y)){
+      groups.push({n,z,x,y});P.add(new Option(groups.length+' / '+n+' · L'+z+' ('+x+', '+y+')'));
+   }
+ }
+ if(!groups.length) P.add(new Option('无此类接点'));
+ for(const k of ['prev','next'])id(k).disabled=!groups.length;
+ render();
+}
+boards.forEach(b=>B.add(new Option(b.title)));
+id('type').onchange=load;B.onchange=load;P.onchange=render;S.onchange=render;
+for(const [k,step] of [['prev',-1],['next',1]])id(k).onclick=()=>{P.selectedIndex=(P.selectedIndex+step+groups.length)%groups.length;render()};
+load();
+</script></body></html>

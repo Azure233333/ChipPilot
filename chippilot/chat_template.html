@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'self'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light">
+<meta name="description" content="ChipPilot 芯航 __CHAT_VERSION__ 支持绘制原理图及双层 PCB 布线。导入 CubeMX 软件工程与嘉立创EDA 网表，核对硬件接线、.ioc 配置与固件引脚/初始化；保留 R1 改脚实测案例。绘图仅写副本，不自动烧录。">
+<title>ChipPilot 芯航 __CHAT_VERSION__ · 绘图布线与工程对账</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231553d5'/%3E%3Cpath d='M19 25h-6M19 32h-6M19 39h-6M45 25h6M45 32h6M45 39h6' stroke='%2398e7ff' stroke-width='4' stroke-linecap='round'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Consolas,Arial' font-size='25' font-weight='700' fill='%23e8faf4'%3ECP%3C/text%3E%3C/svg%3E">
+<style>/*@@CHAT_CSS@@*/</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <svg class="topbar-traces" viewBox="0 0 520 64" aria-hidden="true" preserveAspectRatio="none">
+      <path d="M0 44h74l18-18h66l16 16h84l14-14h62l20 20h66l16-16h84"/>
+      <path d="M24 18h58l12 12h74l18-18h95l14 14h72l16-16h67l12 12h56" opacity=".55"/>
+      <circle cx="74" cy="44" r="3"/><circle cx="174" cy="26" r="3"/><circle cx="340" cy="28" r="3"/><circle cx="424" cy="28" r="3"/>
+    </svg>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><span>CP</span></div>
+      <div class="brand-copy">
+        <div class="brand-name">ChipPilot <span>芯航</span></div>
+        <div class="brand-sub">STM32 工程对账与 PCB 设计</div>
+      </div>
+      <span class="version-pill">__CHAT_VERSION__</span>
+    </div>
+    <nav class="chat-head-meta" aria-label="工程工具">
+      <button class="ai-pill review-pill" id="design-open" type="button">绘图与布线</button>
+      <button class="ai-pill review-pill" id="review-open" type="button" title="读取 STM32CubeMX / 嘉立创EDA 工程文件，做软硬件工程对账">工程对账</button>
+      <button class="ai-pill review-pill" id="lceda-open" type="button" title="嘉立创EDA CLI 使用与状态（不需要 ST-Link/串口）">嘉立创CLI</button>
+      <button class="ai-pill mcu-pill" id="mcu-toggle" type="button" title="多 MCU 速查与 AI 讨论背景">MCU · 通用</button>
+      <button class="ai-pill" id="ai-toggle" type="button" title="可选 AI 解释"><span class="ai-dot"></span><span id="ai-state-text">AI 解释 · 未配置</span></button>
+    </nav>
+    <div class="topbar-right">
+      <button class="offline-pill" id="conn-pill" type="button" title="检测实物 / 查看连接状态"><span class="offline-dot"></span><span id="conn-text">离线推演 · 未连接实物</span><span class="conn-action" id="conn-action">检测</span></button>
+      <button class="help-btn" id="help-open" type="button" aria-label="打开使用说明与边界" title="使用说明与边界">?</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="chat-panel" aria-label="与芯航对话">
+      <div class="chat-head">
+        <svg class="silicon" viewBox="0 0 380 188" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="ic-face" x2=".87" y2="1">
+              <stop stop-color="#458aff"/><stop offset=".29" stop-color="#255bc7"/><stop offset=".72" stop-color="#113780"/><stop offset="1" stop-color="#235fcc"/>
+            </linearGradient>
+            <linearGradient id="ic-edge" x2="1" y2="0">
+              <stop stop-color="#77eeff"/><stop offset=".42" stop-color="#3696ff"/><stop offset=".52" stop-color="#a5f9ff"/><stop offset="1" stop-color="#1d9aff"/>
+            </linearGradient>
+            <radialGradient id="ic-glow"><stop stop-color="#048cff" stop-opacity=".95"/><stop offset="1" stop-color="#048cff" stop-opacity="0"/></radialGradient>
+            <g id="ic-traces" stroke-width=".85" stroke-linejoin="round">
+              <path d="M-32-45V-82l-26-26v-54M-24-45V-88l-17-17v-48M-16-45V-113l34-34v-50M0-45V-85l19-19v-25l37-37M16-45V-96l29-29v-23M32-45V-72l27-27v-14l58-58" stroke="#437fef"/>
+              <path d="M-8-45V-68l-28-28v-40l-34-34M8-45V-81l29-29V-145M24-45V-76l27-27" stroke="#46caff" stroke-width="1.25"/>
+              <g stroke="#64caff" fill="#14458a" stroke-width="1.3">
+                <circle cx="-41" cy="-153" r="3"/><circle cx="-16" cy="-113" r="2.7"/><circle cx="45" cy="-148" r="2.8"/><circle cx="51" cy="-103" r="3.1"/>
+              </g>
+              <path d="M-8-68l-12-12M37-124v-14M59-112l8-9" stroke="#bdffff" stroke-width="2" stroke-linecap="round"/>
+            </g>
+            <g id="pin-bank" stroke-linecap="round">
+              <path d="M-32-35v-14m8 14v-14m8 14v-14m8 14v-14m8 14v-14m8 14v-14m8 14v-14m8 14v-14m8 14v-14" stroke="#3ca5ff" stroke-width="4.6"/>
+              <path d="M-32-43v-6m8 6v-6m8 6v-6m8 6v-6m8 6v-6m8 6v-6m8 6v-6m8 6v-6m8 6v-6" stroke="#b6f5ff" stroke-width="3.1"/>
+            </g>
+          </defs>
+          <ellipse cx="223" cy="110" rx="154" ry="80" fill="url(#ic-glow)"/>
+          <g transform="matrix(1 .54 -1 .54 223 104)">
+            <g opacity=".69"><use href="#ic-traces"/><use href="#ic-traces" transform="rotate(90)"/><use href="#ic-traces" transform="rotate(180)"/><use href="#ic-traces" transform="rotate(270)"/></g>
+            <rect x="-58" y="-58" width="116" height="116" rx="9" stroke="#55cfff" stroke-dasharray="4 5" opacity=".55"/>
+            <rect x="-40" y="-40" width="80" height="80" rx="4" fill="#042059" stroke="#43e7ff" stroke-width="2.6"/>
+            <use href="#pin-bank"/><use href="#pin-bank" transform="rotate(90)"/><use href="#pin-bank" transform="rotate(180)"/><use href="#pin-bank" transform="rotate(270)"/>
+          </g>
+          <path d="M145 87v10q0 4 5 7l68 37q5 2 10 0l68-37q5-3 5-7V87Z" fill="#072161" stroke="#58b6ff" stroke-width="1.5"/>
+          <path d="M223 127v14l73-39 4-5V87" fill="#0c368c"/>
+          <g transform="matrix(1 .54 -1 .54 223 87)">
+            <rect x="-40" y="-40" width="80" height="80" rx="5" fill="url(#ic-face)" stroke="url(#ic-edge)" stroke-width="1.8"/>
+            <rect x="-33" y="-33" width="66" height="66" rx="3" fill="#0a2e78" fill-opacity=".65" stroke="#98d8ff" stroke-width=".7"/>
+            <circle cx="-27" cy="-27" r="2.2" fill="#6beaff"/>
+            <text x="0" y="6" font-family="Consolas, monospace" text-anchor="middle" fill="#e0fbff" font-size="18" font-weight="bold" letter-spacing="1">F103</text>
+            <path d="M-12 14H12" stroke="#54eeff" stroke-width="2"/>
+          </g>
+        </svg>
+        <div class="chat-head-copy">
+          <div class="workspace-label"><span class="pulse-bars" aria-hidden="true"></span> STM32 <i>/</i> 硬件设计工作台</div>
+          <h1>从网表到原理图，再检查固件引脚</h1>
+          <p class="hero-lead">用嘉立创 CLI 绘制原理图，由 ChipPilot 规划双层走线。所有改动都保存在副本中。</p>
+          <div class="hero-actions">
+            <button class="hero-cta is-primary" id="hero-design" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h7v6h5m0-6h6"/><circle cx="16" cy="15" r="1.5"/></svg>绘图与布线</button>
+            <button class="hero-cta" id="hero-reconcile" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6l2 2h9v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1ZM8.5 13l2.5 2.5L16 10"/></svg>导入工程对账</button>
+            <button class="hero-cta" id="hero-demo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5-3.5z" fill="currentColor" stroke="none"/></svg>R1 改脚演示</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="对话记录">
+        <noscript><p class="noscript-note">聊天演示需要启用 JavaScript。也可以直接打开 <code>examples/demo/report.html</code> 查看离线报告。</p></noscript>
+      </div>
+
+      <div class="composer-wrap">
+        <form class="composer" id="composer" autocomplete="off">
+          <label class="sr-only" for="chat-input">给芯航发消息</label>
+          <textarea id="chat-input" rows="1" maxlength="500" placeholder="比如：JP1 改到 2-3 了，帮我看看…" spellcheck="false"></textarea>
+          <button class="send-btn" id="send-btn" type="submit" aria-label="发送消息" title="发送（Enter）">
+            <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </form>
+        <div class="composer-hint">
+          <span>Enter 发送 · Shift + Enter 换行</span>
+          <span id="composer-note">只按你声明的接线推演 · 不自动改文件 · 不烧录</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="workbench" aria-label="实验台与当前实验状态">
+      <div class="wb-head">
+        <h2><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M1 12h5l4-9 4 18 4-9h5"/></svg>R1 回环实验台</h2>
+        <button class="wb-guide" id="wb-guide" aria-haspopup="dialog" type="button">怎么用</button>
+        <span class="wb-status" id="wb-status"><span class="dot" id="wb-status-dot"></span><span id="wb-status-text">待选择</span></span>
+      </div>
+
+      <div class="wire-card">
+        <div class="wire-diagram" id="wire-diagram"></div>
+        <div class="wire-legend">
+          <span><i class="legend-line"></i>已接通</span>
+          <span><i class="legend-dot"></i>固件读取</span>
+          <span class="wire-legend-note">理想下拉模型</span>
+        </div>
+      </div>
+
+      <div class="ctrl-block">
+        <div class="ctrl-head">
+          <span class="ctrl-label">JP1 位置</span>
+          <span class="ctrl-note">选择跳帽接法</span>
+        </div>
+        <div class="segmented three" id="jp1-controls" role="group" aria-label="声明 JP1 位置">
+          <button type="button" data-jp1="1-2"><b>1-2</b><small>接 PB1</small></button>
+          <button type="button" data-jp1="2-3"><b>2-3</b><small>接 PA7</small></button>
+          <button type="button" data-jp1="open"><b>open</b><small>拔掉跳帽</small></button>
+        </div>
+      </div>
+
+      <div class="ctrl-block">
+        <div class="ctrl-head">
+          <span class="ctrl-label">固件版本</span>
+          <span class="ctrl-note">选择读取引脚</span>
+        </div>
+        <div class="segmented two" id="fw-controls" role="group" aria-label="选择固件版本">
+          <button type="button" data-fw="old"><b>旧固件</b><small>读 PB1</small></button>
+          <button type="button" data-fw="new"><b>新固件</b><small>读 PA7</small></button>
+        </div>
+        <p class="fw-note" id="fw-note"></p>
+      </div>
+
+      <div class="result-card" id="result-card" aria-live="polite">
+        <div class="result-head">
+          <span class="ctrl-label">推演结果</span>
+          <span class="mini-tag" id="wb-model-tag">软件模型 · 未实测</span>
+        </div>
+        <div class="result-line">
+          <span class="result-code" id="wb-result">待选择</span>
+          <span class="state-badge" id="wb-state-badge">JP1</span>
+        </div>
+        <p class="result-note" id="wb-result-note">选择 JP1 和固件，检查回环信号能否被读到。</p>
+      </div>
+
+      <div class="hw-card" id="hw-card">
+        <div class="hw-head">
+          <span class="ctrl-label">实物检测</span>
+          <span class="hw-state" id="hw-state"><span class="hw-dot"></span><span id="hw-state-text">离线演示</span></span>
+        </div>
+        <select id="hw-port" hidden aria-label="选择检测串口"><option value="">自动选择串口</option></select>
+        <p class="hw-detail" id="hw-detail" aria-live="polite">用 chat.cmd 启动本地实物桥后，可检测串口上的 F103 并读取实测。</p>
+        <div class="hw-actions">
+          <button class="hw-btn hw-btn-primary" id="hw-detect" type="button">检测实物</button>
+          <button class="hw-btn" id="hw-measure" type="button">运行实测</button>
+          <button class="hw-btn" id="hw-diagnose" type="button">连接诊断</button>
+        </div>
+      </div>
+
+      <div class="wb-actions">
+        <button class="wb-btn" id="wb-demo" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" fill="currentColor"/></svg>四步演示
+        </button>
+        <button class="wb-btn" id="wb-reset" type="button"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 4v6h6M4 10a8.4 8.4 0 1 1 1 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>重置实验</button>
+      </div>
+
+      <div class="wb-foot">
+        <span>选择接法只做推演，不烧录固件</span>
+        <button class="wb-foot-pins" id="wb-pins" type="button">引脚速查 <span>↗</span></button>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<dialog class="dialog loop-help" id="loop-help" aria-labelledby="loop-title">
+  <div class="dialog-top">
+    <div><span class="eyebrow">R1 / LOOPBACK</span><h2 id="loop-title">回环实验台怎么用？</h2></div>
+    <button class="dialog-close" type="button" data-close-dialog aria-label="关闭实验说明">×</button>
+  </div>
+  <div class="dialog-body">
+    <p>这个实验用来找出<strong>硬件接到的引脚和固件读取的引脚是否一致</strong>。PB0 输出高、低电平，信号经过 R3（1 kΩ）到达 JP1 的 2 脚。跳帽的位置决定信号从哪一脚返回。</p>
+    <table><caption>按理想下拉模型推演</caption>
+      <thead><tr><th scope="col">JP1 接法</th><th scope="col">旧固件读 PB1</th><th scope="col">新固件读 PA7</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1–2 → PB1</th><td class="match">匹配</td><td>读错脚</td></tr>
+        <tr><th scope="row">2–3 → PA7</th><td>读错脚</td><td class="match">匹配</td></tr>
+        <tr><th scope="row">open 拔掉跳帽</th><td>断路</td><td>断路</td></tr>
+      </tbody>
+    </table>
+    <h3>不接板子也能试</h3>
+    <p>保持「旧固件」，依次选「1–2」和「2–3」，观察结果从匹配变为读错脚。保持「2–3」，切换到「新固件」，信号就能被读到了。亮蓝线表示所选通路，黄色标记表示固件读取的位置。</p>
+    <p>切换面板只改变软件推演，不会移动实物跳帽或烧录固件。点「四步演示」可以跟着案例操作，「重置实验」会清空本页对话和推演状态。</p>
+    <h3>接入实物后</h3>
+    <p>「连接诊断」查看接口和串口。「检测实物」识别设备、读取固件引脚并扫描接线。「运行实测」执行回环采样。扫描和实测会让 PB0 输出变化，请先核对 R1 回环接线和固件。</p>
+    <button class="ai-save-btn" type="button" data-close-dialog>返回实验台</button>
+  </div>
+</dialog>
+
+<dialog class="dialog" id="help-dialog" aria-labelledby="help-title">
+  <div class="dialog-top">
+    <div>
+      <span class="eyebrow">FIELD NOTES <span class="slash">/</span> 使用说明</span>
+      <h2 id="help-title">工程对账怎么用：先对账，再烧录</h2>
+    </div>
+    <button class="dialog-close" type="button" data-close-dialog aria-label="关闭使用说明">×</button>
+  </div>
+  <div class="dialog-body">
+    <ol class="howto">
+      <li><span class="howto-num">01</span><div><b>导入软件工程</b><p>在「工程对账」里选择/拖入 CubeMX <code>.ioc</code>、<code>Core</code> 源码（main.h / main.c / gpio.c）和可选 Keil <code>.uvprojx</code>；先找软件自身的引脚标签、GPIO 初始化和 Keil 芯片/源文件问题。</p></div></li>
+      <li><span class="howto-num">02</span><div><b>加硬件工程，做引脚级对账</b><p>再加嘉立创EDA 工程（<code>.eprj2/.eprj3</code>，本机 CLI）或导出的 Protel 网表（<code>.net</code>）：核对“EDA 里 MCU 哪些脚接了网络 ↔ .ioc 是否配置 ↔ main.h / gpio.c 是否对应”，给出引脚级对账表和问题证据。</p></div></li>
+      <li><span class="howto-num">03</span><div><b>看问题，确认后再改</b><p>报告分错误/警告/提示，附证据和建议；可让 AI 帮你排优先级。它只读、不改工程、不保存、不烧录；需要生成设计副本时，请在首页打开「绘图与布线」。</p></div></li>
+      <li><span class="howto-num">04</span><div><b>R1 改脚实证（验证案例）</b><p>右侧是经典案例：JP1 从 1-2 改到 2-3 后，旧固件仍读 PB1，于是失配。声明接法与固件版本看推演；确认后才导出 <code>cp_map.h</code>。连接实物与串口协议仍是可选验证。</p></div></li>
+    </ol>
+    <div class="dialog-section">
+      <h3>可以这样说</h3>
+      <div class="example-chips">
+        <button type="button" data-dialog-send="JP1 改到 2-3 了">JP1 改到 2-3 了</button>
+        <button type="button" data-dialog-send="为什么读不到？">为什么读不到？</button>
+        <button type="button" data-dialog-send="下一步怎么实测？">下一步怎么实测？</button>
+        <button type="button" data-dialog-send="I²C 和传感器呢？">I²C 和传感器呢？</button>
+        <button type="button" data-dialog-send="先看四步演示">先看四步演示</button>
+        <button type="button" data-dialog-send="检测实物">检测实物</button>
+        <button type="button" data-dialog-send="运行实测">运行实测</button>
+        <button type="button" data-dialog-send="问 AI：解释当前实验状态，并给出下一步建议">问 AI 当前情况</button>
+        <button type="button" data-dialog-send="问 AI：STM32F103 和 ESP32 在软硬件协同上怎么选？">STM32 和 ESP32 怎么选？</button>
+      </div>
+    </div>
+    <div class="dialog-section" id="hardware-help">
+      <h3>连接实物（v0.3 可选）</h3>
+      <ul class="boundary-list compact">
+        <li><b>先分清调试器和串口</b>：ChipPilot 的「检测实物」走的是 <b>UART 串口</b>（USART1：PA9/PA10，115200 8N1），不是 SWD。<b>ST-Link（尤其 ST-Link/V2，PID 3748）是 SWD 调试/烧录器，本身不提供虚拟串口，不能直接检测</b>；DAPLink 也只有部分固件带虚拟串口。ST-Link 可继续用于烧录 v0.3 固件，检测请另接 USB-TTL，或用带 VCP 且 UART 已接到 PA9/PA10 的调试器。不确定时点「连接诊断」，或运行 <code>python -B -m chippilot.hardware --diagnose</code>。</li>
+        <li><b>烧录 v0.3 串口固件</b>：<code>firmware/src/cp_link.c</code> 使用 USART1（PA9 TX / PA10 RX），115200 8N1；v0.2 及更早固件没有串口协议，不会响应检测。</li>
+        <li><b>接 USB-TTL</b>：PA9 → TTL 的 RX，PA10 → TTL 的 TX，GND 共地；使用 3.3 V TTL。PA9/PA10 不在 R1 的 J1/J2 排针上，需要从开发板引出；先断电接线。</li>
+        <li><b>启动实物桥</b>：双击 <code>chat.cmd</code>（即 <code>python -B -m chippilot.live</code>），页面自动打开；点「检测实物」或直接说「检测实物」。自动扫描 USB 串口，蓝牙串口默认跳过；也可用 <code>--serial-port COMx</code> 指定。</li>
+        <li>「检测实物」读取设备标识、固件读取脚并扫描 JP1。「运行实测」会在扫描结果有效后再启动一次回环。两项操作都<b>不会烧录或改固件</b>。没有设备回复时，点「连接诊断」检查串口与调试器。</li>
+      </ul>
+    </div>
+    <div class="dialog-section" id="ai-help">
+      <h3>可选 AI 软硬件助手（默认关闭）</h3>
+      <p class="dialog-note" id="ai-help-state">当前未配置 AI 服务（仅本地规则）。</p>
+      <ul class="boundary-list compact">
+        <li><b>解释 + 知识问答</b>：可解释当前 R1 实验，也可回答通用嵌入式软件/硬件知识与多个 MCU 的问题；JP1/固件声明、硬件检测、JP1 扫描、回环实测、diff 与导出确认仍由本地规则和串口协议决定，AI 不能改状态、不能导出或烧录。</li>
+        <li><b>何时调用</b>：开启后，规则没覆盖的自由问题会交给 AI；规则内的问题仍用确定的规则回答。也可以输入 <code>问 AI：…</code> 强制让 AI 解释；<code>AI：…</code> 也可以。</li>
+        <li><b>实时流式</b>：回答会边走边显示（SSE），状态栏显示「正在思考… / 正在生成回答…」与字数；可随时点「停止生成」或按 Esc，保留已生成的部分。若使用推理模型（如 <code>deepseek-reasoner</code>）且服务返回思考内容，会显示可折叠的「思考过程（模型推理）」，仅供参考。</li>
+        <li><b>接哪家</b>：OpenAI 兼容 Chat Completions 端点均可。可以直接在页面填写：未配置时点对话标题旁的 <code>AI 解释 · 未配置</code>，或点本段「填写 / 更换 API Key…」，选服务商、粘贴 Key、保存并启用。也支持启动参数：<code>chat.cmd --ai-provider deepseek</code>（先设 <code>DEEPSEEK_API_KEY</code>）、<code>chat.cmd --ai-provider ollama</code>（默认 <code>qwen2.5:7b</code>）、<code>--ai-provider openai</code>、<code>--ai-provider compatible --ai-base-url … --ai-model …</code>。</li>
+        <li><b>隐私</b>：开启时，会把你的问题、最近几条对话和当前实验摘要（JP1、固件、规则/实测状态摘要；若刚做过工程对账，还包含审阅摘要，最多 12 条问题；不含 UID、API Key、完整源码或完整网表）发送到所配置的 AI 服务。不要输入敏感信息。页面里填写的 API Key 只保存在本机 <code>live.py</code> 进程内存，不写盘、不回显到页面。</li>
+        <li><b>边界</b>：AI 输出不是规则结论或实测，可能出错；未配置、关闭或调用失败时会说明原因并回退到规则回复。已用真实 DeepSeek API 做过连通/上下文验证；Ollama、OpenAI 及其它兼容端点仍只用 Mock 接口测试过。</li>
+      </ul>
+      <div class="ai-help-actions">
+        <button class="ai-help-toggle" id="ai-help-toggle" type="button" hidden>开启 AI 解释</button>
+        <button class="ai-help-toggle" id="ai-config-open" type="button">填写 / 更换 API Key…</button>
+      </div>
+    </div>
+    <div class="dialog-section" id="mcu-help">
+      <h3>多 MCU 速查与知识问答</h3>
+      <ul class="boundary-list compact">
+        <li><b>AI 现在可以回答通用软硬件知识</b>：除当前 R1 的 STM32F103 外，还可讨论 STM32F4/G4/H7、ESP32/ESP32-C3、RP2040、ATmega328P、STC89C52、nRF52840、GD32、CH32V203、PIC16F877A 等，以及时钟/复位、GPIO 电平、通信总线、RTOS、C/C++、编译调试、电源与 PCB/EMC 等话题。</li>
+        <li><b>MCU 速查</b>：列出 13 类常见家族的核、电压、时钟、下载调试、工具链、特点与常见坑；选一个可设为这一轮 AI 讨论背景（刷新页面后回到通用）。</li>
+        <li>这些属于<b>通用知识/经验</b>，不是本页规则结论或实测；确定性实验台/导出仍只针对 R1 F103。具体引脚、时钟与寄存器请核对对应数据手册与开发板原理图。</li>
+      </ul>
+      <div class="ai-help-actions"><button class="ai-help-toggle" id="mcu-open-help" type="button">打开 MCU 速查…</button></div>
+    </div>
+    <div class="dialog-section" id="review-help">
+      <h3>工程对账：CubeMX 软件 ↔ 嘉立创EDA 硬件</h3>
+      <ul class="boundary-list compact">
+        <li><b>软件侧</b>：导入 <code>.ioc</code>（+ Core 源码/Keil）后，检查 SWD/引脚/标签、<code>main.h</code> 宏、<code>gpio.c</code> 初始化方向/上下拉、<code>main.c</code> 初始化与主循环、Keil 芯片/源文件；只需软件自洽时，到这一步就能看结果。</li>
+        <li><b>加硬件侧</b>：加一份嘉立创EDA <code>.eprj2/.eprj3</code>（本机 CLI 运行 DRC/BOM/网表）或 <code>.net</code> 网表，按 CubeMX MCU 引脚库把封装脚号映射成端口名，对账：“硬件接了但 .ioc 未配置 / .ioc 配置但硬件未接 / 网络名与标签不同（仅提示）”。<code>.epro2</code> 也能读结构/DRC 信息，但若是 PCB-only 无网表，就做不了引脚级对账。</li>
+        <li><b>内嵌嘉立创 CLI 驱动</b>：<code>chippilot/lceda.py</code> 自动定位本机 <code>lceda-pro</code>（4.1.70+；本机 4.1.128），读取版本/桥接/会话，并负责 headless 打开、导出 BOM/网表、执行 DRC 与关闭会话；也可用 <code>lceda.cmd status</code> 或 <code>python -B -m chippilot.lceda status</code> 单独检查。桌面客户端本体约 1 GB，不会复制进项目；<code>.epro2</code> 不依赖客户端。</li>
+        <li><b>只读、不上传</b>：工程由本机 <code>live.py</code> 读取，导入文件写到本机临时目录后解析并清理；不改工程、不保存、不烧录；不上传外网。<code>.eprj2/.eprj3</code> 才会调用本机 LCEDA CLI；直接解析 <code>.epro2</code> 不运行 DRC。</li>
+        <li>结果是<b>静态提示</b>，不替代 CubeMX/LCEDA DRC、Keil 编译或实物测试；<code>.ioc</code> 与源文件、网表必须来自同一版硬件/工程。可点「让 AI 解读对账」，AI 只拿摘要，不会自动改工程。</li>
+      </ul>
+      <div class="ai-help-actions"><button class="ai-help-toggle" id="review-open-help" type="button">打开工程对账…</button></div>
+      <div class="ai-help-actions"><button class="ai-help-toggle" id="lceda-open-help" type="button">嘉立创CLI 怎么用…</button></div>
+    </div>
+    <div class="dialog-section">
+      <h3>边界与未验证</h3>
+      <ul class="boundary-list">
+        <li><b>R1 规则推演/导出</b>只支持 <b>STM32F103C8T6 + R1 拓扑 + 本版 <code>cp_map.h</code></b>；工程对账是只读静态检查，按 CubeMX 引脚库 + EDA 网表映射，符号引脚号不等于封装脚号或版本混用时结果不可靠（会提示）。两者都不代替完整 DRC、编译或实测。</li>
+        <li><b>不自动烧录</b>，不改 EDA 工程、CubeMX 工程或原文件，不接 EDA 实时编辑会话；修改仍由你在对应工具中完成并人工重新编译/烧录。</li>
+        <li>未检测实物时，推演以你声明的 JP1 和理想下拉模型为前提，<b>不是示波器实测</b>；失配本身分不出断路、虚焊还是改脚。</li>
+        <li><b>台架记录</b>　2026-12-22 在 F103 上验证了 v0.3 串口固件的 PB0 → 1 kΩ → PB1 等效回环。R1 底板、真实 JP1 和 PA7 接线仍需实测。当前页面的结果以本次串口回读为准。</li>
+        <li>「连接诊断」只枚举设备。「检测实物」会切换 PB0 电平扫描接线，「运行实测」还会启动回环。操作前请确认接线。查看上次结果可直接输入「上次实测」。</li>
+        <li>规则推演由本地规则引擎驱动，<b>默认不调用模型、不访问外网</b>；只有运行 <code>chat.cmd</code>（本机 127.0.0.1 实物桥）并显式启用可选 AI 解释时，页面才会通过本机桥访问你配置的 AI 服务。对话记录只在当前页面，刷新后重置。</li>
+      </ul>
+    </div>
+    <div class="dialog-foot">
+      <span>ChipPilot 芯航 __CHAT_VERSION__</span>
+      <span>数据：hardware/ChipPilot-netlist.json · ChipPilot-pinmap.json · firmware/include/cp_map.h</span>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="dialog" id="pins-dialog" aria-labelledby="pins-title">
+  <div class="dialog-top">
+    <div>
+      <span class="eyebrow">PINOUT <span class="slash">/</span> 排针速查</span>
+      <h2 id="pins-title">R1 排针与硬件约束</h2>
+    </div>
+    <button class="dialog-close" type="button" data-close-dialog aria-label="关闭引脚速查">×</button>
+  </div>
+  <div class="dialog-body">
+    <div class="pins-table-wrap" id="pins-dialog-table"></div>
+    <p class="dialog-note"><b>U1 在外接开发板上</b>，封装脚号不能用于定位排针。接线前按开发板正反面丝印核对，并确认 PB0、PB1、PA7 空闲。</p>
+    <ul class="boundary-list compact">
+      <li>JP1 只允许短接一对：<code>1-2</code>（PB1）、<code>2-3</code>（PA7），或拔掉（<code>open</code>）。</li>
+      <li>PB0 初始低、低速推挽输出；PB1 与 PA7 均为下拉输入。只选一个输入。</li>
+      <li>I²C1 固定 PB6 / PB7；JP2 连 SCL、JP3 连 SDA，正常均短接 1-2。</li>
+      <li>保留脚：<code>PA13</code>、<code>PA14</code>、<code>PA15</code>、<code>PB3</code>、<code>PB4</code>、<code>PB2</code>、<code>PA11</code>、<code>PA12</code>；R3 必须保持 1 kΩ。</li>
+      <li>所有接线调整、拔插跳帽都先断电。完整步骤见 <code>docs/WIRING.md</code> 与 <code>docs/BUILD.md</code>。</li>
+    </ul>
+    <div class="dialog-foot"><span>完整接线图：docs/WIRING.md</span><span>R1 · F103 BASE</span></div>
+  </div>
+</dialog>
+
+<dialog class="dialog ai-dialog" id="ai-dialog" aria-labelledby="ai-dialog-title">
+  <div class="dialog-top">
+    <div>
+      <span class="eyebrow">OPTIONAL AI <span class="slash">/</span> 可选模型</span>
+      <h2 id="ai-dialog-title">AI 解释设置</h2>
+    </div>
+    <button class="dialog-close" type="button" data-close-dialog aria-label="关闭 AI 设置">×</button>
+  </div>
+  <div class="dialog-body">
+    <p class="dialog-note" id="ai-dialog-status">当前未配置 AI。选择服务商并填写 API Key 即可在本机启用。</p>
+    <p class="dialog-note" id="ai-dialog-static" hidden>AI 设置需要通过 <code>chat.cmd</code> 启动的本地桥。当前是静态离线页，不能接收 API Key；请先运行 <code>chat.cmd</code> 再打开页面。</p>
+    <form id="ai-form" autocomplete="off" novalidate>
+      <div class="ai-field">
+        <label for="ai-provider-select">服务商</label>
+        <select id="ai-provider-select">
+          <option value="deepseek">DeepSeek（云端）</option>
+          <option value="openai">OpenAI（云端）</option>
+          <option value="ollama">Ollama（本机）</option>
+          <option value="compatible">OpenAI 兼容端点</option>
+        </select>
+      </div>
+      <div class="ai-field">
+        <label for="ai-api-key">API Key <small id="ai-key-hint">必填；只保存在本机进程内存</small></label>
+        <input id="ai-api-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="4096" placeholder="粘贴 API Key；不会显示在页面其他地方">
+      </div>
+      <div class="ai-field">
+        <label for="ai-model-input">模型 <small>留空使用服务商默认模型</small></label>
+        <input id="ai-model-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" placeholder="deepseek-chat">
+      </div>
+      <div class="ai-field">
+        <label for="ai-base-url-input">接口地址 <small id="ai-base-hint">可选；留空使用服务商默认地址或当前内存配置</small></label>
+        <input id="ai-base-url-input" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="500" placeholder="https://api.deepseek.com/v1">
+      </div>
+      <ul class="boundary-list compact">
+        <li><b>只存在内存</b>：Key 只保存在本机 <code>live.py</code> 进程内，不写盘、不进入页面/health/日志、不回显。刷新页面仍在；关闭 <code>chat.cmd</code> 后需重新填写。</li>
+        <li><b>发送范围</b>：Key 只随本机请求发给你填写的 AI 服务；问题、最近对话与实验摘要也会发给该服务；不发送 UID 或工程文件。</li>
+        <li><b>不是操作权限</b>：AI 只做补充解释，不改 JP1/固件、不检测/实测、不导出/烧录；换 Key 或清除配置不影响规则对话。</li>
+      </ul>
+      <div class="ai-form-actions">
+        <button class="ai-save-btn" id="ai-save-btn" type="submit">保存并启用</button>
+        <button class="ai-clear-btn" id="ai-clear-btn" type="button" hidden>清除配置</button>
+        <button class="ai-cancel-btn" type="button" data-close-dialog>取消</button>
+      </div>
+    </form>
+    <div class="ai-form-actions" id="ai-static-actions" hidden>
+      <button class="ai-cancel-btn" type="button" data-close-dialog>关闭</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="dialog mcu-dialog" id="mcu-dialog" aria-labelledby="mcu-title">
+  <div class="dialog-top">
+    <div>
+      <span class="eyebrow">MCU FIELD GUIDE <span class="slash">/</span> 多 MCU 速查</span>
+      <h2 id="mcu-title">多 MCU 软硬件协同速查</h2>
+    </div>
+    <button class="dialog-close" type="button" data-close-dialog aria-label="关闭 MCU 速查">×</button>
+  </div>
+  <div class="dialog-body">
+    <p class="dialog-note" id="mcu-note">当前实验台只针对 STM32F103C8T6；以下为多 MCU 通用速查与 AI 讨论背景，具体参数以料号数据手册为准。</p>
+    <div class="mcu-grid" id="mcu-grid"></div>
+    <div class="mcu-bar">
+      <span class="mcu-focus-text">AI 讨论背景：<b id="mcu-focus-label">通用（不限定 MCU）</b></span>
+      <div class="ai-form-actions">
+        <button class="ai-save-btn" id="mcu-ask-btn" type="button" disabled>问 AI 关于所选 MCU</button>
+        <button class="ai-cancel-btn" id="mcu-clear-btn" type="button" disabled>通用背景</button>
+        <button class="ai-cancel-btn" type="button" data-close-dialog>关闭</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="dialog lceda-dialog" id="lceda-dialog" aria-labelledby="lceda-title">
+  <div class="dialog-top">
+    <div>
+      <span class="eyebrow">LCEDA CLI <span class="slash">/</span> 内嵌驱动</span>
+      <h2 id="lceda-title">嘉立创EDA CLI 怎么用</h2>
+    </div>
+    <button class="dialog-close" type="button" data-close-dialog aria-label="关闭嘉立创CLI 说明">×</button>
+  </div>
+  <div class="dialog-body">
+    <p class="dialog-note"><b>嘉立创CLI 是嘉立创EDA专业版桌面客户端内置的命令行</b>，ChipPilot 已把驱动内嵌并自动定位本机客户端。<b>它不需要 ST-Link、串口或开发板</b>；ST-Link 是 SWD 调试/烧录器，只负责烧录固件，和嘉立创CLI 无关。</p>
+    <div class="lceda-strip" id="lceda-cli-strip" hidden>
+      <span class="lceda-dot" id="lceda-cli-dot"></span>
+      <span class="lceda-strip-text" id="lceda-cli-strip-text">嘉立创EDA CLI · 检查本机客户端…</span>
+      <button class="lceda-refresh" id="lceda-cli-refresh" type="button" title="刷新嘉立创EDA CLI 状态">刷新</button>
+    </div>
+    <div class="dialog-section">
+      <h3>方式 1：直接运行命令（最快，不需要开页面）</h3>
+      <p class="review-path-hint">打开 PowerShell 或 cmd，进入 ChipPilot 项目目录；把下面的 <code>&lt;工程路径&gt;</code> 换成你的 <code>.eprj2</code> / <code>.eprj3</code> 路径：</p>
+      <pre class="cmd-pre">.\lceda.cmd status
+.\lceda.cmd report "D:\Projects\Board.eprj2"
+.\lceda.cmd extract "D:\Projects\Board.eprj3"</pre>
+      <ul class="boundary-list compact">
+        <li><code>status</code> 只读检查客户端版本/桥接/会话；看到「桥接: 已连接」就可以用。</li>
+        <li><code>report</code> 读工程 → BOM、网表、原理图/PCB DRC、审阅报告；<code>extract</code> 只打印读取摘要；加 <code>--json</code> 放子命令前：<code>lceda.cmd --json report ...</code>。</li>
+        <li>这些命令<b>不需要</b>先点「检测实物」，也<b>不需要</b> ST-Link/串口。若你是从本页复制：请用项目最新目录（含 <code>lceda.cmd</code> 的那个）。</li>
+      </ul>
+    </div>
+    <div class="dialog-section">
+      <h3>方式 2：在这个页面里用</h3>
+      <ol class="lceda-steps">
+        <li>在首页点 <b>绘图与布线</b>，选择网表或已保存的工程，点「生成副本并验证」。需要改脚时可载入 PA7 → PB1 示例。</li>
+        <li>点页面标题旁 <b>工程对账</b>（或首页「导入工程，开始对账」）。对话框顶部应显示 <b>嘉立创EDA CLI 已内嵌 · JLCEDA Pro 4.1.128 · 桥接已连接</b>。</li>
+        <li><b>只检查 EDA 工程</b>：在步骤 1 的路径框粘贴 `.eprj2` / `.eprj3` 的完整路径，点「读取并解析」；报告显示 BOM/DRC/网表问题。也可以在该步骤导入 `.epro2`（直接解析，不用 CLI）。</li>
+        <li><b>软件 ↔ 硬件对账</b>：步骤 1 先导入 CubeMX `.ioc` + Core 源码/Keil；步骤 2 粘贴嘉立创EDA `.eprj2/.eprj3` 路径，点「开始引脚级对账」。</li>
+      </ol>
+      <p class="review-path-hint"><code>.epro2</code> 是归档，可直接解析但无 DRC；<code>.eprj2</code>/<code>.eprj3</code> 走内嵌 CLI；旧 <code>.eprj</code> 请先在 LCEDA 中另存副本。<b>“检测实物/连接诊断”是 R1 串口检测，不是嘉立创CLI。</b></p>
+    </div>
+    <div class="ai-form-actions review-actions">
+      <button class="ai-save-btn" id="lceda-open-reconcile" type="button">打开工程对账</button>
+      <button class="ai-cancel-btn" type="button" data-close-dialog>关闭</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="dialog cp-design" id="design-dialog" aria-labelledby="design-title">
+  <div class="dialog-top">
+    <div><span class="eyebrow">CHIPPILOT / EDA</span><h2 id="design-title">生成设计副本</h2></div>
+    <button class="dialog-close" type="button" data-close-dialog aria-label="关闭绘图窗口">×</button>
+  </div>
+  <div class="dialog-body">
+    <p class="design-intro">网表可生成新原理图。已有工程会先复制到独立目录，所有修改只写入副本。</p>
+    <div class="design-row">
+      <label>选择输入<select id="design-source">
+        <option value="">R1 底板 · 13 个器件</option>
+        <option value="examples/design-demo-complex/EDA/DeepLoop/DeepLoop.eprj3">DeepLoop · 24 器件 · 按 .ioc 改脚并分区布线</option>
+        <option value="examples/reconcile/original.net">引脚演示 · PB1</option>
+        <option value="examples/reconcile/rerouted.net">引脚演示 · PA7</option>
+        <option value="local">我的网表或工程文件</option>
+      </select></label>
+      <label>输出模式<select id="design-mode">
+        <option value="pcb">原理图 + 双层 PCB 布线</option>
+        <option value="sch">仅原理图</option>
+      </select></label>
+    </div>
+    <div id="design-local" hidden>
+      <label>本机文件完整路径<input id="design-file" type="text" placeholder="D:\Projects\Board\Board.eprj3" maxlength="1024"></label>
+      <p>支持嘉立创 JSON、Protel .net、.epro2、.eprj2 或 .eprj3。使用已保存的单板单页工程。新建网表限内置物料，已有工程沿用自带器件。</p>
+    </div>
+    <div class="design-row">
+      <label>原网络名（选填）<input id="design-from" placeholder="PROBE_OUT" maxlength="48"></label>
+      <label>改为<input id="design-to" placeholder="LOOP_TX" maxlength="48"></label>
+    </div>
+    <details id="design-pin-settings">
+      <summary>按 .ioc 自动调整引脚（选填）</summary>
+      <p>仅支持 STM32F103C8T6 / LQFP48。按同名 GPIO 标签调整独立引线。改脚与网络改名请分开执行。</p>
+      <button type="button" class="ai-cancel-btn" id="design-align-example">载入 PA7 → PB1 示例</button>
+      <label>STM32CubeMX 文件路径<input id="design-ioc" type="text" placeholder="examples/reconcile/firmware/Loopback.ioc" maxlength="1024"></label>
+    </details>
+    <details id="design-routing">
+      <summary>PCB 布线规则 · 45° 转弯、功能分区与回流</summary>
+      <p>顶层优先。根据网络类别、器件优先级与局部焊盘密度安排顺序。电源先接入去耦电容的电源端，再就近接到芯片。默认 3 轮。DeepLoop 示例规划 5 轮，逐个检查可行方案，可能需要几分钟。</p>
+      <p>只允许直行或 45° 转弯，禁止锐角分叉。T 形和交叉接点使用同层、同网络的实心铜倒角。倒角空间不足时淘汰该方案。可在 JSON 里设置 junctionBevel，默认 8 mil。</p>
+      <label>本机规则 JSON 路径（选填）<input id="design-rules" type="text" placeholder="默认使用 config/routing.json" maxlength="1024"></label>
+      <p>DeepLoop 启用底层专用地铜模式。普通布线也可在规则里设置 <code>referenceOnly</code> 为 true，要求顶层走线、只允许地过孔，并在回读时检查参考铜区和高速信号投影。若没有满足约束的方案会停止。</p>
+      <p>默认检查同层平行信号 3W 中心距、跨层交叉正交和近邻平行段。差分组内按指定中心距及长度偏差核验。可设置板边和安装孔净空。</p>
+      <p>焊盘和过孔引线自动加泪滴，受控阻抗线和差分线保留原形，空间不足时跳过。25℃、1 oz 载流预设须在规则中指定电流才生效，投板前需核实温升及叠层。</p>
+    </details>
+    <p id="design-tip">ChipPilot 独立规划路径，嘉立创 CLI 逐段画线。已有 PCB 含布局或布线时停止，避免覆盖。</p>
+    <div class="design-foot"><button class="ai-save-btn" id="design-run" type="button">生成副本并验证</button>
+      <span id="design-status" role="status" aria-live="polite">输出到工程下的 design-runs 文件夹</span></div>
+    <div id="design-output" hidden>
+      <div id="design-facts"></div><p id="design-check"></p>
+      <section id="design-audit" hidden>
+        <h3>布线与电气预检</h3>
+        <div id="design-numbers"></div>
+        <p id="design-physical"></p>
+        <p id="design-return"></p>
+        <details><summary>网络优先级与线宽</summary>
+          <div class="trace-scroll"><table><thead><tr><th>网络</th><th>类别</th><th>关键器件</th><th>局部焊盘数</th><th>主干 / 分支 (mil)</th><th>走线 (mm)</th><th>过孔</th></tr></thead>
+          <tbody id="design-rows"></tbody></table></div>
+        </details>
+        <p id="design-caution"></p>
+      </section>
+      <label>生成的工程路径<input id="design-path" readonly></label>
+      <button type="button" id="design-copy" class="ai-cancel-btn">复制工程路径</button>
+      <button type="button" id="design-save" class="ai-cancel-btn">下载报告 JSON</button>
+      <div id="design-pictures"></div>
+    </div>
+  </div>
+</dialog>
+<dialog class="dialog review-dialog" id="review-dialog" aria-labelledby="review-title">
+  <div class="dialog-top">
+    <div>
+      <span class="eyebrow">PIN RECONCILIATION <span class="slash">/</span> 工程对账</span>
+      <h2 id="review-title">从网表到原理图，再检查固件引脚</h2>
+    </div>
+    <button class="dialog-close" type="button" data-close-dialog aria-label="关闭工程对账">×</button>
+  </div>
+  <div class="dialog-body">
+    <p class="dialog-note">先检查 CubeMX 配置与生成代码，再对照嘉立创 EDA 网表。解析在本机完成，原工程保持不变。</p>
+    <details class="pin-example" id="pin-example">
+      <summary>试试改脚对账 · PB1 改接 PA7</summary>
+      <p class="review-path-hint">教学示例用同一份固件对比两份网表。切换接线，查看 PROBE_IN 的变化。示例不会替换下方已导入的工程。</p>
+      <div class="pin-tools">
+        <button type="button" data-sample="original" aria-pressed="false">原接线 · PB1</button>
+        <button type="button" data-sample="rerouted" aria-pressed="true">改脚后 · PA7</button>
+      </div>
+      <div id="pin-example-report"></div>
+    </details>
+    <p class="dialog-note" id="review-static" hidden>工程审阅需要 <code>chat.cmd</code> 启动的本地桥：静态离线页不能读取本机工程文件。请运行 <code>chat.cmd</code> 后再打开此页面。</p>
+    <div class="lceda-strip" id="lceda-strip" hidden>
+      <span class="lceda-dot" id="lceda-dot"></span>
+      <span class="lceda-strip-text" id="lceda-strip-text">嘉立创EDA CLI · 检查本机客户端…</span>
+      <button class="lceda-refresh" id="lceda-refresh" type="button" title="刷新嘉立创EDA CLI 状态">刷新</button>
+    </div>
+    <div class="review-step-title"><span class="step-num">1</span><b>软件工程</b><span class="review-optional">CubeMX .ioc + Core 源码 / Keil</span></div>
+    <form id="review-form" autocomplete="off" novalidate>
+      <div class="review-path-row">
+        <label class="sr-only" for="review-path">本机工程路径</label>
+        <input id="review-path" type="text" maxlength="1024" placeholder="粘贴本机路径：CubeMX .ioc / 工程目录（也可直接读 .epro2/.eprj2/.eprj3）">
+        <button class="ai-save-btn" id="review-start-btn" type="submit">读取并解析</button>
+      </div>
+      <p class="review-path-hint">从资源管理器复制文件/工程文件夹路径。只读，不上传；<code>.eprj2/.eprj3</code> 会调用本机 LCEDA 命令行，可能需要 5–30 秒（期间请勿关闭正在编辑的工程）。</p>
+      <div class="review-import-row">
+        <span class="review-import-label">或直接导入工程文件（只在本机解析，不上传外网）：</span>
+        <button type="button" class="ai-cancel-btn" id="review-pick-files">选择 .ioc / 源码 / ZIP…</button>
+        <button type="button" class="ai-cancel-btn" id="review-pick-folder">选择工程目录…</button>
+        <input type="file" id="review-file-input" multiple hidden accept=".ioc,.c,.h,.s,.S,.uvprojx,.uvproj,.sct,.ld,.txt,.json,.md,.zip,.epro2">
+        <input type="file" id="review-folder-input" webkitdirectory directory multiple hidden>
+      </div>
+      <div class="review-drop" id="review-drop">也可以把 <b>.ioc / 源码 / 工程 ZIP / .epro2</b> 拖到这里（文件夹请用上方「选择工程目录」）</div>
+    </form>
+    <p class="dialog-note" id="review-status" hidden></p>
+    <div class="reconcile-box" id="reconcile-box" hidden>
+      <div class="review-step-title"><span class="step-num">2</span><b>加硬件工程，做引脚级对账</b><span class="review-optional">可选 · 只读</span></div>
+      <p class="review-path-hint">软件侧已解析。加入嘉立创EDA 工程（<code>.eprj2/.eprj3</code>，本机 CLI，可能要 5–30 秒）或导出的 Protel 网表（<code>.net/.txt</code>），核对硬件接线与 <code>.ioc</code> 是否一致。没有硬件文件时，上面的软件自洽对账仍然有效。</p>
+      <div class="review-path-row">
+        <label class="sr-only" for="reconcile-hw-path">嘉立创EDA 工程路径</label>
+        <input id="reconcile-mcu" type="text" maxlength="32" placeholder="位号（可选）" aria-label="主控位号，如 U1" title="有多个同型号主控时，填写位号，例如 U1">
+        <input id="reconcile-hw-path" type="text" maxlength="1024" placeholder="嘉立创EDA 工程路径，如 D:\项目\Board.eprj3 或 .eprj2">
+        <button class="ai-cancel-btn" id="reconcile-hw-pick" type="button">选择 .net 网表…</button>
+        <input type="file" id="reconcile-net-input" hidden accept=".net,.txt,.netlist">
+        <button class="ai-save-btn" id="reconcile-start-btn" type="button">开始引脚级对账</button>
+      </div>
+      <p class="dialog-note" id="reconcile-status" role="status" hidden></p>
+    </div>
+    <div id="review-report" hidden></div>
+    <div class="ai-form-actions review-actions">
+      <button class="ai-save-btn" id="review-ask-btn" type="button" disabled>让 AI 解读对账</button>
+      <button class="ai-cancel-btn" id="review-clear-btn" type="button">清除结果</button>
+      <button class="ai-cancel-btn" type="button" data-close-dialog>关闭</button>
+    </div>
+    <div id="review-static-actions" hidden><button class="ai-cancel-btn" type="button" data-close-dialog>关闭</button></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="application/json" id="cp-data">/*@@CHAT_DATA@@*/</script>
+<script>/*@@CHAT_CORE@@*/</script>
+<script>/*@@CHAT_UI@@*/</script>
+</body>
+</html>

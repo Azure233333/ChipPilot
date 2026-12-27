@@ -1,0 +1,22 @@
+# Minimal software fixture for pin reconciliation, not a flashable project.
+File.Version=6
+Mcu.Name=STM32F103C8Tx
+Mcu.UserName=STM32F103C8Tx
+Mcu.Package=LQFP48
+Mcu.Pin0=PB0
+Mcu.Pin1=PB1
+Mcu.Pin2=PA9
+Mcu.Pin3=PA10
+Mcu.Pin4=PA13
+Mcu.Pin5=PA14
+PA13.Signal=SYS_JTMS-SWDIO
+PA14.Signal=SYS_JTCK-SWCLK
+PB0.Signal=GPIO_Output
+PB0.GPIO_Label=PROBE_OUT
+PB0.GPIO_PuPd=GPIO_NOPULL
+PB1.Signal=GPIO_Input
+PB1.GPIO_Label=PROBE_IN
+PB1.GPIO_PuPd=GPIO_PULLDOWN
+PA9.Signal=USART1_TX
+PA10.Signal=USART1_RX
+ProjectManager.ProjectName=Loopback

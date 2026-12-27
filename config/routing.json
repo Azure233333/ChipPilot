@@ -1,0 +1,75 @@
+{
+  "edge": 30,
+  "gap": 7,
+  "drill": 12,
+  "via": 26,
+  "passes": 3,
+  "classes": {
+    "ground": {
+      "width": 20,
+      "branch": 14,
+      "gap": 7
+    },
+    "power": {
+      "width": 18,
+      "branch": 12,
+      "gap": 7
+    },
+    "clock": {
+      "width": 8,
+      "branch": 8,
+      "gap": 10
+    },
+    "pair": {
+      "width": 8,
+      "branch": 8,
+      "gap": 10
+    },
+    "highSpeed": {
+      "width": 8,
+      "branch": 8,
+      "gap": 10
+    },
+    "sensitive": {
+      "width": 8,
+      "branch": 8,
+      "gap": 10
+    },
+    "bus": {
+      "width": 8,
+      "branch": 8,
+      "gap": 8
+    },
+    "signal": {
+      "width": 7,
+      "branch": 7,
+      "gap": 7
+    }
+  },
+  "nets": {},
+  "currentBands": [],
+  "groups": [],
+  "keepouts": [],
+  "positions": {},
+  "bounds": null,
+  "reference": "auto",
+  "rotations": {},
+  "zones": {},
+  "decoupling": {},
+  "groundMode": "auto",
+  "clockClearance": 24,
+  "junctionBevel": 8,
+  "currentProfile": null,
+  "teardrops": true,
+  "mountingHoles": [],
+  "holeClearance": 30,
+  "criticalRefs": [],
+  "densityRadius": 250,
+  "topPenalty": 16,
+  "threeW": 3,
+  "orthogonalPenalty": 40,
+  "strictSignals": true,
+  "fastClearance": 7,
+  "referenceOnly": false,
+  "antipadClearance": 18
+}

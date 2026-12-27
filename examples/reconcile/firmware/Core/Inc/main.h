@@ -1,0 +1,4 @@
+#define PROBE_OUT_Pin GPIO_PIN_0
+#define PROBE_OUT_GPIO_Port GPIOB
+#define PROBE_IN_Pin GPIO_PIN_1
+#define PROBE_IN_GPIO_Port GPIOB

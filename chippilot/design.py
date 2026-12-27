@@ -1,0 +1,489 @@
+"""Local copy-only design pipeline. Input text never becomes executable JS."""
+from __future__ import annotations
+
+import argparse
+import base64
+import hashlib
+import json
+import os
+import re
+import shutil
+import stat
+import tempfile
+import threading
+import time
+from contextlib import contextmanager
+from pathlib import Path
+
+from . import lceda, pcb_view
+from .project_review import _read_ioc, _pin_field
+from .eda_source import DEMO, NET, ROOT, R1, complete_text_style, generate, unpack_archive
+from .reconcile import parse_protel_netlist
+from .routing_policy import penalty
+from .routing import Router, layout, verify_geometry
+from .route_rules import load_rules
+from .copper import audit
+from .signoff import screen, plane_contacts, enforce_reference
+
+JS = Path(__file__).with_name("eda")
+LOCK = threading.Lock()
+DEFAULT_OUT = ROOT / "design-runs"
+
+
+def digest(file):
+    with file.open("rb") as f:
+        h = hashlib.sha256()
+        for chunk in iter(lambda: f.read(1024*1024), b""):
+            h.update(chunk)
+        return h.hexdigest()
+
+
+def store(path, data):
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf8")
+
+
+def _files(source):
+    if source.suffix.lower() != ".eprj3":
+        if source.suffix.lower()==".eprj2" and any(Path(str(source)+s).exists() for s in ("-wal","-journal")):
+            raise ValueError("请先在嘉立创中保存并关闭源工程，或另存为 .eprj3")
+        return [source]
+    if len(list(source.parent.glob("*.eprj3"))) != 1:
+        raise ValueError("请把单个 .eprj3 工程放在独立目录")
+    files = [source]
+    # Only the EPRJ3 design tree; never follow junctions or copy sibling projects.
+    for name in ("pcb","sch","panel"):
+        root = source.parent / name
+        if not root.exists():
+            continue
+        for base,dirs,names in os.walk(root):
+            for p in [Path(base)] + [Path(base)/f for f in dirs+names]:
+                if p.is_symlink() or getattr(p.lstat(),"st_file_attributes",0)&stat.FILE_ATTRIBUTE_REPARSE_POINT:
+                    raise ValueError("副本模式不接受符号链接或目录联接")
+            files.extend(Path(base)/f for f in names)
+    if not any(p.suffix.lower()==".esch2" for p in files):
+        raise ValueError("找不到 sch 下的 .esch2 图页")
+    return files
+
+
+@contextmanager
+def session(project):
+    result = lceda.run(["open","--path",project.as_posix(),"--headless","true"],timeout=90)
+    sid = result.get("sessionId")
+    if not sid:
+        raise lceda.LcedaError("嘉立创未返回会话 ID")
+    try:
+        def invoke(action, options):
+            script = "const cfg=JSON.parse(" + json.dumps(json.dumps(options,allow_nan=False)) + ");\n"
+            script += (JS/"common.js").read_text(encoding="utf8")+"\n"
+            script += (JS/(action+".js")).read_text(encoding="utf8")
+            with tempfile.TemporaryDirectory(prefix="chip-design-") as tmp:
+                js = Path(tmp)/"job.js"
+                js.write_text(script,encoding="utf8")
+                # Retry only the readiness guard, never replay edits after a timeout.
+                for attempt in range(8):
+                    try:
+                        r = lceda.run(["invoke","--session",sid,"--code-file",js.as_posix(),
+                                      "--timeout","120000"],timeout=135)
+                        if not isinstance(r,dict):
+                            raise lceda.LcedaError("CLI 返回数据格式无效")
+                        return r
+                    except lceda.LcedaError as exc:
+                        if "等待工程树" not in str(exc) or attempt==7:
+                            raise
+                        time.sleep(1.3)
+        yield invoke
+    finally:
+        lceda.close_session(sid)
+
+
+def sch_map(report):
+    net = parse_protel_netlist(report["net"])
+    if net["conflicts"] or not net["pin_index"]:
+        raise ValueError("导出网表有冲突或没有接线")
+    return {(ref,pin):name for ref,items in net["pin_index"].items() for pin,name in items.items()}
+
+
+def pcb_map(pads):
+    nets={}
+    for ref,pin,name in pads:
+        key=ref,pin
+        if key in nets and nets[key]!=name:
+            raise ValueError(f"同一焊盘有冲突的网络 {ref}.{pin}")
+        nets[key]=name
+    return {k:v for k,v in nets.items() if v}
+
+
+def _validate(folder):
+    folder=folder.resolve()
+    for ext in ("*.esch2","*.epcb2"):
+        for file in folder.rglob(ext):
+            v=lceda.run(["format","validate","--file",file.as_posix(),"--max-problems","3"])
+            if not v.get("ok"):
+                raise ValueError(file.name+" 格式不通过 "+str(v.get("problems"))[:280])
+
+
+def _route(placed, plan, oled, cfg=None, progress=None):
+    keepouts=[]
+    for ref in oled:
+        x,y=plan["positions"][ref]
+        from .placement import turn
+        angle=plan.get("rotations",{}).get(ref,0)
+        for u in (-458.66,458.66):
+            for v in (22.05,959.05):
+                dx,dy=turn(u,v,angle)
+                keepouts.append((x+dx,y+dy,51+(cfg or {}).get("holeClearance",30)))
+    router=Router(placed["pads"],plan["bounds"],keepouts,cfg)
+    return router.candidates(progress) if cfg else router.run()
+
+
+
+def align_gpio(ioc, exported, expected):
+    """Plan only unambiguous label matches on the known F103C8 LQFP48."""
+    fields = _read_ioc(ioc)
+    # Real STM32CubeMX files put the family in Mcu.Name (e.g.
+    # "STM32F103C(8-B)Tx") and the selected part in Mcu.UserName.
+    mcu_names = {str(fields.get(k, "")).upper() for k in ("Mcu.Name", "Mcu.UserName")}
+    if (not (mcu_names & {"STM32F103C8TX", "STM32F103C8T6"}) or
+            fields.get("Mcu.Package","").upper() != "LQFP48"):
+        raise ValueError("改脚目前只支持 STM32F103C8Tx / C8T6 的 LQFP48 配置")
+    parts=parse_protel_netlist(exported)["components"]
+    compatible = [c for c in parts if c["parttype"].upper()=="STM32F103C8T6"
+                  and c["footprint"].upper().startswith(("LQFP48","LQFP-48"))]
+    if len(compatible)!=1:
+        raise ValueError("需要唯一的 STM32F103C8T6 / LQFP48 主控")
+    ref=compatible[0]["designator"].upper()
+    pins=json.loads((ROOT/"hardware/lqfp48.json").read_text(encoding="utf8"))
+    gpio={str(v):k for k,v in pins.items() if re.fullmatch(r"P[AB]\d+",k)
+          and k not in ("PA11","PA12","PA13","PA14","PA15","PB2","PB3","PB4")}
+    declared=[v for k,v in fields.items() if re.fullmatch(r"Mcu\.Pin\d+",k)]
+    used={p.split("-")[0] for p in declared}
+    moves=[]
+    labels=set()
+    checked=0
+    for pin in declared:
+        label=_pin_field(fields,pin,"GPIO_Label")
+        if not label or _pin_field(fields,pin,"Signal") not in ("GPIO_Input","GPIO_Output"):
+            continue
+        if label in labels:
+            raise ValueError("GPIO 标签重复 "+label)
+        labels.add(label)
+        current=[n for (d,n),net in expected.items() if d==ref and net==label]
+        if not current:
+            continue
+        if len(current)!=1:
+            raise ValueError("网络关联多个主控引脚 "+label)
+        old=current[0]
+        target=pin.split("-")[0]
+        new=str(pins.get(target))
+        checked+=1
+        if old==new:
+            continue
+        if (old not in gpio or new not in gpio or gpio[old] in used or
+            (ref,new) in expected or any(m["toPin"]==new for m in moves) or
+            label.upper() in ("GND","VDD","3V3","VSS","VCC","5V","VBAT")):
+            raise ValueError(label+" 涉及保留脚、已用引脚或电源网络，停止自动修改")
+        moves.append(dict(ref=ref,net=label,fromPin=old,toPin=new,old=gpio[old],new=target))
+    if not checked:
+        raise ValueError("未找到与网络名称完全一致的 GPIO 标签")
+    return moves
+
+def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=DEFAULT_OUT, progress=None):
+    source = Path(source).expanduser().resolve(strict=True)
+    ext=source.suffix.lower()
+    if not source.is_file() or ext not in (".json",".net",".netlist",".epro2",".eprj3",".eprj2"):
+        raise ValueError("需要嘉立创 JSON 网表、Protel .net 或 .epro2 / .eprj3 / .eprj2 工程文件")
+    if rename and (not isinstance(rename,(list,tuple)) or len(rename)!=2 or
+                   any(not isinstance(n,str) or not NET.fullmatch(n) for n in rename) or
+                   rename[0].casefold()==rename[1].casefold()):
+        raise ValueError("请输入两个不同的网络名")
+    new = ext in (".json",".net",".netlist")
+    if ioc:
+        ioc=Path(ioc).resolve(strict=True)
+        if ioc.suffix.lower()!=".ioc" or not ioc.is_file() or ioc.stat().st_size>2*1024*1024 or rename:
+            raise ValueError("请选择有效的 .ioc 文件，改脚和改名请分开执行")
+    if not new and not route and not rename and not ioc:
+        raise ValueError("已有工程请选择网络改名、按 .ioc 改脚或空白 PCB 布线")
+    if rules and not route:
+        raise ValueError("仅原理图模式无需 PCB 规则文件")
+    if rules:
+        rules=Path(rules).resolve(strict=True)
+    example=ROOT/"examples/design-demo-complex"
+    if route and not rules and source==(example/"EDA/DeepLoop/DeepLoop.eprj3").resolve():
+        rules=example/"deeploop-rules.json"
+    cfg=load_rules(rules) if route else None
+    output=Path(output).resolve()
+    if ext==".eprj3" and output.is_relative_to(source.parent):
+        raise ValueError("输出位置必须在源工程目录以外")
+    files = _files(source)
+    if sum(f.stat().st_size for f in files)>200*1024*1024:
+        raise ValueError("源工程超过 200 MiB")
+    before = {f:digest(f) for f in files}
+    if rules:
+        before[rules]=digest(rules)
+    if ioc:
+        before[ioc]=digest(ioc)
+    output.mkdir(parents=True,exist_ok=True)
+    job = Path(tempfile.mkdtemp(prefix=time.strftime("CP-%Y%m%d-%H%M%S-"), dir=output))
+    base = job/"layout-only" if route else job
+    folder = base/("ChipPilot" if new else "Copy")
+    folder.mkdir(parents=True)
+    report={"source":source.name,"sourceSHA256":before[source],"directory":str(job),
+            "mode":"generate" if new else "copy",
+            "router":"ChipPilot A* / 2 layers" if route else None,"rename":rename,"stages":[]}
+    def step(msg):
+        report["stages"].append(msg)
+        if progress:
+            progress(msg)
+    try:
+        step("准备独立副本")
+        if new:
+            project, pins = generate(source,folder)
+            _validate(folder)
+            expected={(ref,pin):v for ref,items in pins.items() for pin,v in items.items() if v}
+            if rename:
+                if rename[0] not in expected.values() or rename[1] in expected.values():
+                    raise ValueError("网络不存在或新网络名已占用")
+                expected={k:(rename[1] if v==rename[0] else v) for k,v in expected.items()}
+                pins={r:{k:(rename[1] if v==rename[0] else v) for k,v in row.items()} for r,row in pins.items()}
+        elif ext==".epro2":
+            pins=None
+            project=unpack_archive(source,folder)
+        else:
+            pins=None
+            for f in files:
+                dest=folder/f.relative_to(source.parent)
+                dest.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(f,dest)
+                if digest(dest)!=before[f]:
+                    raise ValueError("源文件正在变化，请保存关闭后重试")
+            project=folder/source.name
+        report["project"]=str(project)
+        with session(project) as invoke:
+            step("绘制原理图" if new else "读取副本原理图")
+            sch=invoke("draw",{"pins":pins,"r1":bool(pins and set(pins)==set(R1))})
+            if not new:
+                expected=sch_map(sch)
+                if rename:
+                    step("修改副本中的网络")
+                    expected={k:(rename[1] if v==rename[0] else v) for k,v in expected.items()}
+                    sch=invoke("draw",{"rename":rename})
+            if ioc:
+                step("按 .ioc 的 GPIO 标签匹配主控引脚")
+                if sch_map(sch)!=expected:
+                    raise ValueError("原始工程网表回读不匹配")
+                moves=align_gpio(ioc,sch["net"],expected)
+                report.update(moves=moves,ioc=ioc.name,iocSHA256=before[ioc])
+                if moves:
+                    (job/"before.net").write_bytes(sch["net"].encode("utf8"))
+                    for m in moves:
+                        del expected[m["ref"],m["fromPin"]]
+                        expected[m["ref"],m["toPin"]]=m["net"]
+                    sch=invoke("draw",{"moves":moves})
+            (job/"schematic.net").write_bytes(sch["net"].encode("utf8"))
+            if sch_map(sch)!=expected:
+                raise ValueError("原理图回读的引脚与目标网络不一致，未继续布线")
+            report.update(nets=len(set(expected.values())),pins=len(expected),wires=sch["wires"])
+            if route:
+                step("同步封装并读取实际焊盘")
+                net=parse_protel_netlist(sch["net"])
+                parts={c["designator"]:c for c in net["components"]}
+                if not parts or len(parts)>32:
+                    raise ValueError("布线仅支持 1–32 个器件")
+                local=invoke("survey",{})["pads"]
+                if pcb_map((p["ref"],p["pin"],p["net"]) for p in local)!=expected:
+                    raise ValueError("同步后的封装网络与原理图不一致")
+                step("按功能分区摆放器件并匹配去耦电容")
+                cfg["criticalRefs"]=sorted(set(cfg["criticalRefs"]) | {
+                    k for k,v in parts.items() if re.search(r"DDR|SDRAM|RF_FRONT|TRANSCEIVER",v.get("parttype",""),re.I)})
+                plan=layout(parts,expected,cfg,local)
+                cfg["decoupling"]=plan.get("decoupling",cfg["decoupling"])
+                report["decoupling"]=cfg["decoupling"]
+                store(job/"constraints.json",cfg)
+                oled=[ref for ref,c in parts.items() if "OLED-TH_L27.8" in c["footprint"]]
+                placed=invoke("place",plan)
+                store(job/"placement.json",dict(**placed,**plan))
+                padnet=pcb_map((p["ref"],p["pin"],p["net"]) for p in placed["pads"])
+                if padnet!=expected:
+                    raise ValueError("焊盘与原理图不一致，已停止布线")
+                report.update(components=placed["count"],zones=plan["zones"],iterations=[])
+        if route:
+            step("先关键网络后普通网络，按主干和分支规划并比较候选路径")
+            candidates=_route(placed,plan,oled,cfg,step)
+            source_folder=folder
+            ranked=[]
+            for index,path in enumerate(candidates):
+                # Each DRC attempt starts at the same saved, unwired layout.
+                folder=job/("route-"+str(index+1))/source_folder.name
+                shutil.copytree(source_folder,folder)
+                project=folder/project.name
+                report.update(project=str(project),plannedLines=len(path["lines"]))
+                store(job/"routes.json",path)
+                step(f"候选 {index+1} · 写入铜线、分支倒角、泪滴、过孔及参考铜层，核验 DRC")
+                with session(project) as invoke:
+                    written=invoke("route",{k:path[k] for k in ("lines","vias","bevels","teardrops","reference","edge","bounds")})
+                    preliminary=invoke("check",{"board":True})["pcb"]
+                    verify_geometry(path,preliminary)
+                    if pcb_map(preliminary["pads"])!=expected:
+                        raise ValueError("候选 PCB 与目标网表不一致")
+                try:
+                    contacts=plane_contacts(path,preliminary)
+                except ValueError as exc:
+                    report["iterations"].append(dict(candidate=path["selected"],error=str(exc)))
+                    continue
+                prelim_audit=audit(dict(path,lines=preliminary["tracks"],vias=preliminary["drills"],bevels=preliminary["bevels"],teardrops=preliminary["teardrops"]),
+                                   preliminary["padGeometry"],plane_contacts=contacts)
+                inspection=screen(path,preliminary,preliminary["padGeometry"])
+                try:
+                    enforce_reference(path,preliminary,inspection["reference"])
+                except ValueError as exc:
+                    report["iterations"].append(dict(candidate=path["selected"],error=str(exc),screen=inspection))
+                    continue
+                problems=inspection["reference"].get("uncovered",{})
+                grade=(preliminary["unrouted"],len(preliminary["drc"]),
+                       len(inspection["silkscreen"]["issues"]),
+                       sum(count for n,count in problems.items() if path["rules"][n]["class"]=="clock"),
+                       sum(count for n,count in problems.items() if n in inspection["critical"]),
+                       len(inspection["parallelRisks"]),
+                       penalty(inspection["routing"]),
+                       len(inspection["reference"].get("bottomSignals",[])),
+                       sum(problems.values()))
+                report["iterations"].append(dict(candidate=path["selected"],drc=preliminary["drc"],
+                    unrouted=preliminary["unrouted"],score=path["audit"]["score"],screen=inspection,
+                    corners=prelim_audit["corners"],groundDrops=len(contacts)))
+                ranked.append((grade,index,project,path,written))
+                if not any(grade):
+                    break
+                if index+1<len(candidates):
+                    step("发现可改进项，保留结果并核验下一组路径")
+            if not ranked:
+                raise ValueError("参考地校验失败。"+report["iterations"][-1]["error"])
+            _,_,project,path,written=min(ranked,key=lambda item:item[:2])
+            folder=project.parent
+            store(job/"routes.json",path)
+            report.update(project=str(project),plannedLines=len(path["lines"]),
+                          selected=path["selected"],order=path["order"],attempts=path["attempts"])
+            report.update(written)
+        if new:
+            step("核验保存后的图纸格式")
+            complete_text_style(folder)
+            _validate(folder)
+            report["formatVerified"]=True
+        step("从磁盘重开并核验网表、飞线和 DRC" if route else "从磁盘重开并核验原理图网表和 DRC")
+        with session(project) as invoke:
+            checked=invoke("check",{"board":route})
+            step("导出设计预览")
+            try:
+                preview=invoke("preview",{"board":route})
+                report["previews"]=[]
+                for key in ("schematic","board"):
+                    blob = preview.get(key,{}).get("data")
+                    if blob:
+                        raw=base64.b64decode(blob,validate=True)
+                        if raw.startswith(b"\x89PNG\r\n\x1a\n"):
+                            (job/(key+".png")).write_bytes(raw)
+                            report["previews"].append(key+".png")
+            except (lceda.LcedaError,ValueError) as exc:
+                report["previewError"]=str(exc)
+        if sch_map(checked["sch"])!=expected:
+            raise ValueError("重新打开后原理图网表不一致")
+        report["schematicDRC"]=checked["sch"]["drc"]
+        if route:
+            pcb=checked["pcb"]
+            store(job/"pcb-check.json",pcb)
+            if pcb_map(pcb["pads"])!=expected:
+                raise ValueError("重新打开后 PCB 焊盘与目标网表不一致")
+            verify_geometry(path,pcb)
+            actual=dict(path,lines=pcb["tracks"],vias=pcb["drills"],bevels=pcb["bevels"],teardrops=pcb["teardrops"])
+            step("比较实际铜线连通、丝印、地铜投影与邻线风险")
+            contacts=plane_contacts(path,pcb)
+            verified=audit(actual,pcb["padGeometry"],plane_contacts=contacts)
+            verified["verifiedGroundDrops"]=len(contacts)
+            verified.update(priority=path["priority"],order=path["order"],dropReport=path["dropReport"])
+            verified["finishing"]=path.get("finishing")
+            verified["supply"]=dict(profile=cfg.get("currentProfile"),bands=cfg["currentBands"],
+                missingLoads=[n for n,r in path["rules"].items() if r["class"]=="power" and "currentA" not in r])
+            verified["decoupling"]=[]
+            for entry in path["paths"]:
+                if entry["role"]!="bypass":
+                    continue
+                from math import hypot
+                start=entry["first"]
+                local=path["lines"][start:start+entry["count"]]
+                distance=sum(hypot(a-x,b-y) for _,_,x,y,a,b,_ in local)
+                verified["decoupling"].append(dict(capacitor=entry["capacitor"],powerPin=entry["powerPin"],
+                                                   net=entry["net"],lengthMil=round(distance,3),
+                                                   fromSource=entry.get("fromSource",False),vias=entry["vias"]))
+            inspection=screen(actual,pcb,pcb["padGeometry"])
+            enforce_reference(actual,pcb,inspection["reference"])
+            verified["referenceOnly"]=path.get("referenceOnly",False)
+            if any(p["lengthMil"]>180 for p in verified["decoupling"]):
+                inspection["warnings"].append("去耦支路超过 180 mil，需复核电源环路")
+            report.update(layoutAudit=verified,netlistVerified=True,screening=inspection,
+                          ruleSummary=path["rules"],productionApproved=False)
+            checks=dict(
+                netlist=dict(scope="原理图端点、PCB 焊盘和走线连通比对，不含全器件与模型级 LVS",
+                             pins=len(expected),nets=len(set(expected.values())),matched=True),
+                drc=dict(schematic=report["schematicDRC"],pcb=pcb["drc"],unrouted=pcb["unrouted"]),
+                copper=verified,screening=inspection,netlistVerified=True,geometryVerified=True,
+                classes=path["rules"],attempts=path["attempts"],selected=path["selected"])
+            store(job/"engineering.json",checks)
+            report.update(lines=pcb["lines"],vias=pcb["vias"],geometryVerified=True,
+                          unrouted=pcb["unrouted"],pcbDRC=pcb["drc"])
+            pcb_view.save(job/"copper.html",[pcb_view.board(project.stem,pcb,report,path["bounds"])])
+        if not new and not route:
+            report["notice"]="仅修改原理图副本。已有 PCB 未同步，请在嘉立创中检查变更。"
+        report["status"]="review" if (report["schematicDRC"] or report.get("pcbDRC")
+            or report.get("unrouted") or report.get("screening",{}).get("warnings")
+            or (not new and not route)) else "checked"
+        step("回读完成")
+        return report
+    except Exception as exc:
+        report.update(status="failed",error=str(exc))
+        raise RuntimeError(f"{exc}（报告在 {job / 'report.json'}）") from exc
+    finally:
+        report["originalUnchanged"]=all(f.is_file() and digest(f)==v for f,v in before.items())
+        store(job/"report.json",report)
+        if not report["originalUnchanged"]:
+            raise RuntimeError("运行期间源文件发生变化，请检查源目录")
+
+
+def main():
+    ap=argparse.ArgumentParser(description="ChipPilot 本地工程副本绘图与走线")
+    ap.add_argument("source",nargs="?",default=str(DEMO))
+    ap.add_argument("--out",default=str(DEFAULT_OUT))
+    ap.add_argument("--schematic-only",action="store_true")
+    ap.add_argument("--rules",help="本地 JSON 布线规则覆盖文件")
+    ap.add_argument("--ioc",help="依据 .ioc 中同名 GPIO 标签调整 F103 引脚")
+    ap.add_argument("--rename",nargs=2,metavar=("FROM","TO"))
+    args=ap.parse_args()
+    try:
+        report=build(args.source,output=args.out,rules=args.rules,ioc=args.ioc,rename=args.rename,route=not args.schematic_only,
+                     progress=lambda msg:print(msg,flush=True))
+    except Exception as exc:
+        print("生成失败",exc)
+        return 1
+    print("工程",report["project"],"\n报告",Path(report["directory"])/"report.json")
+    print("网络",report["nets"],"引脚",report["pins"],"飞线",report.get("unrouted","未检查"),
+          "状态",report["status"])
+    if "screening" in report:
+        s=report["screening"]
+        print("候选轮次",report["selected"],"铜线总长 %.2f mm"%(report["layoutAudit"]["length"]*.0254),
+              "过孔",report["vias"],"电气预检",Path(report["directory"])/"engineering.json")
+        angles=report["layoutAudit"]["corners"]
+        print("转角检查通过，分支接点",angles["junctions"],"个，已倒角",angles["beveledSectors"],"处")
+        q=s["routing"]
+        print("泪滴",report["layoutAudit"]["dropReport"]["count"],"处，信号顶层占比",q["topSignalPercent"],"%")
+        ref=s["reference"]
+        if ref.get("referenceOnly"):
+            print("底层地铜",ref["regions"],"个连通区，信号投影",ref["samples"],"点，排除同网通孔引出区",
+                  ref["excludedPadEscapes"],"点，高速及敏感网检查",len(ref["criticalCorridors"]),"条")
+        for note in s["warnings"]:
+            print("复核",note)
+        if s["unbudgeted"]:
+            print("缺少完整电流与压降预算",", ".join(s["unbudgeted"]))
+        print("已完成本地几何与连接检查，SI/PI/EMC 和投板条件需另行验证。")
+    return 0 if report["status"]=="checked" else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -26,7 +26,7 @@
 
 共 **163** 个文件。路径均相对于项目根目录。先打开 [README.md](README.md)，或直接体验 [examples/chat/index.html](examples/chat/index.html)（离线）。**v0.4 主线是工程对账**：导入 CubeMX 软件工程 + 嘉立创EDA 网表，核对硬件接线 ↔ `.ioc` 配置 ↔ 固件引脚/初始化；详见 [docs/RECONCILE.md](docs/RECONCILE.md)。**嘉立创EDA CLI 驱动已内嵌**（`chippilot/lceda.py`、`lceda.cmd`、标题旁「嘉立创CLI」说明与页面状态条），详见 [docs/LCEDA_CLI.md](docs/LCEDA_CLI.md)。要检测实物/R1 案例，先看 [docs/HARDWARE.md](docs/HARDWARE.md) 与 `chat.cmd`；只有 F103+4 针 OLED+ST-Link 时看 [docs/BENCH_TEST.md](docs/BENCH_TEST.md)（`bench_flash.cmd` 烧 `bench_oled` 自检镜像）；有 USB-TTL 后按 [docs/USB_TTL_TEST.md](docs/USB_TTL_TEST.md) 烧正式 v0.3 并跑页面检测/实测；可选 AI 见 [docs/AI.md](docs/AI.md)；13 类 MCU 速查见 [docs/MCU.md](docs/MCU.md)。
 
-v0.4 新增：`reconcile.py`（Protel 网表解析、CubeMX 引脚库映射、引脚级对账）、`tests/test_reconcile.py`（14 项）、`/api/project/reconcile`、首页“改完板子，固件还对吗？”主线、两步对账工作台、引脚对账表、`docs/RECONCILE.md`、首页/对账 2 张截图；**内嵌嘉立创EDA CLI 驱动**：`chippilot/lceda.py`、`lceda.cmd`、`tests/test_lceda.py`（5 项）、`/api/lceda/status`、`docs/LCEDA_CLI.md`、工程对账对话框顶部 CLI 状态条（自动定位本机 4.1.128、版本/桥接/会话）；**连接诊断**（ST-Link/DAPLink/串口分类）：`hardware.py` 的 Windows PnP 诊断、`--diagnose`、`/api/hardware/diagnose`、页面诊断卡、`tests/test_hardware.py`/`test_live.py` 新增 2 项、`docs/images/chat-stlink-diagnosis.png`；`project_review.py` 增加 `pinTable`，并把 LCEDA 调用收拢到 `lceda.py`；版本升到 0.4（R1 串口固件/协议仍是 v0.3）。v0.3 保留：`cp_link.c/h` 串口协议/JP1 扫描、`hardware.py`/`live.py`/内置 pyserial、`fake_device.py`、`HARDWARE.md`、可选 AI（`ai.py`、页面填 Key、流式/思考过程）、多 MCU 速查（`mcu_data.py`）、`project_review.py` 工程审阅（`.epro2` 直接解析，`.eprj2/.eprj3` 经内嵌 LCEDA CLI 驱动跑 DRC/BOM/网表）。设备结果截图来自 `--simulated` 模拟设备；Mock AI 截图来自 Mock 服务；真实 DeepSeek 截图（`chat-ai-deepseek.png`、`chat-ai-general.png`、`chat-ai-streaming.png`、`chat-mcu.png`、`chat-mcu-answer.png`）来自真实 API，但串口设备仍是模拟的。
+v0.4 新增：`reconcile.py`（Protel 网表解析、CubeMX 引脚库映射、引脚级对账）、`tests/test_reconcile.py`（14 项）、`/api/project/reconcile`、首页“改完板子，固件还对吗？”主线、两步对账工作台、引脚对账表、`docs/RECONCILE.md`、首页/对账 2 张截图；**内嵌嘉立创EDA CLI 驱动**：`chippilot/lceda.py`、`lceda.cmd`、`tests/test_lceda.py`（5 项）、`/api/lceda/status`、`docs/LCEDA_CLI.md`、工程对账对话框顶部 CLI 状态条（自动定位本机 4.1.128、版本/桥接/会话）；**连接诊断**（ST-Link/DAPLink/串口分类）：`hardware.py` 的 Windows PnP 诊断、`--diagnose`、`/api/hardware/diagnose`、页面诊断卡、`tests/test_hardware.py`/`test_live.py` 新增 2 项、历史验证截图；`project_review.py` 增加 `pinTable`，并把 LCEDA 调用收拢到 `lceda.py`；版本升到 0.4（R1 串口固件/协议仍是 v0.3）。v0.3 保留：`cp_link.c/h` 串口协议/JP1 扫描、`hardware.py`/`live.py`/内置 pyserial、`fake_device.py`、`HARDWARE.md`、可选 AI（`ai.py`、页面填 Key、流式/思考过程）、多 MCU 速查（`mcu_data.py`）、`project_review.py` 工程审阅（`.epro2` 直接解析，`.eprj2/.eprj3` 经内嵌 LCEDA CLI 驱动跑 DRC/BOM/网表）。设备结果截图来自 `--simulated` 模拟设备；Mock AI 截图来自 Mock 服务；真实 DeepSeek 截图（历史验证截图、历史验证截图、历史验证截图、历史验证截图、历史验证截图）来自真实 API，但串口设备仍是模拟的。
 
 ## 入口与清单（11）
 
@@ -34,7 +34,6 @@ v0.4 新增：`reconcile.py`（Protel 网表解析、CubeMX 引脚库映射、�
 
 - [README.md](README.md) — v0.4 总览：工程对账主线（两步）、R1 改脚实证、规则速查与验证摘要
 - [FILES.md](FILES.md) — 本文件
-- [ChipPilot-v0.4-测试报告-2026-12-22.docx](ChipPilot-v0.4-测试报告-2026-12-22.docx) — **本轮测试报告（25 页 Word）**：ST-Link 诊断、LCEDA CLI、F103+OLED 台架自检、USB-TTL 实物链路、回归、问题与修复、原始日志与证据索引
 - [chat.cmd](chat.cmd) — 启动本地实物桥 `python -B -m chippilot.live` 并打开聊天页；参数透传（如 `--serial-port COM5`）
 - [chat-offline.cmd](chat-offline.cmd) — 打开纯离线聊天页 `examples/chat/index.html`
 - [lceda.cmd](lceda.cmd) — 内嵌嘉立创EDA CLI 驱动入口：`lceda.cmd status` / `sessions` / `extract` / `report`（等价 `python -B -m chippilot.lceda`）
@@ -46,7 +45,6 @@ v0.4 新增：`reconcile.py`（Protel 网表解析、CubeMX 引脚库映射、�
 ## 设计说明与截图（41）
 
 - [docs/OPTIMIZATION.md](docs/OPTIMIZATION.md) — 优化、使用步骤、实测与边界
-- [docs/COM3-2026-12-22.json](docs/COM3-2026-12-22.json) — 本次 COM3 回环摘要
 
 - [docs/CHAT.md](docs/CHAT.md) — v0.4 工程对账工作台、R1 改脚实证、实物检测/实测、状态表、安全边界与示例
 - [docs/HARDWARE.md](docs/HARDWARE.md) — USB-TTL 接线、串口协议、扫描算法、构建/烧录、本地桥 API、限制与排查
@@ -75,18 +73,11 @@ v0.4 新增：`reconcile.py`（Protel 网表解析、CubeMX 引脚库映射、�
 - [docs/images/chat-ai-answer.png](docs/images/chat-ai-answer.png) — 自由问题由 AI 软硬件助手解释（Mock 模型）
 - [docs/images/chat-ai-context.png](docs/images/chat-ai-context.png) — AI 上下文含实测/模拟摘要，不含 UID（Mock 模型）
 - [docs/images/chat-ai-help.png](docs/images/chat-ai-help.png) — 帮助中的可选 AI 状态与开关（Mock 模型）
-- [docs/images/chat-ai-deepseek.png](docs/images/chat-ai-deepseek.png) — **真实 DeepSeek** 回复引用模拟设备的 JP1/固件/实测上下文
-- [docs/images/chat-ai-general.png](docs/images/chat-ai-general.png) — **真实 DeepSeek** 回答通用硬件问题「板子受潮了先看什么？」（页面填 Key、模拟设备）
 - [docs/images/chat-ai-settings.png](docs/images/chat-ai-settings.png) — 页面内填写 API Key 的「AI 解释设置」对话框（空表单）
-- [docs/images/chat-ai-streaming.png](docs/images/chat-ai-streaming.png) — **真实 DeepSeek** 流式回答进行中：`正在生成回答… 49 字` 与「停止生成」（模拟设备）
 - [docs/images/chat-ai-reasoning.png](docs/images/chat-ai-reasoning.png) — Mock SSE：推理内容实时进入可折叠的「思考过程」面板
 - [docs/images/chat-project-review.png](docs/images/chat-project-review.png) — v0.4 工程对账报告：软件 + 硬件网表、主控 U1/STM32F103C8T6、匹配 4/4、PA7/FAN 硬件接但 `.ioc` 未配、引脚对账表
-- [docs/images/chat-stlink-diagnosis.png](docs/images/chat-stlink-diagnosis.png) — 连接诊断：真实 ST-Link/V2（VID:PID 0483:3748，无虚拟串口）→ 说明 SWD 不是串口，并给出 USB-TTL（PA9/PA10）方案
 - [docs/images/chat-lceda-cli.png](docs/images/chat-lceda-cli.png) — 标题旁「嘉立创CLI」入口弹窗：内嵌状态、`lceda.cmd` 命令、页面用法；明确不需要 ST-Link/串口
 - [docs/images/bench-oled-preview.png](docs/images/bench-oled-preview.png) — 自检固件的预期 OLED 屏幕（由实际嵌入的 5x7 字模渲染）
-- [docs/images/chat-real-cp-pass.png](docs/images/chat-real-cp-pass.png) — **真实硬件实测截图**：CH340 COM3、ChipPilot-F103-R1 / STM32F103C8T6 / FW 0.3 / IN=PB1、JP1 1-2、回环 CP_PASS 10、与推演一致（无模拟标记）
-- [docs/images/chat-mcu.png](docs/images/chat-mcu.png) — 多 MCU 软硬件协同速查（13 类卡片；真实 DeepSeek 页面链路）
-- [docs/images/chat-mcu-answer.png](docs/images/chat-mcu-answer.png) — 选中 ESP32 作为 AI 讨论背景后的真实 DeepSeek 回答
 
 ## 电路与配置（5）
 
