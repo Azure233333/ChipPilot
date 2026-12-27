@@ -1,4 +1,4 @@
-"""Build the offline, chat-style ChipPilot v0.9 workspace.
+"""Build the offline, chat-style ChipPilot v1.0 workspace.
 
 The v0.1 rule engine stays the single source of truth for wiring analysis,
 simulation and HAL proposals.  This module packages its results as JSON and
@@ -220,7 +220,7 @@ def build_html(data=None) -> str:
         "/*@@CHAT_CSS@@*/": "\n".join(line.strip() for line in _asset("chat.css").splitlines() if line.strip()),
         "/*@@CHAT_DATA@@*/": _json_for_script(data),
         "/*@@CHAT_CORE@@*/": _asset("chat_core.js"),
-        "/*@@CHAT_UI@@*/": _asset("chat_ui.js"),
+        "/*@@CHAT_UI@@*/": "\n".join(line.lstrip() for line in _asset("chat_ui.js").splitlines()),
         "__CHAT_VERSION__": f"v{__version__}",
     }
     for token, value in replacements.items():
@@ -255,7 +255,7 @@ def write_demo(out_dir: Path = CHAT_DIR, check: bool = False) -> list[Path]:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="构建 ChipPilot v0.9 工程对账与 R1 改脚实证演示")
+    parser = argparse.ArgumentParser(description="构建 ChipPilot v1.0 工程对账与 R1 改脚实证演示")
     parser.add_argument("--out", type=Path, default=CHAT_DIR, help="输出目录（默认 examples/chat）")
     parser.add_argument("--check", action="store_true", help="只检查已生成的演示是否为最新")
     args = parser.parse_args(argv)

@@ -122,7 +122,9 @@ def blocks(data):
 
 
 def inject(src, data):
-    for group,body in blocks(data).items():
+    from . import system_firmware
+    app=system_firmware.blocks(data) if "mcu" in data else blocks(data)
+    for group,body in app.items():
         start=f"/* USER CODE BEGIN {group} */"
         end=f"/* USER CODE END {group} */"
         if src.count(start)!=1 or src.count(end)!=1 or src.index(start)>=src.index(end):

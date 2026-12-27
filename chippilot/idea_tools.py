@@ -9,10 +9,12 @@ from pathlib import Path
 
 from .idea_keil import build_keil, find_tool, run
 from .idea import ROOT, SENSORS, pins, validate
+from . import compose
 
 
 def ioc(data):
-    d=validate(data)
+    system='mcu' in data
+    d=compose.validate(data) if system else validate(data)
     base=ROOT/"examples/design-demo-complex/CubeMX/DeepLoop/DeepLoop.ioc"
     lines=[]
     for line in base.read_text(encoding="utf8").splitlines():
@@ -24,7 +26,7 @@ def ioc(data):
                      .replace("LastFirmware=true","LastFirmware=false").replace("LibraryCopy=0","LibraryCopy=1"))
     ips=["NVIC","RCC","SYS"]
     init=["MX_GPIO_Init-GPIO-false-HAL-true","SystemClock_Config-RCC-false-HAL-false"]
-    if d["mode"] in SENSORS:
+    if compose.i2c(d) if system else d["mode"] in SENSORS:
         ips.append("I2C1")
         init.append("MX_I2C1_Init-I2C1-false-HAL-true")
     if d["uart"]:
@@ -32,7 +34,7 @@ def ioc(data):
         init.append("MX_USART1_UART_Init-USART1-false-HAL-true")
     lines.append("ProjectManager.functionlistsort="+",".join(f"{i}-{v}" for i,v in enumerate(init,1)))
     ports=[]
-    for pin in sorted(pins(d),key=lambda item:item["number"]):
+    for pin in sorted(compose.pins(d) if system else pins(d),key=lambda item:item["number"]):
         port,s=pin["port"],pin["signal"]
         ports.append(port)
         lines.extend([f"{port}.Signal={s}",f"{port}.Locked=true"])
@@ -48,7 +50,8 @@ def ioc(data):
     for kind,items in (("IP",sorted(ips)),("Pin",ports)):
         lines.extend(f"Mcu.{kind}{i}={item}" for i,item in enumerate(items))
         lines.append(f"Mcu.{kind}{'s' if kind=='Pin' else ''}Nb={len(items)}")
-    return "\n".join(sorted(lines))+"\n"
+    result="\n".join(sorted(lines))+"\n"
+    return result.replace("STM32F103C8Tx","STM32F103CBTx") if d.get("mcu")=="C8304" else result
 
 
 def cube_exe():
@@ -90,11 +93,13 @@ def check_gpio(src, msp, data):
                     raise ValueError("固件重复配置 GPIO")
                 pull=re.search(r"\.Pull\s*=\s*(\w+)",block)
                 actual[key]=(mode[1],pull[1] if pull else None)
-    for pin in pins(data):
+    for pin in (compose.pins(data) if "mcu" in data else pins(data)):
         signal,net,port=pin["signal"],pin["net"],pin["port"]
         if signal.startswith("SYS"):
             continue
         key=(net+"_GPIO_Port",net+"_Pin") if signal.startswith("GPIO") else ("GPIO"+port[1],"GPIO_PIN_"+port[2:])
+        if signal.startswith("GPIO") and key not in actual:
+            key=("GPIO"+port[1],net+"_Pin")
         mode,pull=actual.get(key,(None,None))
         expected={"GPIO_Output":"GPIO_MODE_OUTPUT_PP","GPIO_Input":"GPIO_MODE_INPUT",
                   "USART1_TX":"GPIO_MODE_AF_PP","USART1_RX":"GPIO_MODE_INPUT",
@@ -111,9 +116,10 @@ def check_cube(d,data):
     src=main.read_text(encoding="utf8")
     hdr=(d/"Inc/main.h").read_text(encoding="utf8")
     msp=(d/"Src/stm32f1xx_hal_msp.c").read_text(encoding="utf8")
-    if conf.get("Mcu.UserName")!="STM32F103C8Tx" or "SWJ_NOJTAG()" not in msp or "SWJ_DISABLE()" in msp:
+    model="STM32F103CBTx" if data.get("mcu")=="C8304" else "STM32F103C8Tx"
+    if conf.get("Mcu.UserName")!=model or "SWJ_NOJTAG()" not in msp or "SWJ_DISABLE()" in msp:
         raise ValueError("MCU 型号或 SWD 调试配置不符")
-    for row in pins(data):
+    for row in (compose.pins(data) if "mcu" in data else pins(data)):
         p,s=row["port"],row["signal"]
         if conf.get(p+".Signal")!=s:
             raise ValueError(f"CubeMX 引脚复核失败 {p}")
@@ -124,7 +130,7 @@ def check_cube(d,data):
                 raise ValueError(f"GPIO 标签或引脚复核失败 {p}")
     if data["uart"] and "huart1.Init.BaudRate = 115200;" not in src:
         raise ValueError("串口波特率不符")
-    if data["mode"] in SENSORS and "hi2c1.Init.ClockSpeed = 100000;" not in src:
+    if (compose.i2c(data) if "mcu" in data else data["mode"] in SENSORS) and "hi2c1.Init.ClockSpeed = 100000;" not in src:
         raise ValueError("I2C 速率不符")
     check_gpio(src,msp,data)
     main.write_text(inject(src,data), encoding="utf8")
@@ -132,6 +138,8 @@ def check_cube(d,data):
     # 4.3.0 RTE core dependency only for this self-contained generated project.
     project=d/"MDK-ARM/ChipIdea.uvprojx"
     tree=ET.parse(project)
+    if tree.findtext(".//Device")!=model[:-2]:
+        raise ValueError("Keil 目标芯片与 CubeMX 不一致")
     if (d/"Drivers/CMSIS/Include/core_cm3.h").is_file():
         for parent in tree.findall(".//RTE/components"):
             for component in parent.findall("component"):

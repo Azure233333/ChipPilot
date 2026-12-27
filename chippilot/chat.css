@@ -1526,3 +1526,14 @@ body {
 #idea-image{width:100%;margin-top:12px;border-radius:9px}
 #idea-dialog [hidden]{display:none!important}
 @media(max-width:580px){#idea-dialog .dialog-body{padding:4px 13px 20px}#idea-dialog .idea-ribbon{font-size:12px;padding:12px}#idea-dialog .idea-examples{gap:5px}#idea-dialog .idea-examples button{padding:5px 8px}}
+
+#idea-board{width:100%;margin-top:14px;border-radius:12px}
+#idea-parts{border:1px solid #dce8fa;border-radius:12px;margin:14px 0;overflow:hidden}
+#idea-parts>div{display:grid;grid-template-columns:1.25fr 1fr 2fr;align-items:center;gap:8px;padding:6px 12px;font-size:13px}
+#idea-parts>div:nth-child(odd){background:#f1f6fe}
+#idea-parts span{margin:0}
+#idea-parts code{color:#1452b6;font-weight:600}
+#idea-dialog #idea-add button{font-size:12px;padding:4px 8px;background:#edf5ff;color:#1753a3}
+#idea-dialog summary{cursor:pointer;color:#1552b5}
+#idea-metrics{background:#e2f7f4;color:#00675a;font-weight:650;border-radius:9px;padding:10px;margin:12px 0}
+@media(max-width:560px){#idea-parts>div{grid-template-columns:1fr auto}#idea-parts span{grid-column:1/-1}}

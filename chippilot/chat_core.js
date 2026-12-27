@@ -1,5 +1,5 @@
 /*
- * ChipPilot 芯航 v0.9 — chat dialogue core (R1 case + free questions).
+ * ChipPilot 芯航 v1.0 — chat dialogue core (R1 case + free questions).
  *
  * Pure state machine + intent parsing; no DOM and no network.  It is UMD-like
  * so the same file powers the browser page and the Node test-suite.
@@ -830,7 +830,7 @@
       getView: getView,
       reset: function () { state = freshState(); },
       greeting: welcomeMessage,
-      specs: { version: (D.meta && D.meta.version) || "v0.9" },
+      specs: { version: (D.meta && D.meta.version) || "v1.0" },
     };
   }
 

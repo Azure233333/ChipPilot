@@ -1,8 +1,9 @@
 """Generate a new sheet from a closed, local set of real devices and their pin IDs."""
 import json
+import copy
 from .idea import ROOT, BUTTONS, SENSORS, pins, validate
 
-CODES = {"U1":"C8734","U2":"C2757850","J1":"C7501582","J2":"C7501580","R1":"C17673",
+CODES = {"U1":"C8734","U2":"C2757850","U3":"C615210","J1":"C7501582","J2":"C7501580","R1":"C17673",
          "R5":"C17513","C1":"C15850","C3":"C49678","LED1":"C94868","SW1":"C49234124"}
 POSITIONS = {"U1":(240,245),"J2":(650,140),"J1":(650,245),"J3":(650,355),
              "R3":(975,140),"R4":(975,245),"C7":(975,355),
@@ -53,7 +54,7 @@ def circuit(data):
     return {"components":comp}
 
 
-def load_library(lib):
+def load_library(lib, *, extended=False):
     source=ROOT/"examples/design-demo-complex/EDA/DeepLoop/sch/Circuit/P1.esch2"
     library, sheet=[],[]
     target=library
@@ -109,5 +110,31 @@ def load_library(lib):
         locations=[(labels[a["id"]],a["id"],v["x"],v["y"]) for a,v in library
                    if a["type"]=="PIN" and v.get("partId")==b["partId"] and a["id"] in labels]
         catalog[code]={"component":b,"attrs":attrs,"locations":locations}
+    if extended:
+        for src,code,mpn in (("C94868","C125090","LTST-C170GKT"),("C8734","C8304","STM32F103CBT6")):
+            variant=copy.deepcopy(catalog[src])
+            attrs=variant["attrs"]
+            device=next(a for a in attrs if a["key"]=="Device")
+            start=next(j for j,(h,v) in enumerate(library) if h["type"]=="DOCHEAD" and v["uuid"]==device["value"])
+            end=next((k for k in range(start+1,len(library)) if library[k][0]["type"]=="DOCHEAD"),len(library))
+            docs=copy.deepcopy(library[start:end])
+            uid=_uid()
+            docs[0][1]["uuid"]=uid
+            docs[1][1].update(title=mpn,source="")
+            fields={"Supplier Part":code,"Manufacturer Part":mpn,"LCSC Part Name":mpn,"Datasheet":"","Description":""}
+            docs[1][1]["attributes"].update(fields)
+            device["value"]=uid
+            for a in attrs:
+                if a["key"] in fields:
+                    a["value"]=fields[a["key"]]
+            library.extend(docs)
+            catalog[code]=variant
     lib.update(catalog=catalog,library=library)
+    if extended:
+        layout={**POSITIONS,"U3":(520,1060),"C9":(815,1060),"J4":(1150,1060),
+                "R6":(210,1260),"SW1":(510,1260)}
+        for i in range(4):
+            layout["R"+str(i+7)]=(1460,220+i*220)
+            layout["LED"+str(i+1)]=(1760,220+i*220)
+        return {key:(x,-y) for key,(x,y) in layout.items()}
     return {key:(x,-y) for key,(x,y) in POSITIONS.items()}

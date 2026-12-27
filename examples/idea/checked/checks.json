@@ -1,0 +1,276 @@
+{
+  "plan": {
+    "mcu": "C8304",
+    "sensor": true,
+    "key": true,
+    "memory": true,
+    "display": true,
+    "uart": true,
+    "sampleMs": 3000,
+    "lights": [
+      {
+        "when": "temp",
+        "op": "gt",
+        "value": 28,
+        "color": "red"
+      },
+      {
+        "when": "rh",
+        "op": "gt",
+        "value": 70,
+        "color": "green"
+      }
+    ]
+  },
+  "title": "温湿度 + 按键计数 + 掉电记忆 + OLED + 串口 + 2 路灯",
+  "behavior": "采集或报告周期 3 秒。LED1 红 · 温度>28℃。LED2 黄绿 · 湿度>70%。J4 外接屏显示有效温湿度或计数。上电恢复最近一次有效按键计数",
+  "pins": [
+    {
+      "port": "PA13",
+      "number": 34,
+      "signal": "SYS_JTMS-SWDIO",
+      "net": "SWDIO",
+      "use": "下载数据"
+    },
+    {
+      "port": "PA14",
+      "number": 37,
+      "signal": "SYS_JTCK-SWCLK",
+      "net": "SWCLK",
+      "use": "下载时钟"
+    },
+    {
+      "port": "PB10",
+      "number": 21,
+      "signal": "GPIO_Input",
+      "net": "KEY1",
+      "use": "按键计数 / 低有效"
+    },
+    {
+      "port": "PB6",
+      "number": 42,
+      "signal": "I2C1_SCL",
+      "net": "I2C1_SCL",
+      "use": "共享 I²C 时钟"
+    },
+    {
+      "port": "PB7",
+      "number": 43,
+      "signal": "I2C1_SDA",
+      "net": "I2C1_SDA",
+      "use": "共享 I²C 数据"
+    },
+    {
+      "port": "PA9",
+      "number": 30,
+      "signal": "USART1_TX",
+      "net": "USART1_TX",
+      "use": "串口发送"
+    },
+    {
+      "port": "PA10",
+      "number": 31,
+      "signal": "USART1_RX",
+      "net": "USART1_RX",
+      "use": "串口接收"
+    },
+    {
+      "port": "PB1",
+      "number": 19,
+      "signal": "GPIO_Output",
+      "net": "LIGHT1",
+      "use": "LED1 · 红"
+    },
+    {
+      "port": "PB0",
+      "number": 18,
+      "signal": "GPIO_Output",
+      "net": "LIGHT2",
+      "use": "LED2 · 黄绿"
+    }
+  ],
+  "selected": [
+    {
+      "code": "C8304",
+      "name": "STM32F103CBT6",
+      "reason": "128 KB Flash · LQFP48 · 内部时钟"
+    },
+    {
+      "code": "C2757850",
+      "name": "AHT20",
+      "reason": "数字温湿度采集 · 0x38"
+    },
+    {
+      "code": "C49234124",
+      "name": "常开按键",
+      "reason": "低电平触发，软件消抖"
+    },
+    {
+      "code": "C615210",
+      "name": "24LC256-E/SN",
+      "reason": "外置 EEPROM 保存按键次数 · 0x50"
+    },
+    {
+      "code": "C5248080",
+      "name": "HS96L03W2C03",
+      "reason": "外接 128×64 屏，配 J4 排针 · 0x3C"
+    },
+    {
+      "code": "C7501582",
+      "name": "4 针串口",
+      "reason": "3.3 V TTL，115200 8N1"
+    },
+    {
+      "code": "C94868",
+      "name": "LED1 红灯",
+      "reason": "温度>28℃"
+    },
+    {
+      "code": "C125090",
+      "name": "LED2 黄绿灯",
+      "reason": "湿度>70%"
+    }
+  ],
+  "addresses": {
+    "0x38": "AHT20",
+    "0x50": "24LC256-E/SN",
+    "0x3C": "HS96L03W2C03"
+  },
+  "mcu": "STM32F103CBT6",
+  "build": {
+    "compiled": true,
+    "sources": 20,
+    "note": "Keil ARMCC 5 已编译、链接并导出 HEX，尚未上板"
+  },
+  "review": "原理图 DRC 需复核 ATTRMATCHCODE（C1、C2、LED1、LED2）",
+  "connections": 84,
+  "nets": 15,
+  "parts": 27,
+  "groups": 13,
+  "drc": [
+    {
+      "type": "warn",
+      "rule": "ATTRMATCHCODE",
+      "primitives": [
+        {
+          "primitiveId": "2df0f93e293fb03b",
+          "sheet": "6733d24d9b577434",
+          "name": "C1($1I7)"
+        },
+        {
+          "primitiveId": "2240cf3f2d1dd801",
+          "sheet": "6733d24d9b577434",
+          "name": "C2($1I8)"
+        },
+        {
+          "primitiveId": "2925c82beaf02536",
+          "sheet": "6733d24d9b577434",
+          "name": "LED1($1I24)"
+        },
+        {
+          "primitiveId": "19b24fdf4916c521",
+          "sheet": "6733d24d9b577434",
+          "name": "LED2($1I26)"
+        }
+      ]
+    }
+  ],
+  "board": {
+    "drc": 0,
+    "unrouted": 0,
+    "matched": true,
+    "top": 100.0,
+    "lines": 157,
+    "vias": 27,
+    "regions": 1,
+    "mm": 442.39,
+    "image": true,
+    "reference": {
+      "status": "screened",
+      "criticalCorridors": {
+        "SWCLK": {
+          "segments": 3,
+          "violations": 0,
+          "minimumMarginMil": 49.436,
+          "terminalOpenings": 1
+        },
+        "SWDIO": {
+          "segments": 2,
+          "violations": 0,
+          "minimumMarginMil": 6.304,
+          "terminalOpenings": 1
+        }
+      },
+      "referenceOnly": true,
+      "samples": 1703,
+      "excludedPadEscapes": 70,
+      "uncovered": {},
+      "regions": 1,
+      "bottomSignals": [],
+      "pitchMil": 5
+    },
+    "corners": {
+      "turns45": 82,
+      "rightAngles": 0,
+      "acuteAngles": 0,
+      "junctions": 17,
+      "junctionRight": 25,
+      "junctionAcute": 0,
+      "issues": [],
+      "beveledSectors": 25,
+      "unbeveledSectors": 0
+    },
+    "zones": {
+      "主控与去耦": [
+        "U1",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C2",
+        "R3",
+        "R4",
+        "C7"
+      ],
+      "下载与串口": [
+        "J1",
+        "J3"
+      ],
+      "电源输入": [
+        "J2",
+        "C1"
+      ],
+      "用户输入": [
+        "SW1",
+        "R6"
+      ],
+      "独立指示灯": [
+        "R7",
+        "LED1",
+        "R8",
+        "LED2"
+      ],
+      "共享总线": [
+        "R1",
+        "R2"
+      ],
+      "环境采集": [
+        "U2",
+        "C8"
+      ],
+      "非易失存储": [
+        "U3",
+        "C9"
+      ],
+      "屏幕接口": [
+        "J4"
+      ]
+    },
+    "warnings": [
+      "存在长距离近邻平行线，需核查串扰",
+      "高速或敏感网须结合叠层和器件模型复核",
+      "请复核实际负载电流与压降预算"
+    ],
+    "productionApproved": false
+  }
+}

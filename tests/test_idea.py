@@ -9,7 +9,7 @@ from unittest import mock
 import urllib.error
 import urllib.request
 
-from chippilot import ai, design, eda_source, idea, idea_board, idea_delivery, idea_firmware, idea_keil, idea_tools, live
+from chippilot import ai, compose, design, eda_source, idea, idea_board, idea_delivery, idea_firmware, idea_keil, idea_tools, live
 
 CASES = {"blink":"每0.5秒闪一次","toggle":"按键切换灯的亮灭","timer":"按按钮亮灯1分钟",
          "counter":"按键计数","monitor":"每3秒记录温湿度","temperature":"每3秒测温湿度，温度超过30度亮灯",
@@ -156,7 +156,7 @@ class IdeaAPI(unittest.TestCase):
     def test_no_implicit_generation_or_provider_switch(self):
         with mock.patch.object(idea_delivery,"build") as build, mock.patch.object(idea.route_ai,"json_request") as ask:
             planned=json.loads(self.post("plan",{"source":"local","text":CASES["temperature"]}))
-            self.assertEqual(planned["result"]["plan"],TEMP)
+            self.assertEqual(planned["result"]["plan"],compose.plan(CASES["temperature"]))
             with self.assertRaises(urllib.error.HTTPError):
                 self.post("plan",{"source":"api","text":"闪灯","revision":"stale"})
             build.assert_not_called()
@@ -167,7 +167,7 @@ class IdeaAPI(unittest.TestCase):
             archive=Path(td)/"ChipIdea.zip"
             archive.write_bytes(b"abc")
             build.return_value={"directory":str(Path(td)/"Project"),"preview":False}
-            data=json.loads(self.post("build",{"plan":TEMP}))
+            data=json.loads(self.post("build",{"plan":compose.plan(CASES["temperature"])}))
             handle={"id":data["result"]["id"]}
             self.assertEqual(self.post("download",handle),b"abc")
             archive.write_bytes(b"wrong")

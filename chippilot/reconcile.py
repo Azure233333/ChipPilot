@@ -1,4 +1,4 @@
-"""Software <-> hardware engineering reconciliation for ChipPilot v0.9.
+"""Software <-> hardware engineering reconciliation for ChipPilot v1.0.
 
 The core question is simple: after changing a board or its pinout, does the
 firmware still talk to the right pins?

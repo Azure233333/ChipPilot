@@ -158,7 +158,9 @@ def _router(placed, plan, oled, cfg):
             for v in (22.05,959.05):
                 dx,dy=turn(u,v,angle)
                 keepouts.append((x+dx,y+dy,51+(cfg or {}).get("holeClearance",30)))
-    return Router(placed["pads"],plan["bounds"],keepouts,cfg)
+    router=Router(placed["pads"],plan["bounds"],keepouts,cfg)
+    router.check_arrival=plan.get("checkArrival",False)
+    return router
 
 
 def _route(placed, plan, oled, cfg=None, progress=None, *, strategy=None, record=None):
@@ -281,7 +283,7 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
     try:
         step("准备独立副本")
         if new:
-            project, pins = generate(source,folder,idea=True) if idea else generate(source,folder)
+            project, pins = generate(source,folder,idea=idea) if idea else generate(source,folder)
             _validate(folder)
             expected={(ref,pin):v for ref,items in pins.items() for pin,v in items.items() if v}
             if rename:
@@ -342,7 +344,18 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
                 report["decoupling"]=cfg["decoupling"]
                 store(job/"constraints.json",cfg)
                 oled=[ref for ref,c in parts.items() if "OLED-TH_L27.8" in c["footprint"]]
+                if idea=="system" and "LED4" in parts:
+                    # Four rows have too little inter-row space for text. Reserve
+                    # two aligned side columns, still checked against every pad.
+                    silk=plan.setdefault("silk",{})
+                    for i in range(1,5):
+                        for ref,offset in [(f"LED{i}",85),(f"R{i+6}",-195)]:
+                            x,y=plan["positions"][ref]
+                            silk[ref]=[x+offset,y+24]
                 placed=invoke("place",plan)
+                if idea=="system":
+                    placed["pads"].sort(key=lambda p:(p["ref"],int(p["pin"])))
+                    plan["checkArrival"]=True
                 store(job/"placement.json",dict(**placed,**plan))
                 padnet=pcb_map((p["ref"],p["pin"],p["net"]) for p in placed["pads"])
                 if padnet!=expected:

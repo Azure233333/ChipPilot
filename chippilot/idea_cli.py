@@ -1,0 +1,89 @@
+"""Preview, reproduce or recheck a composable project without the browser."""
+import argparse
+import csv
+import json
+from pathlib import Path
+from collections import Counter
+from . import ai, compose, design, idea_delivery, route_ai, system_board
+
+
+def load(file):
+    return json.loads(file.read_text(encoding="utf-8-sig"), object_pairs_hook=route_ai.unique)
+
+
+def recheck(directory):
+    """Recalculate from exported snapshots only. Never run code in the project."""
+    info=load(directory/"checks.json")
+    data=compose.validate(info["plan"])
+    net=(directory/"schematic.net").read_text(encoding="utf-8-sig")
+    pcb=load(directory/"pcb-check.json")
+    path=load(directory/"routes.json")
+    eng=load(directory/"engineering.json")
+    bom=idea_delivery.collect(net,system_board.circuit(data))
+    expected=Counter({p["code"]:p["count"] for p in bom})
+    if data["display"]:
+        expected["C5248080"]+=1
+    for name in ("LCSC.csv","BOM.csv"):
+        got=Counter()
+        with (directory/name).open(encoding="utf-8-sig",newline="") as f:
+            for row in csv.DictReader(f):
+                count=int(row["数量"])
+                if count<=0:
+                    raise ValueError(name+" 数量异常")
+                got[row["商品编号"]]+=count
+        if got!=expected:
+            raise ValueError(name+" 器件或数量与回读不符")
+    pads=design.pcb_map(pcb["pads"])
+    if (pcb["drc"] or pcb["unrouted"] or not eng["netlistVerified"] or not eng["geometryVerified"]
+            or not path.get("referenceOnly") or path.get("reference")!="GND"
+            or any(item.get("type") not in ("warn","info") for item in info["drc"])
+            or pads!=design.sch_map({"net":net})):
+        raise ValueError("检查记录、PCB 焊盘或网表不一致")
+    design.verify_geometry(path,pcb)
+    actual=dict(path,lines=pcb["tracks"],vias=pcb["drills"],bevels=pcb["bevels"],teardrops=pcb["teardrops"])
+    audit=design.audit(actual,pcb["padGeometry"],plane_contacts=design.plane_contacts(path,pcb))
+    inspection=design.screen(actual,pcb,pcb["padGeometry"])
+    design.enforce_reference(actual,pcb,inspection["reference"])
+    if audit["topology"]!="connected" or inspection["silkscreen"]["issues"]:
+        raise ValueError("导出铜线或丝印复验未通过")
+    return dict(nets=len(set(pads.values())),pins=len(pads),parts=sum(expected.values()),
+                mm=round(audit["length"]*.0254,2),review=info["review"],warnings=inspection["warnings"])
+
+
+def main(argv=None):
+    parser=argparse.ArgumentParser(description="ChipPilot 1.0 组合工程")
+    src=parser.add_mutually_exclusive_group(required=True)
+    src.add_argument("--text",help="自然语言需求，默认本机规则")
+    src.add_argument("--plan",type=Path,help="读取可编辑的选型 JSON")
+    src.add_argument("--check",type=Path,help="复核工程包中的导出快照，不启动 EDA")
+    parser.add_argument("--ai",action="store_true",help="将需求交给已用环境变量配置的 AI")
+    parser.add_argument("--build",action="store_true",help="在 idea-runs 新建完整工程，默认仅预览")
+    args=parser.parse_args(argv)
+    if args.ai and args.text is None:
+        parser.error("--ai 仅用于 --text")
+    if args.check is not None and args.build:
+        parser.error("快照复核不能同时建工程")
+    try:
+        if args.check is not None:
+            print("只复核导出快照，工程若有修改请在工作台重开并运行 DRC。")
+            print(json.dumps(recheck(args.check),ensure_ascii=False,indent=2))
+            return 0
+        cfg=None
+        if args.ai:
+            cfg=ai.resolve_config()
+            if cfg is None:
+                raise ValueError("请先配置 CHIPPILOT_AI_PROVIDER 和对应密钥")
+        data=load(args.plan) if args.plan is not None else compose.plan(args.text,cfg)
+        print(json.dumps(compose.describe(data),ensure_ascii=False,indent=2))
+        if args.build:
+            result=idea_delivery.build(data,progress=lambda msg:print(msg,flush=True))
+            print(result["review"],result["build"]["note"])
+            print(*result["board"]["warnings"],sep="\n")
+            print(Path(result["directory"])/"START.html")
+        return 0
+    except (OSError,ValueError,KeyError,TypeError,IndexError,RecursionError) as e:
+        parser.exit(1,"处理失败，"+str(e)+"\n")
+
+
+if __name__=="__main__":
+    raise SystemExit(main())

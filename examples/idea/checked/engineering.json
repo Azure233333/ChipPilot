@@ -1,0 +1,1271 @@
+{
+  "netlist": {
+    "scope": "原理图端点、PCB 焊盘和走线连通比对，不含全器件与模型级 LVS",
+    "pins": 84,
+    "nets": 15,
+    "matched": true
+  },
+  "drc": {
+    "schematic": [
+      {
+        "type": "warn",
+        "rule": "ATTRMATCHCODE",
+        "primitives": [
+          {
+            "primitiveId": "2df0f93e293fb03b",
+            "sheet": "6733d24d9b577434",
+            "name": "C1($1I7)"
+          },
+          {
+            "primitiveId": "2240cf3f2d1dd801",
+            "sheet": "6733d24d9b577434",
+            "name": "C2($1I8)"
+          },
+          {
+            "primitiveId": "2925c82beaf02536",
+            "sheet": "6733d24d9b577434",
+            "name": "LED1($1I24)"
+          },
+          {
+            "primitiveId": "19b24fdf4916c521",
+            "sheet": "6733d24d9b577434",
+            "name": "LED2($1I26)"
+          }
+        ]
+      }
+    ],
+    "pcb": [],
+    "unrouted": 0
+  },
+  "copper": {
+    "shortSpans": 13,
+    "teardrops": 96,
+    "length": 17417.1,
+    "nonGroundBottom": 0,
+    "score": 30200.1,
+    "topology": "connected",
+    "netCount": 15,
+    "stats": {
+      "3V3": {
+        "length": 7293.991,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 79
+      },
+      "ANODE1": {
+        "length": 150.0,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 1
+      },
+      "ANODE2": {
+        "length": 150.0,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 1
+      },
+      "BOOT0": {
+        "length": 340.208,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 2
+      },
+      "GND": {
+        "length": 1310.0,
+        "lower": 0,
+        "vias": 27,
+        "tracks": 27
+      },
+      "I2C1_SCL": {
+        "length": 1636.188,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 8
+      },
+      "I2C1_SDA": {
+        "length": 1987.609,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 15
+      },
+      "KEY1": {
+        "length": 631.335,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 6
+      },
+      "LIGHT1": {
+        "length": 295.355,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 2
+      },
+      "LIGHT2": {
+        "length": 349.203,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 2
+      },
+      "NRST": {
+        "length": 416.777,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 4
+      },
+      "SWCLK": {
+        "length": 752.487,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 3
+      },
+      "SWDIO": {
+        "length": 677.843,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 2
+      },
+      "USART1_RX": {
+        "length": 696.482,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 2
+      },
+      "USART1_TX": {
+        "length": 729.619,
+        "lower": 0,
+        "vias": 0,
+        "tracks": 3
+      }
+    },
+    "warnings": [],
+    "matches": [],
+    "corners": {
+      "turns45": 82,
+      "rightAngles": 0,
+      "acuteAngles": 0,
+      "junctions": 17,
+      "junctionRight": 25,
+      "junctionAcute": 0,
+      "issues": [],
+      "beveledSectors": 25,
+      "unbeveledSectors": 0
+    },
+    "spacing": "passed",
+    "angle": "45-degree turns; beveled junctions",
+    "minimumClearanceLowerBoundMil": 6,
+    "verifiedGroundDrops": 27,
+    "priority": {
+      "3V3": {
+        "criticalRefs": [
+          "U1"
+        ],
+        "density": 16,
+        "peakPin": "U1.48",
+        "kind": "power"
+      },
+      "ANODE1": {
+        "criticalRefs": [],
+        "density": 8,
+        "peakPin": "R7.2",
+        "kind": "signal"
+      },
+      "ANODE2": {
+        "criticalRefs": [],
+        "density": 7,
+        "peakPin": "R8.2",
+        "kind": "signal"
+      },
+      "BOOT0": {
+        "criticalRefs": [
+          "U1"
+        ],
+        "density": 15,
+        "peakPin": "U1.44",
+        "kind": "bus"
+      },
+      "GND": {
+        "criticalRefs": [
+          "U1"
+        ],
+        "density": 15,
+        "peakPin": "U1.47",
+        "kind": "ground"
+      },
+      "I2C1_SCL": {
+        "criticalRefs": [
+          "U1"
+        ],
+        "density": 14,
+        "peakPin": "U1.42",
+        "kind": "bus"
+      },
+      "I2C1_SDA": {
+        "criticalRefs": [
+          "U1"
+        ],
+        "density": 14,
+        "peakPin": "U1.43",
+        "kind": "bus"
+      },
+      "KEY1": {
+        "criticalRefs": [
+          "U1"
+        ],
+        "density": 10,
+        "peakPin": "U1.21",
+        "kind": "signal"
+      },
+      "LIGHT1": {
+        "criticalRefs": [
+          "U1"
+        ],
+        "density": 12,
+        "peakPin": "U1.19",
+        "kind": "signal"
+      },
+      "LIGHT2": {
+        "criticalRefs": [
+          "U1"
+        ],
+        "density": 11,
+        "peakPin": "U1.18",
+        "kind": "signal"
+      },
+      "NRST": {
+        "criticalRefs": [
+          "U1"
+        ],
+        "density": 15,
+        "peakPin": "U1.7",
+        "kind": "signal"
+      },
+      "SWCLK": {
+        "criticalRefs": [
+          "U1"
+        ],
+        "density": 13,
+        "peakPin": "U1.37",
+        "kind": "clock"
+      },
+      "SWDIO": {
+        "criticalRefs": [
+          "U1"
+        ],
+        "density": 13,
+        "peakPin": "U1.34",
+        "kind": "highSpeed"
+      },
+      "USART1_RX": {
+        "criticalRefs": [
+          "U1"
+        ],
+        "density": 14,
+        "peakPin": "U1.31",
+        "kind": "bus"
+      },
+      "USART1_TX": {
+        "criticalRefs": [
+          "U1"
+        ],
+        "density": 14,
+        "peakPin": "U1.30",
+        "kind": "bus"
+      }
+    },
+    "order": [
+      "GND",
+      "SWCLK",
+      "SWDIO",
+      "3V3",
+      "BOOT0",
+      "I2C1_SCL",
+      "I2C1_SDA",
+      "USART1_RX",
+      "USART1_TX",
+      "KEY1",
+      "NRST",
+      "LIGHT1",
+      "LIGHT2",
+      "ANODE1",
+      "ANODE2"
+    ],
+    "dropReport": {
+      "count": 96,
+      "viaEntries": 27,
+      "skipped": {
+        "short": 28,
+        "narrow": 9,
+        "shapeOrClearance": 6
+      },
+      "contacts": [
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "U2.2",
+          "x": 605,
+          "y": 890.6
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "C2.1",
+          "x": 1329.4,
+          "y": 1205
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "C2.1",
+          "x": 1329.4,
+          "y": 1205
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "C4.1",
+          "x": 1400,
+          "y": 659.4
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "J4.2",
+          "x": 230,
+          "y": 890
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "C9.1",
+          "x": 655.6,
+          "y": 555
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "R1.1",
+          "x": 970,
+          "y": 665.6
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "C6.1",
+          "x": 1590.6,
+          "y": 1230
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "R4.1",
+          "x": 1474.4,
+          "y": 1430
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "U3.8",
+          "x": 535,
+          "y": 592.4
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "R1.1",
+          "x": 970,
+          "y": 665.6
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "C3.1",
+          "x": 1780.6,
+          "y": 805
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "C5.1",
+          "x": 1234.4,
+          "y": 1060
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "R4.1",
+          "x": 1474.4,
+          "y": 1430
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "J3.1",
+          "x": 1945,
+          "y": 170
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "J1.1",
+          "x": 1340,
+          "y": 170
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "C9.1",
+          "x": 655.6,
+          "y": 555
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "C8.1",
+          "x": 560.6,
+          "y": 755
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "C6.1",
+          "x": 1590.6,
+          "y": 1230
+        },
+        {
+          "net": "3V3",
+          "layer": 1,
+          "contact": "J2.1",
+          "x": 1720,
+          "y": 1620
+        },
+        {
+          "net": "ANODE1",
+          "layer": 1,
+          "contact": "LED1.2",
+          "x": 2190.6,
+          "y": 945
+        },
+        {
+          "net": "ANODE1",
+          "layer": 1,
+          "contact": "R7.2",
+          "x": 2039.4,
+          "y": 945
+        },
+        {
+          "net": "ANODE2",
+          "layer": 1,
+          "contact": "LED2.2",
+          "x": 2190.6,
+          "y": 1095
+        },
+        {
+          "net": "ANODE2",
+          "layer": 1,
+          "contact": "R8.2",
+          "x": 2039.4,
+          "y": 1095
+        },
+        {
+          "net": "BOOT0",
+          "layer": 1,
+          "contact": "R3.1",
+          "x": 1040,
+          "y": 1045.6
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "U3.3",
+          "x": 435,
+          "y": 387.6
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 435,
+          "y": 445
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "U3.2",
+          "x": 485,
+          "y": 387.6
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 485,
+          "y": 445
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "U3.7",
+          "x": 485,
+          "y": 592.4
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 485,
+          "y": 535
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "U2.5",
+          "x": 605,
+          "y": 969.4
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 605,
+          "y": 1005
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "C8.2",
+          "x": 639.4,
+          "y": 755
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 640,
+          "y": 705
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "C9.2",
+          "x": 734.4,
+          "y": 555
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 735,
+          "y": 505
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "R3.2",
+          "x": 1040,
+          "y": 1124.4
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 1040,
+          "y": 1170
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "C7.2",
+          "x": 1410.6,
+          "y": 1230
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 1410,
+          "y": 1180
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 1420,
+          "y": 815
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 1540,
+          "y": 1045
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "C6.2",
+          "x": 1669.4,
+          "y": 1230
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 1670,
+          "y": 1180
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "C1.2",
+          "x": 1794.4,
+          "y": 1480
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 1795,
+          "y": 1430
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "J2.2",
+          "x": 1820,
+          "y": 1620
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 1820,
+          "y": 1565
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "C3.2",
+          "x": 1859.4,
+          "y": 805
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 1860,
+          "y": 755
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "J1.4",
+          "x": 1040,
+          "y": 170
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 985,
+          "y": 170
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "J3.4",
+          "x": 1645,
+          "y": 170
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 1590,
+          "y": 170
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "U3.4",
+          "x": 385,
+          "y": 387.6
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 350,
+          "y": 390
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "U3.1",
+          "x": 535,
+          "y": 387.6
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 570,
+          "y": 390
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "C4.2",
+          "x": 1400,
+          "y": 580.6
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 1350,
+          "y": 580
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "SW1.2",
+          "x": 2295,
+          "y": 595
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 2250,
+          "y": 595
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "J4.1",
+          "x": 230,
+          "y": 790
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 175,
+          "y": 790
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 1625,
+          "y": 840
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "LED1.1",
+          "x": 2269.4,
+          "y": 945
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 2230,
+          "y": 945
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 1395,
+          "y": 1020
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "C5.2",
+          "x": 1155.6,
+          "y": 1060
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 1105,
+          "y": 1060
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "LED2.1",
+          "x": 2269.4,
+          "y": 1095
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 2230,
+          "y": 1095
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "C2.2",
+          "x": 1250.6,
+          "y": 1205
+        },
+        {
+          "net": "GND",
+          "layer": 1,
+          "contact": "via",
+          "x": 1200,
+          "y": 1205
+        },
+        {
+          "net": "I2C1_SCL",
+          "layer": 1,
+          "contact": "U3.6",
+          "x": 435,
+          "y": 592.4
+        },
+        {
+          "net": "I2C1_SCL",
+          "layer": 1,
+          "contact": "R1.2",
+          "x": 970,
+          "y": 744.4
+        },
+        {
+          "net": "I2C1_SCL",
+          "layer": 1,
+          "contact": "J4.3",
+          "x": 230,
+          "y": 990
+        },
+        {
+          "net": "I2C1_SCL",
+          "layer": 1,
+          "contact": "U1.42",
+          "x": 1342.7,
+          "y": 920.2
+        },
+        {
+          "net": "I2C1_SDA",
+          "layer": 1,
+          "contact": "U2.4",
+          "x": 565.6,
+          "y": 969.4
+        },
+        {
+          "net": "I2C1_SDA",
+          "layer": 1,
+          "contact": "R2.2",
+          "x": 865,
+          "y": 1105.6
+        },
+        {
+          "net": "I2C1_SDA",
+          "layer": 1,
+          "contact": "U3.5",
+          "x": 385,
+          "y": 592.4
+        },
+        {
+          "net": "I2C1_SDA",
+          "layer": 1,
+          "contact": "U1.43",
+          "x": 1342.7,
+          "y": 939.8
+        },
+        {
+          "net": "I2C1_SDA",
+          "layer": 1,
+          "contact": "J4.4",
+          "x": 230,
+          "y": 1090
+        },
+        {
+          "net": "I2C1_SDA",
+          "layer": 1,
+          "contact": "J4.4",
+          "x": 230,
+          "y": 1090
+        },
+        {
+          "net": "LIGHT1",
+          "layer": 1,
+          "contact": "U1.19",
+          "x": 1677.3,
+          "y": 920.2
+        },
+        {
+          "net": "LIGHT1",
+          "layer": 1,
+          "contact": "R7.1",
+          "x": 1960.6,
+          "y": 945
+        },
+        {
+          "net": "LIGHT2",
+          "layer": 1,
+          "contact": "U1.18",
+          "x": 1677.3,
+          "y": 939.8
+        },
+        {
+          "net": "LIGHT2",
+          "layer": 1,
+          "contact": "R8.1",
+          "x": 1960.6,
+          "y": 1095
+        },
+        {
+          "net": "NRST",
+          "layer": 1,
+          "contact": "U1.7",
+          "x": 1519.8,
+          "y": 1097.3
+        },
+        {
+          "net": "NRST",
+          "layer": 1,
+          "contact": "R4.2",
+          "x": 1395.6,
+          "y": 1430
+        },
+        {
+          "net": "SWCLK",
+          "layer": 1,
+          "contact": "J1.3",
+          "x": 1140,
+          "y": 170
+        },
+        {
+          "net": "SWDIO",
+          "layer": 1,
+          "contact": "J1.2",
+          "x": 1240,
+          "y": 170
+        },
+        {
+          "net": "USART1_RX",
+          "layer": 1,
+          "contact": "U1.31",
+          "x": 1500.2,
+          "y": 762.7
+        },
+        {
+          "net": "USART1_RX",
+          "layer": 1,
+          "contact": "J3.3",
+          "x": 1745,
+          "y": 170
+        },
+        {
+          "net": "USART1_TX",
+          "layer": 1,
+          "contact": "J3.2",
+          "x": 1845,
+          "y": 170
+        }
+      ]
+    },
+    "finishing": {
+      "edits": [],
+      "before": 13,
+      "after": 13
+    },
+    "supply": {
+      "profile": null,
+      "bands": [],
+      "missingLoads": [
+        "3V3"
+      ]
+    },
+    "decoupling": [
+      {
+        "capacitor": "C1.1",
+        "powerPin": "J2.1",
+        "net": "3V3",
+        "lengthMil": 142.071,
+        "fromSource": true,
+        "vias": 0
+      },
+      {
+        "capacitor": "C2.1",
+        "powerPin": "U1.1",
+        "net": "3V3",
+        "lengthMil": 138.995,
+        "fromSource": false,
+        "vias": 0
+      },
+      {
+        "capacitor": "C3.1",
+        "powerPin": "U1.24",
+        "net": "3V3",
+        "lengthMil": 111.213,
+        "fromSource": false,
+        "vias": 0
+      },
+      {
+        "capacitor": "C4.1",
+        "powerPin": "U1.36",
+        "net": "3V3",
+        "lengthMil": 105.0,
+        "fromSource": false,
+        "vias": 0
+      },
+      {
+        "capacitor": "C5.1",
+        "powerPin": "U1.48",
+        "net": "3V3",
+        "lengthMil": 118.284,
+        "fromSource": false,
+        "vias": 0
+      },
+      {
+        "capacitor": "C6.1",
+        "powerPin": "U1.9",
+        "net": "3V3",
+        "lengthMil": 147.426,
+        "fromSource": false,
+        "vias": 0
+      },
+      {
+        "capacitor": "C8.1",
+        "powerPin": "U2.2",
+        "net": "3V3",
+        "lengthMil": 153.64,
+        "fromSource": false,
+        "vias": 0
+      },
+      {
+        "capacitor": "C9.1",
+        "powerPin": "U3.8",
+        "net": "3V3",
+        "lengthMil": 134.497,
+        "fromSource": false,
+        "vias": 0
+      }
+    ],
+    "referenceOnly": true
+  },
+  "screening": {
+    "routing": {
+      "topSignalPercent": 100.0,
+      "topSignalMil": 8813.107,
+      "bottomSignalMil": 0.0,
+      "pitchExceptions": [],
+      "layerParallel": [],
+      "orthogonalCrossings": 0,
+      "obliqueCrossings": []
+    },
+    "reference": {
+      "status": "screened",
+      "criticalCorridors": {
+        "SWCLK": {
+          "segments": 3,
+          "violations": 0,
+          "minimumMarginMil": 49.436,
+          "terminalOpenings": 1
+        },
+        "SWDIO": {
+          "segments": 2,
+          "violations": 0,
+          "minimumMarginMil": 6.304,
+          "terminalOpenings": 1
+        }
+      },
+      "referenceOnly": true,
+      "samples": 1703,
+      "excludedPadEscapes": 70,
+      "uncovered": {},
+      "regions": 1,
+      "bottomSignals": [],
+      "pitchMil": 5
+    },
+    "silkscreen": {
+      "checked": 26,
+      "issues": []
+    },
+    "parallelRisks": [
+      {
+        "nets": [
+          "BOOT0",
+          "I2C1_SDA"
+        ],
+        "parallelMil": 220.0,
+        "gapMil": 14.0
+      },
+      {
+        "nets": [
+          "I2C1_SCL",
+          "I2C1_SDA"
+        ],
+        "parallelMil": 240.0,
+        "gapMil": 14.0
+      }
+    ],
+    "critical": [
+      "SWCLK",
+      "SWDIO"
+    ],
+    "rails": [
+      "3V3",
+      "GND"
+    ],
+    "unbudgeted": [
+      "3V3",
+      "GND"
+    ],
+    "warnings": [
+      "存在长距离近邻平行线，需核查串扰",
+      "高速或敏感网须结合叠层和器件模型复核"
+    ],
+    "productionApproved": false,
+    "limits": [
+      "SI 仅筛查长度、换层和邻线，阻抗及眼图待板厂叠层和器件模型验证",
+      "PI 按给定载流表和可选直流压降预算检查，温升和瞬态压降待验证",
+      "EMC 仅检查地铜投影和换层风险，辐射、传导及安全绝缘待专项复核"
+    ]
+  },
+  "netlistVerified": true,
+  "geometryVerified": true,
+  "classes": {
+    "3V3": {
+      "width": 20,
+      "branch": 12,
+      "gap": 6,
+      "root": "J2.1",
+      "trunkEnd": "U1.9",
+      "class": "power"
+    },
+    "ANODE1": {
+      "width": 6,
+      "branch": 6,
+      "gap": 6,
+      "class": "signal"
+    },
+    "ANODE2": {
+      "width": 6,
+      "branch": 6,
+      "gap": 6,
+      "class": "signal"
+    },
+    "BOOT0": {
+      "width": 6,
+      "branch": 6,
+      "gap": 6,
+      "class": "bus",
+      "priority": 0
+    },
+    "GND": {
+      "width": 18,
+      "branch": 12,
+      "gap": 6,
+      "class": "ground"
+    },
+    "I2C1_SCL": {
+      "width": 6,
+      "branch": 6,
+      "gap": 6,
+      "priority": 1,
+      "root": "U1.42",
+      "trunkEnd": "U2.3",
+      "class": "bus"
+    },
+    "I2C1_SDA": {
+      "width": 6,
+      "branch": 6,
+      "gap": 6,
+      "priority": 2,
+      "root": "U1.43",
+      "trunkEnd": "U2.4",
+      "class": "bus"
+    },
+    "KEY1": {
+      "width": 6,
+      "branch": 6,
+      "gap": 6,
+      "priority": 0,
+      "class": "signal"
+    },
+    "LIGHT1": {
+      "width": 6,
+      "branch": 6,
+      "gap": 6,
+      "class": "signal"
+    },
+    "LIGHT2": {
+      "width": 6,
+      "branch": 6,
+      "gap": 6,
+      "class": "signal"
+    },
+    "NRST": {
+      "width": 6,
+      "branch": 6,
+      "gap": 6,
+      "class": "signal"
+    },
+    "SWCLK": {
+      "width": 6,
+      "branch": 6,
+      "gap": 6,
+      "class": "clock",
+      "maxVias": 0,
+      "maxLength": 1350
+    },
+    "SWDIO": {
+      "width": 6,
+      "branch": 6,
+      "gap": 6,
+      "class": "highSpeed",
+      "maxVias": 0
+    },
+    "USART1_RX": {
+      "width": 6,
+      "branch": 6,
+      "gap": 6,
+      "class": "bus"
+    },
+    "USART1_TX": {
+      "width": 6,
+      "branch": 6,
+      "gap": 6,
+      "class": "bus"
+    }
+  },
+  "attempts": [
+    {
+      "passNumber": 1,
+      "score": 33095.1,
+      "vias": 27,
+      "length": 17417.1,
+      "segments": 152,
+      "corners": {
+        "turns45": 82,
+        "rightAngles": 0,
+        "acuteAngles": 0,
+        "junctions": 17,
+        "junctionRight": 25,
+        "junctionAcute": 0,
+        "issues": [],
+        "beveledSectors": 25,
+        "unbeveledSectors": 0
+      },
+      "parallelRisks": 2
+    },
+    {
+      "passNumber": 2,
+      "error": "LIGHT1 主干 R7.1→U1.19 无路（LIGHT1 端点周围净空不足）"
+    },
+    {
+      "passNumber": 3,
+      "error": "LIGHT1 主干 U1.19→R7.1 无路（LIGHT1 端点周围净空不足）"
+    }
+  ],
+  "selected": 1
+}

@@ -1,0 +1,22 @@
+{
+  "mcu": "C8734",
+  "sensor": false,
+  "key": true,
+  "memory": true,
+  "display": false,
+  "uart": true,
+  "sampleMs": 2000,
+  "lights": [
+    {
+      "color": "red",
+      "when": "count",
+      "op": "ge",
+      "value": 10
+    },
+    {
+      "color": "green",
+      "when": "blink",
+      "ms": 2000
+    }
+  ]
+}

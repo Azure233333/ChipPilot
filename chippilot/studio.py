@@ -155,10 +155,10 @@ def verify(job,archive=None):
             archive.writestr("ChipPilot/"+key,content)
     if archive is not None:
         archive.writestr("ChipPilot/manifest.json",json.dumps(hashes,ensure_ascii=False,indent=2))
-        note=("ChipPilot v0.9 · "+r["status"]+"\n请完整解压，在嘉立创专业版打开 "+r["project"]+
+        note=("ChipPilot v1.0 · "+r["status"]+"\n请完整解压，在嘉立创专业版打开 "+r["project"]+
               "\n双击 review.html 复盘，查看 report.json 中的警告。\n仅完成本地检查，未作生产签核。")
         if r.get("mode")=="inspect":
-            note="ChipPilot v0.9 · 只读体检报告包。双击 review.html 检查网络差异和飞线。未包含工程原件，未作生产签核。"
+            note="ChipPilot v1.0 · 只读体检报告包。双击 review.html 检查网络差异和飞线。未包含工程原件，未作生产签核。"
         archive.writestr("ChipPilot/先读我.txt",note.encode("utf-8-sig"))
     return r
 

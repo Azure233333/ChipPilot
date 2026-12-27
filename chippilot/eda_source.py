@@ -103,7 +103,7 @@ def generate(path, folder, *, idea=False):
     lib = json.loads(PARTS.read_text(encoding="utf8"))
     if idea:
         from .idea_board import load_library
-        positions=load_library(lib)
+        positions=load_library(lib,extended=idea=="system")
     parts, pins = parse_input(path, lib["catalog"])
     page, sch, pcb = lib["page"], lib["sch"], lib["pcb"]
     is_r1 = set(parts) == set(R1)

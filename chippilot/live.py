@@ -1,4 +1,4 @@
-"""Localhost bridge for ChipPilot v0.9's engineering reconciliation + live hardware chat.
+"""Localhost bridge for ChipPilot v1.0's engineering reconciliation + live hardware chat.
 
 Serves the single-file chat workspace plus a small token-protected JSON API
 that talks to the serial link (chippilot.hardware).  The page can still be
@@ -27,7 +27,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from . import __version__
-from . import ai, idea, idea_delivery
+from . import ai, compose, idea_delivery
 from . import hardware
 from . import project_review
 from . import reconcile
@@ -588,10 +588,10 @@ def make_handler(state: LiveState, index_path: Path = INDEX, verbose: bool = Fal
                             raise ValueError("请先检查 AI 接口设置，再重新规划")
                     elif body.get("source")!="local":
                         raise ValueError("请选择规划方式")
-                    result=idea.describe(idea.plan(body.get("text"),cfg))
+                    result=compose.describe(compose.plan(body.get("text"),cfg))
                     result.update(source=cfg.model if cfg else "本机规则")
                 elif action=="build":
-                    data=idea.validate(body.get("plan"))
+                    data=compose.validate(body.get("plan"))
                     if not design.LOCK.acquire(blocking=False):
                         self._send_json(409,{"ok":False,"error":"本机正在设计，请稍后再试"})
                         return
@@ -602,6 +602,8 @@ def make_handler(state: LiveState, index_path: Path = INDEX, verbose: bool = Fal
                         handle=secrets.token_hex(16)
                         state.idea_files[handle]=(archive,design.digest(archive))
                         result["id"]=handle
+                        if (directory/"board.png").is_file():
+                            result["boardImage"]=base64.b64encode((directory/"board.png").read_bytes()).decode("ascii")
                         if result["preview"]:
                             result["image"]=base64.b64encode((directory/"schematic.png").read_bytes()).decode("ascii")
                     finally:
@@ -850,7 +852,7 @@ def create_server(http_port: int = 8765, serial_port: str | None = None, include
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="启动 ChipPilot v0.9 本地工程对账与实物桥工作台")
+    parser = argparse.ArgumentParser(description="启动 ChipPilot v1.0 本地工程对账与实物桥工作台")
     parser.add_argument("--http-port", type=int, default=8765, help="本地 HTTP 端口（默认 8765；0 表示自动选择）")
     parser.add_argument("--serial-port", help="串口或 pyserial URL（例如 COM5 / socket://127.0.0.1:9401）；不填则自动扫描 USB 串口")
     parser.add_argument("--all-ports", action="store_true", help="检测时把蓝牙等串口也纳入尝试（默认跳过）")

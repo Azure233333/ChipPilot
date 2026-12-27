@@ -1,0 +1,52 @@
+{
+  "mcu": "C8734",
+  "sensor": true,
+  "key": true,
+  "memory": false,
+  "display": false,
+  "uart": true,
+  "sampleMs": 3000,
+  "lights": [
+    {
+      "when": "any",
+      "tests": [
+        {
+          "when": "temp",
+          "op": "gt",
+          "value": 30
+        },
+        {
+          "when": "rh",
+          "op": "gt",
+          "value": 75
+        }
+      ],
+      "color": "red"
+    },
+    {
+      "when": "all",
+      "tests": [
+        {
+          "when": "temp",
+          "op": "le",
+          "value": 30
+        },
+        {
+          "when": "rh",
+          "op": "le",
+          "value": 75
+        }
+      ],
+      "color": "green"
+    },
+    {
+      "when": "timer",
+      "ms": 5000,
+      "color": "red"
+    },
+    {
+      "when": "fault",
+      "color": "green"
+    }
+  ]
+}

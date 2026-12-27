@@ -316,8 +316,18 @@ class Router:
                     bend=bool(vx or vy) and (vx,vy)!=(dx,dy)
                     if at_join and not safe_join(p,dx,dy):
                         continue
-                    if q in goal and not safe_join(q,-dx,-dy):
-                        continue
+                    if q in goal:
+                        if not safe_join(q,-dx,-dy):
+                            continue
+                        # For a capacitor-to-tree search the tee is the LAST
+                        # point. Reserve a straight approach for the new wedge
+                        # just as we do on departure from a tree.
+                        if getattr(self,"check_arrival",False) and any(a*dx+b*dy==0 for a,b in arms.get(q,())):
+                            need=max(self.rules[n]["width"],self.rules[n]["branch"])/2+.8
+                            hops=ceil(need/(s*hypot(dx,dy)))
+                            if any(prev.get((x-i*dx,y-i*dy,z))!=(x-(i+1)*dx,y-(i+1)*dy,z)
+                                   for i in range(hops-1)):
+                                continue
                     if bend and vx*dx+vy*dy<=0:
                         continue
                     ng=g+(14+distance*1.4 if dx and dy else 10+distance)

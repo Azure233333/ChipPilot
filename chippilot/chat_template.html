@@ -84,7 +84,7 @@
         <div class="chat-head-copy">
           <div class="workspace-label"><span class="pulse-bars" aria-hidden="true"></span> STM32 <i>/</i> 硬件设计工作台</div>
           <h1>说出你的想法，生成 STM32 工程</h1>
-          <p class="hero-lead">从原理图、采购清单到 Keil 5 代码，先看方案，再在本机生成。</p>
+          <p class="hero-lead">AI 选型与功能组合 · 原理图 · 自研双层布线 · DRC 与网表核对</p>
           <div class="hero-actions">
             <button class="hero-cta is-primary" id="hero-idea" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4Z"/></svg>想法建工程</button>
             <button class="hero-cta" id="hero-design" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h7v6h5m0-6h6"/><circle cx="16" cy="15" r="1.5"/></svg>绘图与布线</button>
@@ -453,24 +453,29 @@
 
 <dialog class="dialog" id="idea-dialog" aria-labelledby="idea-heading">
   <div class="dialog-top">
-    <div><span class="eyebrow">CHIPPILOT　/　IDEA LAB</span><h2 id="idea-heading">用一句话设计电路</h2></div>
+    <div><span class="eyebrow">CHIPPILOT　/　IDEA LAB</span><h2 id="idea-heading">从想法到双层 PCB</h2></div>
     <button class="dialog-close" type="button" data-close-dialog aria-label="关闭想法建工程">×</button>
   </div>
   <div class="dialog-body">
-    <div class="idea-ribbon"><strong>STM32F103C8T6</strong>　·　外接稳压 3.3 V　·　SWD 下载
-      <div>CubeMX 配置　 /　嘉立创原理图　 /　立创商城清单　 /　Keil 5 程序</div>
+    <div class="idea-ribbon"><strong>STM32F103　/　64 或 128 KB</strong>　·　外接稳压 3.3 V　·　SWD 下载
+      <div>自动选型　›　原理图与代码　›　布局布线　›　DRC 与网表复核</div>
     </div>
-    <div class="idea-row"><label for="idea-text"><b>你想做什么？</b></label>
+    <div class="idea-row"><label for="idea-text"><b>描述想法，或点下方 ＋ 组合功能</b></label>
       <button id="idea-settings" type="button">连接或更换 AI ↗</button></div>
-    <textarea id="idea-text" placeholder="例如，每 3 秒测一次温湿度，通过串口输出，超过 30 度就亮灯。" rows="3" maxlength="600"></textarea>
+    <textarea id="idea-text" placeholder="例如，按键计数，掉电记忆，达到 10 次亮红灯，OLED 显示。" rows="3" maxlength="600"></textarea>
     <div class="idea-examples">
-      <button data-example="每3秒测温湿度，温度超过30度亮灯，串口显示结果">温度提醒</button>
-      <button data-example="每5秒测温湿度，湿度超过70%亮灯，串口输出">湿度提醒</button>
-      <button data-example="按一次按钮，灯亮10秒，再按重新计时">定时灯</button>
-      <button data-example="按键计数，每次按下翻转指示灯，串口输出次数">按键计数</button>
-      <button data-example="每次按下按钮切换灯的亮灭">按键开关</button>
-      <button data-example="让红灯每2秒闪一次">闪灯</button>
-      <button data-example="每5秒采集温湿度并通过串口输出">温湿度监测</button>
+      <button data-example="用128KB主控，每3秒测温湿度，温度超过28度亮红灯，湿度超过70%亮绿灯，按键计数，掉电记忆，OLED屏，串口输出">环境监测站</button>
+      <button data-example="按键计数，掉电记忆，计数达到10次亮红灯，每2秒闪绿灯，串口输出">记忆计数器</button>
+      <button data-example="每5秒测温湿度，温度低于18度亮绿灯，温度超过30度亮红灯，OLED显示">双阈值提示</button>
+      <button data-example="按键切换红灯，每2秒闪绿灯">双灯控制</button>
+      <button data-example="每3秒测温湿度，温度超过30度或湿度超过75%亮红灯，温度不高于30度且湿度不高于75%亮绿灯，按键亮红灯5秒，故障亮绿灯，串口输出">四路状态灯</button>
+    </div>
+    <div class="idea-examples" id="idea-add">
+      <button data-add="每3秒测温湿度">＋ 温湿度</button><button data-add="按键计数">＋ 按键</button>
+      <button data-add="掉电记忆">＋ 计数保存</button><button data-add="OLED屏">＋ OLED</button>
+      <button data-add="串口输出">＋ 串口</button><button data-add="每2秒闪绿灯">＋ 闪灯</button>
+      <button data-add="温度超过30度亮红灯">＋ 高温灯</button>
+      <button data-add="湿度低于40%亮绿灯">＋ 低湿灯</button>
     </div>
     <div class="idea-row">
       <select id="idea-source" aria-label="规划方式"><option value="local">本机规则 · 适合示例</option><option value="api">已连接的 AI</option></select>
@@ -480,20 +485,20 @@
     <section id="idea-preview" hidden>
       <div class="idea-row"><h3 id="idea-title"></h3><span id="idea-model"></span></div>
       <div id="idea-desc"></div>
-      <div id="idea-pins"></div>
-      <div class="idea-row"><span>请核对时间、阈值和功能。修改想法后可重新规划。</span><button class="go" id="idea-build">生成整套工程</button></div>
+      <div id="idea-parts"></div><details><summary>查看引脚分配</summary><div id="idea-pins"></div></details>
+      <div class="idea-row"><span>请核对时间、阈值和功能。修改想法后可重新规划。</span><button class="go" id="idea-build">生成并自动布线</button></div>
     </section>
     <div id="idea-status" role="status" aria-live="polite"></div>
     <section id="idea-result" hidden>
-      <h3>工程文件已生成</h3>
+      <h3>原理图与 PCB 已回读</h3><div id="idea-metrics"></div>
       <div id="idea-check"></div>
       <p id="idea-warn"></p>
-      <div class="idea-examples"><button class="go" id="idea-download">下载完整 ZIP</button><button id="idea-next">交给 PCB 工作台 ↗</button></div>
+      <div class="idea-examples"><button class="go" id="idea-download">下载完整 ZIP</button><button id="idea-next">独立复查 PCB ↗</button></div>
       <p>解压后打开 START.html 查看器件、接线与验证步骤。工作目录</p>
       <code id="idea-path"></code>
-      <img id="idea-image" hidden alt="嘉立创导出的实际原理图">
+      <img id="idea-board" hidden alt="双层 PCB 回读图"><img id="idea-image" hidden alt="嘉立创导出的实际原理图">
     </section>
-    <p>支持上方七种玩法。需要本机 CubeMX、F1 固件包和嘉立创专业版 CLI。Keil ARMCC 5 可选。只创建新工程，采购、制板与烧录由你确认后手动进行。</p>
+    <p>支持总线共享、最多四路灯及复合条件。仅使用库内审核过引脚的器件，复杂需求请选择 AI。需要本机 CubeMX、F1 固件包和嘉立创专业版 CLI。Keil ARMCC 5 可选。只创建新工程，采购、制板与烧录由你确认后手动进行。</p>
   </div>
 </dialog>
 

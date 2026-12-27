@@ -42,7 +42,19 @@ if (cfg.pins) {
     for (const [line,net] of lines) {
         if (!await wire.create(line,net)) throw Error("绘制网络失败 "+net);
     }
-    if (cfg.idea) {
+    if (cfg.idea==="system") {
+        const labels=[[55,48,"01   STM32F103   /   SWD"],[500,48,"02   POWER & DATA"],[850,48,"03   BOOT & RESET"],
+          [55,450,"04   VDD BYPASS"],[680,607,"05   VDDA"],[225,571,"10 uF"],[825,701,"10 uF"]];
+        if(cfg.pins.LED1) labels.push([1340,48,"OUTPUTS    /    INDEPENDENT CHANNELS"]);
+        if(cfg.pins.R1)labels.push([55,770,"06   I2C1    /   100 kHz"]);
+        if(cfg.pins.U2)labels.push([55,940,"AHT20    /    0x38"]);
+        if(cfg.pins.U3)labels.push([390,966,"EEPROM    /    0x50"]);
+        if(cfg.pins.J4)labels.push([1030,966,"OLED    /    0x3C"]);
+        if(cfg.pins.SW1)labels.push([55,1180,"07    KEY    /    ACTIVE LOW"]);
+        for(const [x,y,label] of labels)
+            await eda.sch_PrimitiveText.create(x,-y,label,0,"#245C85","Arial",14,true,false,false,1);
+    }
+    if (cfg.idea===true) {
         const sections=[[55,48,"01    STM32F103C8T6    /    HSI 8 MHz"],[510,48,"02    3V3 IN    /    SWD"+(cfg.pins.J3?"    /    UART":"")],[855,48,"03    BOOT    /    RESET"],
             [55,450,"04    INPUT CAP    /    VDD DECOUPLING"],[55,605,"05    STATUS LED"],[680,605,"06    VDDA FILTER"]];
         sections.push([225,571,"10 uF"],[825,701,"10 uF"]);

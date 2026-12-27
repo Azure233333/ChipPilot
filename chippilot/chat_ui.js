@@ -1,4 +1,4 @@
-/* ChipPilot 芯航 v0.9 — reconciliation + chat + hardware bridge UI. All content escapes before markup. */
+/* ChipPilot 芯航 v1.0 — reconciliation + chat + hardware bridge UI. All content escapes before markup. */
 (function () {
   "use strict";
 
@@ -1815,7 +1815,7 @@
       }
     }
     return {
-    product: "ChipPilot 芯航 v0.9",
+    product: "ChipPilot 芯航 v1.0",
       jp1: v.jp1,
       firmware: v.firmware,
       firmwareLabel: v.firmwareLabel,
@@ -3240,6 +3240,13 @@
   for(const b of ideaField("dialog").querySelectorAll("[data-example]"))b.onclick=()=>{
     ideaField("text").value=b.dataset.example;ideaReset();ideaField("text").focus();
   };
+  for(const b of ideaField("add").querySelectorAll("[data-add]"))b.onclick=()=>{
+    const input=ideaField("text"),prev=input.value.trim();
+    if(!prev.split("，").includes(b.dataset.add)){
+      input.value=prev?prev+"，"+b.dataset.add:b.dataset.add;ideaReset();
+    }
+    input.focus();
+  };
   ideaField("plan").onclick=async()=>{
     if(ideaBusy)return;
     ideaReset();
@@ -3252,6 +3259,11 @@
       ideaField("title").textContent=draft.title;
       ideaField("model").textContent=draft.source;
       ideaField("desc").textContent=draft.behavior+"。";
+      ideaField("parts").replaceChildren(...draft.selected.map(p=>{
+        const row=document.createElement("div"),label=document.createElement("b"),code=document.createElement("code"),note=document.createElement("span");
+        label.textContent=p.name;code.textContent=p.code;note.textContent=p.reason;
+        row.append(label,code,note);return row;
+      }));
       ideaField("pins").replaceChildren(...draft.pins.map(p=>{
         const cell=document.createElement("div"),port=document.createElement("b");
         port.textContent=p.port;cell.append(port,"  "+p.use);return cell;
@@ -3278,7 +3290,10 @@
       ideaResult=r;
       ideaField("path").textContent=r.directory;
       ideaField("check").textContent=r.nets+" 个网络 · "+r.connections+" 个接点已核对 · "+r.groups+" 种物料共 "+r.parts+" 件。"+r.build.note+"。";
-      ideaField("warn").textContent=r.review+"。请复核电容、LED 极性和焊盘。当前 PCB 为空，尚未实测。";
+      ideaField("metrics").textContent="PCB DRC "+r.board.drc+"　·　飞线 "+r.board.unrouted+"　·　网表一致　·　顶层信号 "+r.board.top+"%　·　"+r.board.mm+" mm　·　"+r.board.vias+" 个过孔";
+      ideaField("warn").textContent=[r.review,...r.board.warnings,"尚未投板或实测"].join("。");
+      ideaField("board").hidden=!r.boardImage;
+      if(r.boardImage)ideaField("board").src="data:image/png;base64,"+r.boardImage;
       ideaField("image").hidden=!r.image;
       if(r.image)ideaField("image").src="data:image/png;base64,"+r.image;
       ideaField("result").hidden=false;ideaMessage("");
@@ -3289,7 +3304,7 @@
   ideaField("download").onclick=async()=>{
     try{
       const blob=await ideaRequest("download",{id:ideaResult.id});
-      const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ChipIdea-"+ideaResult.plan.mode+".zip";
+      const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ChipPilot-1.0-"+ideaResult.plan.mcu+".zip";
       a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
     }catch(e){ideaMessage(e.message,true)}
   };
@@ -3299,7 +3314,7 @@
     field("source").value="local";field("source").dispatchEvent(new Event("change"));
     field("file").value=ideaResult.project;
     for(const k of ["from","to","ioc","rules"])field(k).value="";
-    field("mode").value="pcb";field("ai").checked=false;
+    field("mode").value="inspect";field("ai").checked=false;
     openDesign();
   };
 

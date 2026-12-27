@@ -69,7 +69,11 @@ def build_keil(d):
             run([*cmd,src,"-o",obj],d,log)
             objects.append(obj)
         scatter=scratch/"ChipIdea.sct"
-        scatter.write_text(SCATTER,encoding="ascii")
+        target_model=tree.findtext(".//Device")
+        if target_model not in ("STM32F103CB","STM32F103C8"):
+            raise ValueError("Keil 目标芯片不支持")
+        linker=SCATTER.replace("0x10000","0x20000") if target_model=="STM32F103CB" else SCATTER
+        scatter.write_text(linker,encoding="ascii")
         axf=scratch/"ChipIdea.axf"
         run([cc.with_name("armlink.exe"),"--cpu=Cortex-M3","--library_type=microlib",
              "--scatter="+str(scatter),"--info=sizes",*objects,"-o",axf],d,log)

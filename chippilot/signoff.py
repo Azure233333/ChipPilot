@@ -69,6 +69,30 @@ def plane_contacts(path,pcb):
     raise ValueError("地过孔未全部接入同一个底层实心铜区")
 
 
+def _terminal_opening(ring,net,a,b,pads):
+    """Identify only the isolation opening of a terminating plated pad.
+
+    A trace necessarily ends inside that pad's antipad. Never excuse a
+    mid-span crossing, another net, a merged slot or an oversized clearance.
+    The 16 mil envelope is the same as the centreline escape check.
+    """
+    for pad in pads:
+        if pad["layer"]!=12 or pad["net"]!=net:
+            continue
+        x,y,w,h,_=pad_box(pad)
+        if min(hypot(u-x,v-y) for u,v in (a,b))>min(w,h):
+            continue
+        if not contains(ring,x,y):
+            continue
+        if pad["shape"][0]=="RECT":
+            fits=all(hypot(max(0,abs(u-x)-w),max(0,abs(v-y)-h))<=16 for u,v in ring)
+        else:
+            fits=all(hypot(u-x,v-y)<=min(w,h)+16 for u,v in ring)
+        if fits:
+            return True
+    return False
+
+
 def critical_corridors(path,pcb,areas):
     """Check full trace widths against the reopened plane contours and drill bores.
 
@@ -86,9 +110,15 @@ def critical_corridors(path,pcb,areas):
         margin=-width/2
         if z==1:
             for rings in areas:
-                if not contains(rings[0],x,y) or any(contains(h,x,y) for h in rings[1:]):
+                checked=[rings[0]]
+                for ring in rings[1:]:
+                    if _terminal_opening(ring,n,a,b,pcb.get("padGeometry",())):
+                        entry["terminalOpenings"]=entry.get("terminalOpenings",0)+1
+                    else:
+                        checked.append(ring)
+                if not contains(rings[0],x,y) or any(contains(h,x,y) for h in checked[1:]):
                     continue
-                edge=min(segment_dist(a,b,c,e) for ring in rings for c,e in zip(ring,ring[1:]+ring[:1]))
+                edge=min(segment_dist(a,b,c,e) for ring in checked for c,e in zip(ring,ring[1:]+ring[:1]))
                 for _,px,py,hole,_ in pcb.get("drills",[]):
                     edge=min(edge,point_dist((px,py),a,b)-hole/2)
                 margin=max(margin,edge-width/2)

@@ -1,0 +1,23 @@
+{
+  "mcu": "C8304",
+  "sensor": true,
+  "key": true,
+  "memory": true,
+  "display": true,
+  "uart": true,
+  "sampleMs": 3000,
+  "lights": [
+    {
+      "when": "temp",
+      "op": "gt",
+      "value": 28,
+      "color": "red"
+    },
+    {
+      "when": "rh",
+      "op": "gt",
+      "value": 70,
+      "color": "green"
+    }
+  ]
+}
