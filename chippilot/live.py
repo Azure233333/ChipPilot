@@ -1,4 +1,4 @@
-"""Localhost bridge for ChipPilot v1.0's engineering reconciliation + live hardware chat.
+"""Localhost bridge for ChipPilot v1.1's engineering reconciliation + live hardware chat.
 
 Serves the single-file chat workspace plus a small token-protected JSON API
 that talks to the serial link (chippilot.hardware).  The page can still be
@@ -563,6 +563,28 @@ def make_handler(state: LiveState, index_path: Path = INDEX, verbose: bool = Fal
             if not self._authorized():
                 self._send_json(403,{"ok":False,"error":"missing or bad token"})
                 return
+            draft=None
+
+            def register(result):
+                directory=Path(result["directory"])
+                archive=directory.parent/"ChipIdea.zip"
+                stamp=None
+                if result.get("stage")=="layout":
+                    stamp=design.digest(directory/"layout-manifest.json")
+                handle=secrets.token_hex(16)
+                state.idea_files[handle]=(archive,design.digest(archive),stamp)
+                return dict(result,id=handle)
+
+            def remember(result):
+                nonlocal draft
+                draft=register(result)
+
+            def attach_images(result):
+                folder=Path(result["directory"])
+                for key,name in (("boardImage","board.png"),("image","schematic.png")):
+                    if (folder/name).is_file():
+                        result[key]=base64.b64encode((folder/name).read_bytes()).decode("ascii")
+
             try:
                 size=int(self.headers.get("Content-Length","0"))
                 if not 0<size<=8192:
@@ -574,7 +596,7 @@ def make_handler(state: LiveState, index_path: Path = INDEX, verbose: bool = Fal
                     entry=state.idea_files.get(body.get("id"))
                     if not entry:
                         raise ValueError("请从当前会话生成或到 idea-runs 查看历史文件")
-                    archive,digest=entry
+                    archive,digest,_=entry
                     if archive.is_symlink() or design.digest(archive)!=digest:
                         raise ValueError("交付包已改变，请重新生成")
                     self._send(200,archive.read_bytes(),"application/zip",{
@@ -590,30 +612,48 @@ def make_handler(state: LiveState, index_path: Path = INDEX, verbose: bool = Fal
                         raise ValueError("请选择规划方式")
                     result=compose.describe(compose.plan(body.get("text"),cfg))
                     result.update(source=cfg.model if cfg else "本机规则")
-                elif action=="build":
-                    data=compose.validate(body.get("plan"))
+                elif action in ("build","route"):
+                    if action=="build":
+                        data=compose.validate(body.get("plan"))
+                        auto=body.get("autoRoute",True)
+                        if type(auto) is not bool:
+                            raise ValueError("自动布线选项无效")
+                    else:
+                        if set(body)!={"id"} or type(body.get("id")) is not str:
+                            raise ValueError("续布仅接受本会话的底稿编号")
+                        entry=state.idea_files.get(body["id"])
+                        if not entry or not entry[2]:
+                            raise ValueError("请选择当前会话的未布线底稿")
+                        archive,digest,stamp=entry
+                        if archive.is_symlink() or design.digest(archive)!=digest:
+                            raise ValueError("底稿包已改变，停止布线")
                     if not design.LOCK.acquire(blocking=False):
                         self._send_json(409,{"ok":False,"error":"本机正在设计，请稍后再试"})
                         return
                     try:
-                        result=idea_delivery.build(data,progress=lambda msg:setattr(state,"design_stage",msg))
-                        directory=Path(result["directory"])
-                        archive=directory.parent/"ChipIdea.zip"
-                        handle=secrets.token_hex(16)
-                        state.idea_files[handle]=(archive,design.digest(archive))
-                        result["id"]=handle
-                        if (directory/"board.png").is_file():
-                            result["boardImage"]=base64.b64encode((directory/"board.png").read_bytes()).decode("ascii")
-                        if result["preview"]:
-                            result["image"]=base64.b64encode((directory/"schematic.png").read_bytes()).decode("ascii")
+                        def progress(msg):
+                            state.design_stage=msg
+                        if action=="build":
+                            raw=idea_delivery.build(data,progress=progress,auto_route=auto,on_layout=remember)
+                            result=draft if draft and not auto else register(raw)
+                            if draft and auto:
+                                result["layoutId"]=draft["id"]
+                        else:
+                            raw=idea_delivery.route_layout(archive.parent/"Project",progress,expected_digest=stamp)
+                            result=register(raw)
+                            result["layoutId"]=body["id"]
+                        attach_images(result)
                     finally:
                         state.design_stage=""
                         design.LOCK.release()
                 else:
                     raise ValueError("未知工程操作")
                 self._send_json(200,{"ok":True,"result":result})
-            except (ValueError,TypeError,OSError,RecursionError) as exc:
-                self._send_json(400,{"ok":False,"error":str(exc)[:600] or "想法建工程失败"})
+            except (ValueError,TypeError,OSError,KeyError,RecursionError) as exc:
+                error={"ok":False,"error":str(exc)[:600] or "想法建工程失败"}
+                if draft:
+                    error["layout"]=draft
+                self._send_json(400,error)
 
         def _handle_route_probe(self):
             if not self._authorized():
@@ -852,7 +892,7 @@ def create_server(http_port: int = 8765, serial_port: str | None = None, include
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="启动 ChipPilot v1.0 本地工程对账与实物桥工作台")
+    parser = argparse.ArgumentParser(description="启动 ChipPilot v1.1 本地工程对账与实物桥工作台")
     parser.add_argument("--http-port", type=int, default=8765, help="本地 HTTP 端口（默认 8765；0 表示自动选择）")
     parser.add_argument("--serial-port", help="串口或 pyserial URL（例如 COM5 / socket://127.0.0.1:9401）；不填则自动扫描 USB 串口")
     parser.add_argument("--all-ports", action="store_true", help="检测时把蓝牙等串口也纳入尝试（默认跳过）")

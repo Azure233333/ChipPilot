@@ -255,7 +255,10 @@ def _prepare(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, outp
 
 
 def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=DEFAULT_OUT,
-          progress=None, strategy=None, idea=False):
+          progress=None, strategy=None, idea=False, layout_only=False, resume=None):
+    if layout_only or resume is not None:
+        if not route or idea!="system" or not rules or rename or ioc or (layout_only and (resume is not None or strategy)):
+            raise ValueError("分阶段布线仅支持带原始规则的组合工程")
     if strategy is not None:
         from .route_ai import Request,Replay
         if not route or not isinstance(strategy,(Request,Replay)):
@@ -263,6 +266,8 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
     source,ioc,rules,cfg,output,files=_prepare(source,route=route,rename=rename,ioc=ioc,rules=rules,output=output)
     ext=source.suffix.lower()
     new=ext in (".json",".net",".netlist")
+    if (layout_only and not new) or (resume is not None and ext!=".eprj3"):
+        raise ValueError("底稿需要网表生成，续布需要已保存的布局工程")
     before = {f:digest(f) for f in files}
     if rules:
         before[rules]=digest(rules)
@@ -271,11 +276,11 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
     output.mkdir(parents=True,exist_ok=True)
     job = Path(tempfile.mkdtemp(prefix=time.strftime("CP-%Y%m%d-%H%M%S-"), dir=output))
     base = job/"layout-only" if route else job
-    folder = base/("ChipPilot" if new else "Copy")
+    folder = base/("ChipPilot" if new or resume is not None else "Copy")
     folder.mkdir(parents=True)
     report={"source":source.name,"sourceSHA256":before[source],"directory":str(job),
             "mode":"generate" if new else "copy",
-            "router":"ChipPilot A* / 2 layers" if route else None,"rename":rename,"stages":[]}
+            "router":"ChipPilot A* / 2 layers" if route and not layout_only else None,"rename":rename,"stages":[]}
     def step(msg):
         report["stages"].append(msg)
         if progress:
@@ -327,7 +332,17 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
             sch=confirm_netlist(invoke,sch,expected,step)
             export_netlist(job,sch)
             report.update(nets=len(set(expected.values())),pins=len(expected),wires=sch["wires"])
-            if route:
+            if resume is not None:
+                step("复核已保存的布局与焊盘，保留器件位置")
+                measured=invoke("check",{"board":True,"inspect":True})["pcb"]
+                plan=resume
+                placed=unwired_layout(measured,plan,expected)
+                oled=[]  # The system board uses a cable header, no panel mounting holes.
+                store(job/"placement.json",dict(plan,**placed))
+                store(job/"constraints.json",cfg)
+                report.update(components=placed["count"],zones=plan["zones"],iterations=[],
+                              resumed=True,decoupling=plan["decoupling"])
+            elif route:
                 step("同步封装并读取实际焊盘")
                 net=parse_protel_netlist(sch["net"])
                 parts={c["designator"]:c for c in net["components"]}
@@ -361,7 +376,7 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
                 if padnet!=expected:
                     raise ValueError("焊盘与原理图不一致，已停止布线")
                 report.update(components=placed["count"],zones=plan["zones"],iterations=[])
-        if route:
+        if route and not layout_only:
             step("先关键网络后普通网络，按主干和分支规划并比较候选路径")
             source_folder=folder
             ranked=[]
@@ -456,7 +471,7 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
             report["formatVerified"]=True
         step("从磁盘重开并核验网表、飞线和 DRC" if route else "从磁盘重开并核验原理图网表和 DRC")
         with session(project) as invoke:
-            checked=invoke("check",{"board":route})
+            checked=invoke("check",{"board":route,"inspect":True} if layout_only else {"board":route})
             checked["sch"]=confirm_netlist(invoke,checked["sch"],expected,step)
             step("导出设计预览")
             try:
@@ -476,6 +491,15 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
         if idea:
             export_netlist(job,checked["sch"])
         report["schematicDRC"]=checked["sch"]["drc"]
+        if layout_only:
+            measured=checked["pcb"]
+            placed=unwired_layout(measured,dict(plan,**placed),expected)
+            store(job/"placement.json",dict(plan,**placed))
+            store(job/"layout-check.json",measured)
+            report.update(status="layout",unrouted=measured["unrouted"],layoutDRC=measured["drc"],
+                          netlistVerified=True,productionApproved=False)
+            step("布局底稿已回读，等待生成采购清单")
+            return report
         if route:
             verify_saved(job,project,checked,expected,path,cfg,report,step)
             if multi:
@@ -509,6 +533,29 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
                 store(job/"report.json",report)
         if not report["originalUnchanged"]:
             raise RuntimeError("运行期间源文件发生变化，请检查源目录")
+
+
+def unwired_layout(pcb,plan,expected):
+    """Reject a changed or partially routed board before using the saved placement."""
+    w,h=plan["bounds"]
+    border=[0,0,"L",w,0,w,-h,0,-h,0,0]
+    # Pro 4.1.128 includes the footprint pads in PrimitivePad.getAll().
+    if (pcb["tracks"] or pcb["drills"] or pcb["lines"] or pcb["vias"] or
+            any(pcb["extra"].get(k) != 0 for k in ("Arc","Region","Fill","Pour")) or
+            pcb["extra"].get("Pad")!=len(pcb["padGeometry"]) or
+            pcb["extra"].get("Polyline")!=1 or len(pcb["outlines"])!=1 or
+            pcb["outlines"][0].get("polygon",{}).get("polygon")!=border):
+        raise ValueError("底稿含走线、过孔、额外铜皮或板框异常，拒绝覆盖")
+    if pcb_map(pcb["pads"])!=expected:
+        raise ValueError("已布局 PCB 与原理图焊盘网络不一致")
+    def geometry(pads):
+        return sorted((p["ref"],int(p["pin"]),p["net"] or "",p["layer"],
+                       round(p["x"],3),round(p["y"],3),round(p["rotation"]%360,3),
+                       json.dumps(p["shape"],sort_keys=True)) for p in pads)
+    pads=pcb["padGeometry"]
+    if geometry(pads)!=geometry(plan["pads"]) or {p["ref"] for p in pads}!=set(plan["positions"]):
+        raise ValueError("底稿焊盘位置、封装或网络已改变，请重新生成方案")
+    return dict(count=len(plan["positions"]),pads=sorted(pads,key=lambda p:(p["ref"],int(p["pin"]))))
 
 
 def verify_saved(job,project,checked,expected,path,cfg,report,step):

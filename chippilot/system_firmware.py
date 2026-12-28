@@ -97,7 +97,7 @@ def blocks(data):
     flags=[]
     if d["uart"]:
         code+=SERIAL
-        setup.append('send_line("ChipPilot 1.0 ready\\r\\n");')
+        setup.append('send_line("ChipPilot 1.1 ready\\r\\n");')
     if d["key"]:
         code+=KEY
         decl+=["uint32_t count=0;","uint8_t hit;"]

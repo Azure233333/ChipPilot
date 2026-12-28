@@ -538,7 +538,7 @@
   },
   "meta": {
     "product": "ChipPilot 芯航",
-    "version": "v1.0",
+    "version": "v1.1",
     "edition": "副本设计 + 工程对账版",
     "subtitle": "STM32 软硬件工程对账",
     "board": "F103 BASE / R1",

@@ -1,4 +1,4 @@
-# ChipPilot 芯航 v1.0 文件清单
+# ChipPilot 芯航 v1.1 文件清单
 
 运行与验收见 [README.md](README.md)。本版增加以下设计文件，后半部分保留 v0.4 文件说明和历史数量。
 
@@ -7,7 +7,9 @@
 | chippilot/compose.py | AI 或本地解析、元器件选择、规则校验、共享总线和引脚映射 |
 | chippilot/system_board.py | 功能组合、硬件连接图、参数化布局和布线约束 |
 | chippilot/system_firmware.py | 按键、测量、EEPROM、OLED、串口和并行灯光逻辑 |
-| chippilot/idea_cli.py | 预览、批量复建和工程快照核验 |
+| chippilot/idea_cli.py | 预览、自动生成、底稿续布和快照核验 |
+| chippilot/design.py | 组合板分阶段布局、焊盘与板框校验、本地寻路及保存后 DRC |
+| tests/test_staged_routing.py | 布线顺序、底稿完整性、失败恢复与接口权限 |
 | tests/test_system.py、examples/idea/combo | v1.0 回归测试和三个可编辑方案 |
 | chippilot/idea.py | v0.9 的固定模式兼容入口 |
 | chippilot/idea_board.py | 生成电路、局部器件库与图纸分区 |

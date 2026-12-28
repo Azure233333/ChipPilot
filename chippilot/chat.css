@@ -1537,3 +1537,14 @@ body {
 #idea-dialog summary{cursor:pointer;color:#1552b5}
 #idea-metrics{background:#e2f7f4;color:#00675a;font-weight:650;border-radius:9px;padding:10px;margin:12px 0}
 @media(max-width:560px){#idea-parts>div{grid-template-columns:1fr auto}#idea-parts span{grid-column:1/-1}}
+
+#idea-dialog .idea-options{border-top:1px solid #deebff;padding-top:14px;margin-bottom:0}
+#idea-dialog .idea-options label{color:#123c78;display:flex;align-items:center;gap:7px;font-weight:650;cursor:pointer}
+#idea-auto{width:17px;height:17px;accent-color:#145beb;margin:0}
+#idea-steps{display:grid;grid-template-columns:repeat(6,1fr);list-style:none;margin:16px 0 10px;padding:0;gap:4px;scroll-margin-top:85px}
+#idea-steps li{border-top:4px solid #d9e5f7;color:#506887;text-align:center;font-size:12px;padding-top:6px}
+#idea-steps .running{border-color:#1769ff;color:#0f4dc6;background:#e6f1ff;font-weight:bold}
+#idea-steps .done{border-color:#15928b;color:#03685e}
+#idea-steps .failed{border-color:#d06b19;color:#8d4400}
+#idea-result #idea-metrics{font-weight:600;color:#1356b8;line-height:1.85}
+@media(max-width:420px){#idea-steps li{font-size:11px}#idea-steps{grid-template-columns:1fr 1fr 1.5fr 1.25fr 1fr 1fr}}

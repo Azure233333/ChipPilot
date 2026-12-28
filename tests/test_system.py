@@ -1,4 +1,4 @@
-"""Offline checks for the v1.0 integrated design path. No live API credentials."""
+"""Offline checks for the v1.1 integrated design path. No live API credentials."""
 import json
 import shutil
 from pathlib import Path

@@ -95,7 +95,7 @@ python -B tools\build_bench_gcc.py --gcc-bin "C:\路径\arm-gnu-toolchain\bin" -
 
 ### 2.1 本机实机记录（2026-12-22，STM32F103C8T6 + 4 针 OLED + ST-Link/V2）
 
-- **烧录**：`bench_flash.cmd` 经 ST-Link/V2（`STM32 STLink`，唯一 ID `37FF71064E573436DF561743`，PID 3748）→ pyOCD 0.47 → Keil.STM32F1xx_DFP 2.4.1 的 `stm32f103c8` 目标；烧录成功（擦除/写入 2048 B），随后 `reset` 运行。
+- **烧录**：`bench_flash.cmd` 经 ST-Link/V2（`STM32 STLink`，唯一 ID `[已脱敏]`，PID 3748）→ pyOCD 0.47 → Keil.STM32F1xx_DFP 2.4.1 的 `stm32f103c8` 目标；烧录成功（擦除/写入 2048 B），随后 `reset` 运行。
 - **SWD 读回 RAM**（不是用模拟数据推断）：
   - `g_oled_addr`（0x20000400）= **0x3C**：OLED 在 0x3C 应答；
   - framebuffer（0x20000000，1024 B）按固件字模解码为：

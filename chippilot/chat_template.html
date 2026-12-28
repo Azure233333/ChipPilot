@@ -458,7 +458,7 @@
   </div>
   <div class="dialog-body">
     <div class="idea-ribbon"><strong>STM32F103　/　64 或 128 KB</strong>　·　外接稳压 3.3 V　·　SWD 下载
-      <div>自动选型　›　原理图与代码　›　布局布线　›　DRC 与网表复核</div>
+      <div>自动选型　›　图纸、布局与代码　›　采购清单　›　自主布线与复核</div>
     </div>
     <div class="idea-row"><label for="idea-text"><b>描述想法，或点下方 ＋ 组合功能</b></label>
       <button id="idea-settings" type="button">连接或更换 AI ↗</button></div>
@@ -486,14 +486,24 @@
       <div class="idea-row"><h3 id="idea-title"></h3><span id="idea-model"></span></div>
       <div id="idea-desc"></div>
       <div id="idea-parts"></div><details><summary>查看引脚分配</summary><div id="idea-pins"></div></details>
-      <div class="idea-row"><span>请核对时间、阈值和功能。修改想法后可重新规划。</span><button class="go" id="idea-build">生成并自动布线</button></div>
+      <div class="idea-row idea-options">
+        <label><input type="checkbox" id="idea-auto" checked> 工程生成后自动布线</label>
+        <button class="go" id="idea-build">生成并自动布线</button>
+      </div>
+      <p id="idea-explain">先保存原理图、PCB 布局、CubeMX、Keil 5 和立创采购单，再用 ChipPilot A* 布线并复核。两份工程可分别下载。</p>
     </section>
+    <ol id="idea-steps" hidden aria-label="工程生成进度"><li>配置</li><li>代码</li><li>图纸布局</li><li>采购单</li><li>布线</li><li>复核</li></ol>
     <div id="idea-status" role="status" aria-live="polite"></div>
     <section id="idea-result" hidden>
-      <h3>原理图与 PCB 已回读</h3><div id="idea-metrics"></div>
+      <h3 id="idea-heading-result">原理图与 PCB 已回读</h3><div id="idea-metrics"></div>
       <div id="idea-check"></div>
       <p id="idea-warn"></p>
-      <div class="idea-examples"><button class="go" id="idea-download">下载完整 ZIP</button><button id="idea-next">独立复查 PCB ↗</button></div>
+      <div class="idea-examples">
+        <button class="go" id="idea-route" hidden>开始自动布线</button>
+        <button class="go" id="idea-download">下载布线工程</button>
+        <button id="idea-layout" hidden>下载未布线底稿</button>
+        <button id="idea-next">独立复查 PCB ↗</button>
+      </div>
       <p>解压后打开 START.html 查看器件、接线与验证步骤。工作目录</p>
       <code id="idea-path"></code>
       <img id="idea-board" hidden alt="双层 PCB 回读图"><img id="idea-image" hidden alt="嘉立创导出的实际原理图">

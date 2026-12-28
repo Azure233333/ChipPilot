@@ -1,4 +1,4 @@
-/* ChipPilot 芯航 v1.0 — reconciliation + chat + hardware bridge UI. All content escapes before markup. */
+/* ChipPilot 芯航 v1.1 — reconciliation + chat + hardware bridge UI. All content escapes before markup. */
 (function () {
   "use strict";
 
@@ -1815,7 +1815,7 @@
       }
     }
     return {
-    product: "ChipPilot 芯航 v1.0",
+    product: "ChipPilot 芯航 v1.1",
       jp1: v.jp1,
       firmware: v.firmware,
       firmwareLabel: v.firmwareLabel,
@@ -3199,7 +3199,24 @@
       "本机按关键词解析示例，不请求 API。自由描述建议选择 AI 规划。";
     ideaField("plan").disabled=ideaBusy || !hardware.live || (api&&!ai.available);
   }
+  function ideaProgress(n,mode="running"){
+    const steps=ideaField("steps");
+    steps.hidden=!n;
+    Array.from(steps.children).forEach((item,i)=>{
+      item.className=i+1<n?"done":i+1===n?mode:"";
+      if(i+1===n)item.setAttribute("aria-current","step");
+      else item.removeAttribute("aria-current");
+    });
+  }
+  ideaField("auto").onchange=()=>{
+    const auto=ideaField("auto").checked;
+    ideaField("build").textContent=auto?"生成并自动布线":"生成工程底稿";
+    ideaField("explain").textContent=auto?
+      "先保存原理图、PCB 布局、CubeMX、Keil 5 和立创采购单，再用 ChipPilot A* 布线并复核。两份工程可分别下载。":
+      "生成完整工程后先停在布局阶段。可下载未布线底稿，或点击“开始自动布线”继续，保留现有布局和代码。";
+  };
   function ideaReset(){
+    ideaProgress(0);
     ideaDraft=null;ideaResult=null;
     ideaField("preview").hidden=ideaField("result").hidden=true;
     ideaMessage("");ideaNotice();
@@ -3215,7 +3232,7 @@
   }
   function ideaLock(active){
     ideaBusy=active;
-    for(const el of ideaField("dialog").querySelectorAll("button:not([data-close-dialog]),textarea,select"))el.disabled=active;
+    for(const el of ideaField("dialog").querySelectorAll("button:not([data-close-dialog]),textarea,select,input"))el.disabled=active;
     ideaNotice();
   }
   async function ideaRequest(action,data){
@@ -3223,7 +3240,7 @@
       headers:{"Content-Type":"application/json","X-ChipPilot-Token":hardware.token},body:JSON.stringify(data)});
     if(action==="download" && response.ok)return await response.blob();
     const json=await response.json();
-    if(!response.ok||!json.ok)throw Error(json.error||"请检查本机连接");
+    if(!response.ok||!json.ok)throw Object.assign(Error(json.error||"请检查本机连接"),{layout:json.layout});
     return json.result;
   }
   document.getElementById("hero-idea").onclick=()=>openIdea();
@@ -3273,41 +3290,65 @@
     }catch(e){ideaMessage(e.message,true)}
     finally{ideaLock(false)}
   };
-  ideaField("build").onclick=async()=>{
-    if(ideaBusy||!ideaDraft)return;
-    ideaLock(true);ideaField("result").hidden=true;
-    ideaMessage("正在启动本机工具，生成可能需要几分钟…");
-    ideaField("status").scrollIntoView({block:"nearest"});
+  function showIdea(r){
+    ideaResult=r;
+    const pending=r.stage==="layout";
+    ideaProgress(pending?4:6,"done");
+    ideaField("heading-result").textContent=pending?"底稿已保存 · 尚未布线":"自动布线与复核完成";
+    ideaField("path").textContent=r.directory;
+    ideaField("check").textContent=r.nets+" 个网络 · "+r.connections+" 个接点已核对 · "+r.groups+" 种物料共 "+r.parts+" 件。"+r.build.note+"。";
+    ideaField("metrics").textContent=pending?
+      "待连接 "+r.board.unrouted+" 条飞线 · 图纸、代码和采购单已生成":
+      "飞线 "+r.routing.initialUnrouted+" → "+r.board.unrouted+"　·　PCB DRC "+r.board.drc+"　·　网表一致　·　顶层信号 "+r.board.top+"%　·　"+r.board.mm+" mm　·　"+r.board.vias+" 个过孔";
+    ideaField("warn").textContent=[r.review,...r.board.warnings,pending?"底稿禁止投板":"尚未投板或实测"].join("。");
+    ideaField("route").hidden=!pending;
+    ideaField("download").hidden=pending;
+    ideaField("layout").hidden=!pending&&!r.layoutId;
+    ideaField("next").hidden=pending;
+    for(const [key,v] of [["board",r.boardImage],["image",r.image]]){
+      ideaField(key).hidden=!v;
+      if(v)ideaField(key).src="data:image/png;base64,"+v;
+    }
+    ideaField("result").hidden=false;
+    ideaField("result").scrollIntoView({block:"start"});
+  }
+  async function runIdea(resume){
+    if(ideaBusy||!ideaDraft||(resume&&ideaResult?.stage!=="layout"))return;
+    let step=resume?5:1,active=true;
+    ideaLock(true);ideaProgress(step);
+    ideaField("result").hidden=true;
+    ideaMessage(resume?"正在复核底稿并准备布线副本…":"正在启动本机工具，完整流程可能需要几分钟…");
+    ideaField("steps").scrollIntoView({block:"nearest"});
     const poll=setInterval(async()=>{
       try{
         const r=await fetch("/api/design/status",{headers:{"X-ChipPilot-Token":hardware.token}});
-        const data=await r.json();
-        if(ideaBusy&&data.stage)ideaMessage(data.stage);
+        const data=await r.json(),n=Number(/^([1-6])\/6/.exec(data.stage)?.[1]);
+        if(active&&n>=step){step=n;ideaProgress(step);ideaMessage(data.stage)}
       }catch(_){}
     },1500);
     try{
-      const r=await ideaRequest("build",{plan:ideaDraft.plan});
-      ideaResult=r;
-      ideaField("path").textContent=r.directory;
-      ideaField("check").textContent=r.nets+" 个网络 · "+r.connections+" 个接点已核对 · "+r.groups+" 种物料共 "+r.parts+" 件。"+r.build.note+"。";
-      ideaField("metrics").textContent="PCB DRC "+r.board.drc+"　·　飞线 "+r.board.unrouted+"　·　网表一致　·　顶层信号 "+r.board.top+"%　·　"+r.board.mm+" mm　·　"+r.board.vias+" 个过孔";
-      ideaField("warn").textContent=[r.review,...r.board.warnings,"尚未投板或实测"].join("。");
-      ideaField("board").hidden=!r.boardImage;
-      if(r.boardImage)ideaField("board").src="data:image/png;base64,"+r.boardImage;
-      ideaField("image").hidden=!r.image;
-      if(r.image)ideaField("image").src="data:image/png;base64,"+r.image;
-      ideaField("result").hidden=false;ideaMessage("");
-      ideaField("result").scrollIntoView({block:"start"});
-    }catch(e){ideaMessage(e.message,true)}
-    finally{clearInterval(poll);ideaLock(false)}
-  };
-  ideaField("download").onclick=async()=>{
+      const r=resume?await ideaRequest("route",{id:ideaResult.id}):
+        await ideaRequest("build",{plan:ideaDraft.plan,autoRoute:ideaField("auto").checked});
+      ideaMessage("");showIdea(r);
+    }catch(e){
+      if(e.layout||resume){showIdea(e.layout||ideaResult);step=Math.max(5,step)}
+      ideaProgress(step,"failed");ideaMessage(e.message,true);
+      ideaField("steps").scrollIntoView({block:"nearest"});
+    }finally{active=false;clearInterval(poll);ideaLock(false)}
+  }
+  ideaField("build").onclick=()=>runIdea(false);
+  ideaField("route").onclick=()=>runIdea(true);
+  async function saveIdea(layout){
     try{
-      const blob=await ideaRequest("download",{id:ideaResult.id});
-      const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ChipPilot-1.0-"+ideaResult.plan.mcu+".zip";
+      const id=layout?(ideaResult.layoutId||ideaResult.id):ideaResult.id;
+      const blob=await ideaRequest("download",{id});
+      const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+      a.download="ChipPilot-1.1-"+ideaResult.plan.mcu+(layout?"-Layout":"-Routed")+".zip";
       a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
     }catch(e){ideaMessage(e.message,true)}
-  };
+  }
+  ideaField("download").onclick=()=>saveIdea(false);
+  ideaField("layout").onclick=()=>saveIdea(true);
   ideaField("next").onclick=()=>{
     if(!ideaResult)return;
     closeDialog(ideaField("dialog"));
