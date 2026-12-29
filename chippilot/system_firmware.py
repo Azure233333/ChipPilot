@@ -95,9 +95,21 @@ def blocks(data):
     task=["now = HAL_GetTick();"]
     publish=[]
     flags=[]
+    if d.get("profile")=="core":
+        code+=r"""
+/* Observe these two symbols over SWD. J5 is bits 0..3, J6 is bits 4..7. */
+volatile uint32_t cp_heartbeat;
+volatile uint8_t cp_inputs;
+"""
+        decl+=["uint32_t last_tick=now;"]
+        task+=["if (now-last_tick >= 1000U) { last_tick=now; ++cp_heartbeat; }",
+               "cp_inputs=(uint8_t)(((GPIOA->IDR >> 4) & 15U) | ((GPIOB->IDR >> 8) & 240U));"]
+        if d["uart"]:
+            publish+=['snprintf(line,sizeof line,"alive %lu inputs %02X",(unsigned long)cp_heartbeat,(unsigned)cp_inputs);',
+                      'send_line(line);']
     if d["uart"]:
         code+=SERIAL
-        setup.append('send_line("ChipPilot 1.1 ready\\r\\n");')
+        setup.append('send_line("ChipPilot 1.2 ready\\r\\n");')
     if d["key"]:
         code+=KEY
         decl+=["uint32_t count=0;","uint8_t hit;"]

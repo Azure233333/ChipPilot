@@ -132,6 +132,7 @@ def load_library(lib, *, extended=False):
     lib.update(catalog=catalog,library=library)
     if extended:
         layout={**POSITIONS,"U3":(520,1060),"C9":(815,1060),"J4":(1150,1060),
+                "J5":(1390,170),"J6":(1390,340),
                 "R6":(210,1260),"SW1":(510,1260)}
         for i in range(4):
             layout["R"+str(i+7)]=(1460,220+i*220)

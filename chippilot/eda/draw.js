@@ -45,7 +45,8 @@ if (cfg.pins) {
     if (cfg.idea==="system") {
         const labels=[[55,48,"01   STM32F103   /   SWD"],[500,48,"02   POWER & DATA"],[850,48,"03   BOOT & RESET"],
           [55,450,"04   VDD BYPASS"],[680,607,"05   VDDA"],[225,571,"10 uF"],[825,701,"10 uF"]];
-        if(cfg.pins.LED1) labels.push([1340,48,"OUTPUTS    /    INDEPENDENT CHANNELS"]);
+                  if(cfg.pins.J5) labels.push([1250,48,"06   GPIO   /   PA4-PA7   +   PB12-PB15"]);
+if(cfg.pins.LED1) labels.push([1340,48,"OUTPUTS    /    INDEPENDENT CHANNELS"]);
         if(cfg.pins.R1)labels.push([55,770,"06   I2C1    /   100 kHz"]);
         if(cfg.pins.U2)labels.push([55,940,"AHT20    /    0x38"]);
         if(cfg.pins.U3)labels.push([390,966,"EEPROM    /    0x50"]);

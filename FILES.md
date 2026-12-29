@@ -1,10 +1,12 @@
-# ChipPilot 芯航 v1.1 文件清单
+# ChipPilot 芯航 v1.2 文件清单
 
 运行与验收见 [README.md](README.md)。本版增加以下设计文件，后半部分保留 v0.4 文件说明和历史数量。
 
 | 文件 | 用途 |
 | --- | --- |
+| tests/test_intent.py、examples/idea/combo/core.json | 一句话选型、核心板引脚、输出和固件回归 |
 | chippilot/compose.py | AI 或本地解析、元器件选择、规则校验、共享总线和引脚映射 |
+| chippilot/outline.py、tests/test_outline.py | 板框计算、尺寸输入、方向适配与回读检查 |
 | chippilot/system_board.py | 功能组合、硬件连接图、参数化布局和布线约束 |
 | chippilot/system_firmware.py | 按键、测量、EEPROM、OLED、串口和并行灯光逻辑 |
 | chippilot/idea_cli.py | 预览、自动生成、底稿续布和快照核验 |
@@ -62,6 +64,7 @@ v0.4 新增：`reconcile.py`（Protel 网表解析、CubeMX 引脚库映射、�
 
 - [README.md](README.md) — v0.4 总览：工程对账主线（两步）、R1 改脚实证、规则速查与验证摘要
 - [FILES.md](FILES.md) — 本文件
+- [ChipPilot-v0.4-测试报告-2026-12-22.docx](ChipPilot-v0.4-测试报告-2026-12-22.docx) — **本轮测试报告（25 页 Word）**：ST-Link 诊断、LCEDA CLI、F103+OLED 台架自检、USB-TTL 实物链路、回归、问题与修复、原始日志与证据索引
 - [chat.cmd](chat.cmd) — 启动本地实物桥 `python -B -m chippilot.live` 并打开聊天页；参数透传（如 `--serial-port COM5`）
 - [chat-offline.cmd](chat-offline.cmd) — 打开纯离线聊天页 `examples/chat/index.html`
 - [lceda.cmd](lceda.cmd) — 内嵌嘉立创EDA CLI 驱动入口：`lceda.cmd status` / `sessions` / `extract` / `report`（等价 `python -B -m chippilot.lceda`）

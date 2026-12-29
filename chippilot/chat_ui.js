@@ -1,4 +1,4 @@
-/* ChipPilot 芯航 v1.1 — reconciliation + chat + hardware bridge UI. All content escapes before markup. */
+/* ChipPilot 芯航 v1.2 — reconciliation + chat + hardware bridge UI. All content escapes before markup. */
 (function () {
   "use strict";
 
@@ -1301,7 +1301,7 @@
     if (!text) return;
     input.value = "";
     autoGrow();
-    if (/^(?:建工程|生成工程|想法建工程|我想做|帮我做|我想设计|帮我设计|我要做)/.test(text)) {
+    if (/^(?:建工程|生成工程|想法建工程|我想(?:要)?做|帮我做|我想(?:要)?设计|帮我设计|我要做)/.test(text)) {
       if(ideaBusy) {input.value=text;autoGrow();openIdea();return}
       openIdea(text.replace(/^(?:想法建工程|建工程|生成工程)[：:\s]*/,""));
       return;
@@ -1815,7 +1815,7 @@
       }
     }
     return {
-    product: "ChipPilot 芯航 v1.1",
+    product: "ChipPilot 芯航 v1.2",
       jp1: v.jp1,
       firmware: v.firmware,
       firmwareLabel: v.firmwareLabel,
@@ -3195,9 +3195,10 @@
   function ideaNotice(){
     const api=ideaField("source").value==="api";
     ideaField("notice").textContent=!hardware.live?"请双击 chat.cmd 启用本机工程助手。":
-      api?(ai.available?"将仅向 "+ai.model+" 发送上面这段想法和功能范围。请勿输入密钥或私人信息。":"请先连接 AI，或使用本机规则。"):
-      "本机按关键词解析示例，不请求 API。自由描述建议选择 AI 规划。";
-    ideaField("plan").disabled=ideaBusy || !hardware.live || (api&&!ai.available);
+      api?(ai.available?"将仅向 "+ai.model+" 发送想法和功能范围。默认自动选型与布线。请勿输入密钥或私人信息。":"请先连接 AI，或使用本机规则。"):
+      "当前使用本机规则。连接 AI 后可直接说用途，由模型选型。想先了解配置或暂停布线，可选“只看方案”。";
+    ideaField("launch").textContent=api?"AI 选型并生成完整工程 →":"一键生成完整工程 →";
+    ideaField("launch").disabled=ideaField("plan").disabled=ideaBusy || !hardware.live || (api&&!ai.available);
   }
   function ideaProgress(n,mode="running"){
     const steps=ideaField("steps");
@@ -3264,7 +3265,7 @@
     }
     input.focus();
   };
-  ideaField("plan").onclick=async()=>{
+  async function planIdea(){
     if(ideaBusy)return;
     ideaReset();
     const text=ideaField("text").value.trim(),source=ideaField("source").value;
@@ -3275,6 +3276,9 @@
       ideaDraft=draft;
       ideaField("title").textContent=draft.title;
       ideaField("model").textContent=draft.source;
+      ideaField("summary").textContent=draft.summary;
+      const size=draft.outline;
+      ideaField("size").textContent=(size.mode==="auto"?"自动板框":"指定板框")+"　"+size.mm.join(" × ")+" mm　·　"+size.count+" 个板载器件　·　"+(size.rotation?"旋转布局适配　·　":"")+"预留板边 "+size.clearanceMm+" mm";
       ideaField("desc").textContent=draft.behavior+"。";
       ideaField("parts").replaceChildren(...draft.selected.map(p=>{
         const row=document.createElement("div"),label=document.createElement("b"),code=document.createElement("code"),note=document.createElement("span");
@@ -3287,8 +3291,17 @@
       }));
       ideaField("preview").hidden=false;ideaMessage("");
       ideaField("preview").scrollIntoView({block:"nearest"});
-    }catch(e){ideaMessage(e.message,true)}
+      return draft;
+    }catch(e){ideaMessage(e.message,true);ideaField("status").scrollIntoView({block:"nearest"})}
     finally{ideaLock(false)}
+  }
+  ideaField("plan").onclick=planIdea;
+  ideaField("launch").onclick=async()=>{
+    if(ideaBusy)return;
+    if(!ideaDraft && !await planIdea())return;
+    ideaField("auto").checked=true;
+    ideaField("auto").onchange();
+    await runIdea(false);
   };
   function showIdea(r){
     ideaResult=r;
@@ -3296,7 +3309,7 @@
     ideaProgress(pending?4:6,"done");
     ideaField("heading-result").textContent=pending?"底稿已保存 · 尚未布线":"自动布线与复核完成";
     ideaField("path").textContent=r.directory;
-    ideaField("check").textContent=r.nets+" 个网络 · "+r.connections+" 个接点已核对 · "+r.groups+" 种物料共 "+r.parts+" 件。"+r.build.note+"。";
+    ideaField("check").textContent="板框实测 "+r.board.measuredMm.join(" × ")+" mm · "+r.nets+" 个网络 · "+r.connections+" 个接点已核对 · "+r.groups+" 种物料共 "+r.parts+" 件。"+r.build.note+"。";
     ideaField("metrics").textContent=pending?
       "待连接 "+r.board.unrouted+" 条飞线 · 图纸、代码和采购单已生成":
       "飞线 "+r.routing.initialUnrouted+" → "+r.board.unrouted+"　·　PCB DRC "+r.board.drc+"　·　网表一致　·　顶层信号 "+r.board.top+"%　·　"+r.board.mm+" mm　·　"+r.board.vias+" 个过孔";
@@ -3343,7 +3356,7 @@
       const id=layout?(ideaResult.layoutId||ideaResult.id):ideaResult.id;
       const blob=await ideaRequest("download",{id});
       const a=document.createElement("a");a.href=URL.createObjectURL(blob);
-      a.download="ChipPilot-1.1-"+ideaResult.plan.mcu+(layout?"-Layout":"-Routed")+".zip";
+      a.download="ChipPilot-1.2-"+ideaResult.plan.mcu+(layout?"-Layout":"-Routed")+".zip";
       a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
     }catch(e){ideaMessage(e.message,true)}
   }

@@ -471,7 +471,14 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
             report["formatVerified"]=True
         step("从磁盘重开并核验网表、飞线和 DRC" if route else "从磁盘重开并核验原理图网表和 DRC")
         with session(project) as invoke:
-            checked=invoke("check",{"board":route,"inspect":True} if layout_only else {"board":route})
+            options={"board":route}
+            if layout_only:
+                options["inspect"]=True
+            elif idea=="system" and route:
+                options["measureOutline"]=True
+            checked=invoke("check",options)
+            if idea=="system" and route:
+                report["measuredMm"]=verify_outline(checked["pcb"]["outlines"],plan["bounds"])
             checked["sch"]=confirm_netlist(invoke,checked["sch"],expected,step)
             step("导出设计预览")
             try:
@@ -535,16 +542,28 @@ def build(source=DEMO, *, route=True, rename=None, ioc=None, rules=None, output=
             raise RuntimeError("运行期间源文件发生变化，请检查源目录")
 
 
+def verify_outline(outlines,bounds):
+    """Compare the reopened rectangular contour with the requested mil dimensions."""
+    w,h=bounds
+    if len(outlines)!=1:
+        raise ValueError("板框数量不符")
+    vertices=outlines[0].get("polygon",{}).get("polygon",[])
+    wanted=[0,0,"L",w,0,w,-h,0,-h,0,0]
+    if (not isinstance(vertices,list) or len(vertices)!=len(wanted) or
+            not all(a==b if b=="L" else type(a) in (int,float) and abs(a-b)<=.01
+                    for a,b in zip(vertices,wanted))):
+        raise ValueError("实际板框与设计尺寸不一致")
+    return [round(vertices[3]*.0254,4),round(-vertices[6]*.0254,4)]
+
+
 def unwired_layout(pcb,plan,expected):
     """Reject a changed or partially routed board before using the saved placement."""
-    w,h=plan["bounds"]
-    border=[0,0,"L",w,0,w,-h,0,-h,0,0]
+    verify_outline(pcb["outlines"],plan["bounds"])
     # Pro 4.1.128 includes the footprint pads in PrimitivePad.getAll().
     if (pcb["tracks"] or pcb["drills"] or pcb["lines"] or pcb["vias"] or
             any(pcb["extra"].get(k) != 0 for k in ("Arc","Region","Fill","Pour")) or
             pcb["extra"].get("Pad")!=len(pcb["padGeometry"]) or
-            pcb["extra"].get("Polyline")!=1 or len(pcb["outlines"])!=1 or
-            pcb["outlines"][0].get("polygon",{}).get("polygon")!=border):
+            pcb["extra"].get("Polyline")!=1):
         raise ValueError("底稿含走线、过孔、额外铜皮或板框异常，拒绝覆盖")
     if pcb_map(pcb["pads"])!=expected:
         raise ValueError("已布局 PCB 与原理图焊盘网络不一致")

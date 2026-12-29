@@ -1,5 +1,5 @@
 """One hardware graph drives netlist, BOM validation, placement and routing."""
-from . import compose
+from . import compose, outline
 
 def circuit(data):
     d=compose.validate(data)
@@ -21,6 +21,9 @@ def circuit(data):
     add("U1",d["mcu"],mapping=cpu)
     add("J1","C7501582","3V3","SWDIO","SWCLK","GND")
     add("J2","C7501580","3V3","GND")
+    if d.get("profile")=="core":
+        for ref,ports in compose.BREAKOUT.items():
+            add(ref,"C7501582",*("EXT_"+p for p in ports))
     add("R3","C17673","BOOT0","GND")
     add("R4","C17673","3V3","NRST")
     add("C7","C49678","NRST","GND")
@@ -48,7 +51,11 @@ def circuit(data):
     return {"components":comp}
 
 
-def rules(d,variant=0):
+def dimensions(data):
+    return rules(data,details=True)
+
+
+def rules(d,variant=0,*,details=False,legacy=False):
     # Coordinates are generated relative to the controller. Leave the left
     # channel for I2C, east for output banks, north for debug & serial.
     refs=circuit(d)["components"]
@@ -73,8 +80,10 @@ def rules(d,variant=0):
     put(core,"R3",-470,155,270)
     put(core,"R4",-75,500,180)
     put(core,"C7",-60,300,180)
-    for r,x,y,a in [("J1",-320,-760,180),("J3",285,-760,180)]:
+    for r,x,y,a in [("J1",-320,-760,180),("J3",100 if "J6" in refs else 285,-760,180)]:
         put("下载与串口",r,x,y,a)
+    put("GPIO 扩展","J5",625,75,90)
+    put("GPIO 扩展","J6",390,-550,180)
     put("电源输入","J2",260,690)
     put("电源输入","C1",245,550)
     put("用户输入","SW1",700,-335)
@@ -92,6 +101,20 @@ def rules(d,variant=0):
     put("非易失存储","U3",-1050,-440,180)
     put("非易失存储","C9",-815,-375)
     put("屏幕接口","J4",-1280,10,270)
+    if legacy:
+        bounds=[cx+(790 if "J5" in refs else 1060 if dense else 990),cy+845]
+    else:
+        if "J5" in refs:
+            # Bring the debug and expansion headers towards the MCU while
+            # leaving a separate north channel for an optional serial port.
+            if "J3" not in refs:
+                positions["J1"]=[cx-320,cy-620]
+                positions["J6"]=[cx+270,cy-470]
+            positions["J5"]=[cx+530,cy+75]
+        size=outline.fit(d,positions,rotations)
+        if details:
+            return size
+        bounds=size["bounds"]
     dec={"C1":"J2.1","C2":"U1.1","C3":"U1.24","C4":"U1.36","C5":"U1.48","C6":"U1.9",
          "C8":"U2.2","C9":"U3.8"}
     classes={k:{"width":6,"branch":6,"gap":6} for k in ("signal","bus","clock","sensitive","highSpeed")}
@@ -109,7 +132,7 @@ def rules(d,variant=0):
         nets.update(I2C1_SCL={"priority":1,"root":"U1.42","trunkEnd":"U2.3" if d["sensor"] else "R1.2"},
                     I2C1_SDA={"priority":2,"root":"U1.43","trunkEnd":"U2.4" if d["sensor"] else "R2.2"})
     return dict(positions=positions,rotations=rotations,zones=zones,decoupling={k:v for k,v in dec.items() if k in refs},
-                bounds=[cx+(1060 if dense else 990),cy+845],criticalRefs=["U1"],nets=nets,classes=classes,passes=3,
+                bounds=bounds,criticalRefs=["U1"],nets=nets,classes=classes,passes=3,
                 reference="GND",groundMode="drops",gap=6,referenceOnly=True,strictSignals=True,antipadClearance=20,
                 order=["ground","clock","highSpeed","pair","sensitive","power","bus","signal"])
 

@@ -96,7 +96,7 @@ class LiveBridgeTests(unittest.TestCase):
         health = json.loads(self.get("/api/health").read().decode("utf-8"))
         self.assertTrue(health["ok"])
         self.assertTrue(health["live"])
-        self.assertEqual(health["version"], "1.1")
+        self.assertEqual(health["version"], "1.2")
         self.assertEqual(health["app"], "chippilot")
 
     def test_api_requires_token(self):

@@ -43,6 +43,12 @@ def recheck(directory):
             or any(item.get("type") not in ("warn","info") for item in info["drc"])
             or pads!=design.sch_map({"net":net})):
         raise ValueError("检查记录、PCB 焊盘或网表不一致")
+    if "outline" in info:
+        bounds=info["outline"]["bounds"]
+        actual_mm=design.verify_outline(pcb.get("outlines",[]),bounds)
+        if (path["bounds"]!=bounds or info["board"]["measuredMm"]!=actual_mm or
+                any(abs(a-b)>.001 for a,b in zip(info["outline"]["mm"],actual_mm))):
+            raise ValueError("底稿、铜线与板框实测尺寸不一致")
     design.verify_geometry(path,pcb)
     actual=dict(path,lines=pcb["tracks"],vias=pcb["drills"],bevels=pcb["bevels"],teardrops=pcb["teardrops"])
     audit=design.audit(actual,pcb["padGeometry"],plane_contacts=design.plane_contacts(path,pcb))
@@ -55,12 +61,12 @@ def recheck(directory):
 
 
 def main(argv=None):
-    parser=argparse.ArgumentParser(description="ChipPilot 1.1 组合工程")
+    parser=argparse.ArgumentParser(description="ChipPilot 1.2 组合工程")
     src=parser.add_mutually_exclusive_group(required=True)
     src.add_argument("--text",help="自然语言需求，默认本机规则")
     src.add_argument("--plan",type=Path,help="读取可编辑的选型 JSON")
     src.add_argument("--check",type=Path,help="复核工程包中的导出快照，不启动 EDA")
-    src.add_argument("--route",type=Path,help="复用 v1.1 未布线底稿目录，自动布线并检查")
+    src.add_argument("--route",type=Path,help="复用 v1.2 未布线底稿目录，自动布线并检查")
     parser.add_argument("--layout-only",action="store_true",help="配合 --build 只生成底稿、代码和采购单")
     parser.add_argument("--ai",action="store_true",help="将需求交给已用环境变量配置的 AI")
     parser.add_argument("--build",action="store_true",help="在 idea-runs 新建完整工程，默认仅预览")

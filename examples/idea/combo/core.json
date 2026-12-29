@@ -1,0 +1,11 @@
+{
+  "profile": "core",
+  "mcu": "C8734",
+  "sensor": false,
+  "key": false,
+  "display": false,
+  "memory": false,
+  "uart": false,
+  "lights": [],
+  "sampleMs": 2000
+}

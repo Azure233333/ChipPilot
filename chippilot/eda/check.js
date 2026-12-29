@@ -67,5 +67,7 @@ if (cfg.board) {
                     .flatMap(f=>f.pourFills.filter(t=>t.fill).map(t=>t.path.complexPolygon))}));
     result.pcb={pads,teardrops,bevels,padGeometry,drc,tracks,drills,silk,planes,unrouted:rat.total,lines:lines.length,vias:vias.length,
         lineNets:[...new Set(lines.map(v=>v.getState_Net()))]};
+    if(cfg.measureOutline)
+        result.pcb.outlines=(await eda.pcb_PrimitivePolyline.getAll()).map(raw).filter(o=>o.layer===11);
 }
 return result;

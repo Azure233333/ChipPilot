@@ -457,13 +457,24 @@
     <button class="dialog-close" type="button" data-close-dialog aria-label="关闭想法建工程">×</button>
   </div>
   <div class="dialog-body">
-    <div class="idea-ribbon"><strong>STM32F103　/　64 或 128 KB</strong>　·　外接稳压 3.3 V　·　SWD 下载
-      <div>自动选型　›　图纸、布局与代码　›　采购清单　›　自主布线与复核</div>
+    <div class="idea-ribbon">
+      <strong>说说你想做的东西</strong>
+      <div>自动理解用途，选择主控、器件和板框尺寸，生成图纸、代码和采购清单，再完成布线与复核。</div>
     </div>
-    <div class="idea-row"><label for="idea-text"><b>描述想法，或点下方 ＋ 组合功能</b></label>
+    <div class="idea-row"><label for="idea-text"><b>我的想法</b></label>
       <button id="idea-settings" type="button">连接或更换 AI ↗</button></div>
-    <textarea id="idea-text" placeholder="例如，按键计数，掉电记忆，达到 10 次亮红灯，OLED 显示。" rows="3" maxlength="600"></textarea>
+    <textarea id="idea-text" placeholder="例如，我想做一个 STM32F103C8T6 最小开发板。默认自动确定板框，也可以写“尺寸 40 × 50 mm”。" rows="3" maxlength="600"></textarea>
+    <div class="idea-row">
+      <select id="idea-source" aria-label="规划方式"><option value="local">本机规则</option><option value="api">已连接的 AI</option></select>
+      <div class="idea-actions">
+        <button id="idea-plan" type="button">只看方案</button>
+        <button class="go" id="idea-launch" type="button">一键生成完整工程 →</button>
+      </div>
+    </div>
+    <p id="idea-notice"></p>
+    <details id="idea-suggestions"><summary>参考示例与可选功能</summary>
     <div class="idea-examples">
+      <button data-example="我想要做一个 STM32F103C8T6 最小开发板">最小开发板</button>
       <button data-example="用128KB主控，每3秒测温湿度，温度超过28度亮红灯，湿度超过70%亮绿灯，按键计数，掉电记忆，OLED屏，串口输出">环境监测站</button>
       <button data-example="按键计数，掉电记忆，计数达到10次亮红灯，每2秒闪绿灯，串口输出">记忆计数器</button>
       <button data-example="每5秒测温湿度，温度低于18度亮绿灯，温度超过30度亮红灯，OLED显示">双阈值提示</button>
@@ -477,13 +488,11 @@
       <button data-add="温度超过30度亮红灯">＋ 高温灯</button>
       <button data-add="湿度低于40%亮绿灯">＋ 低湿灯</button>
     </div>
-    <div class="idea-row">
-      <select id="idea-source" aria-label="规划方式"><option value="local">本机规则 · 适合示例</option><option value="api">已连接的 AI</option></select>
-      <button class="go" id="idea-plan">生成方案 →</button>
-    </div>
-    <p id="idea-notice"></p>
+    </details>
     <section id="idea-preview" hidden>
       <div class="idea-row"><h3 id="idea-title"></h3><span id="idea-model"></span></div>
+      <div id="idea-summary"></div>
+      <div id="idea-size"></div>
       <div id="idea-desc"></div>
       <div id="idea-parts"></div><details><summary>查看引脚分配</summary><div id="idea-pins"></div></details>
       <div class="idea-row idea-options">
@@ -508,7 +517,7 @@
       <code id="idea-path"></code>
       <img id="idea-board" hidden alt="双层 PCB 回读图"><img id="idea-image" hidden alt="嘉立创导出的实际原理图">
     </section>
-    <p>支持总线共享、最多四路灯及复合条件。仅使用库内审核过引脚的器件，复杂需求请选择 AI。需要本机 CubeMX、F1 固件包和嘉立创专业版 CLI。Keil ARMCC 5 可选。只创建新工程，采购、制板与烧录由你确认后手动进行。</p>
+    <p>支持 STM32F103C8T6 / CBT6 核心板和库内组合应用板，外接稳压 3.3 V，SWD 下载。需要本机 CubeMX、F1 固件包和嘉立创专业版 CLI。仅生成新工程，不采购、不投板、不烧录。</p>
   </div>
 </dialog>
 

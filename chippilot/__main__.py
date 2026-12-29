@@ -22,7 +22,7 @@ def output_folder(path):
 
 
 def show(data):
-    print("ChipPilot 芯航 v1.1 | STM32 软硬件工程对账 | R1 离线推演 | 实物检测用 python -m chippilot.hardware")
+    print("ChipPilot 芯航 v1.2 | STM32 软硬件工程对账 | R1 离线推演 | 实物检测用 python -m chippilot.hardware")
     print(f"底板 {len(data['components'])} 个器件，U1 引脚表来自外接开发板参考")
     for pin in data["pins"]:
         if pin["role"] != "on_dev_board_power_reference":

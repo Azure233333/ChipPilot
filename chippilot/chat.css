@@ -1548,3 +1548,13 @@ body {
 #idea-steps .failed{border-color:#d06b19;color:#8d4400}
 #idea-result #idea-metrics{font-weight:600;color:#1356b8;line-height:1.85}
 @media(max-width:420px){#idea-steps li{font-size:11px}#idea-steps{grid-template-columns:1fr 1fr 1.5fr 1.25fr 1fr 1fr}}
+
+#idea-dialog .idea-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#idea-dialog #idea-launch{font-size:14px;background:linear-gradient(120deg,#0b50d8,#1379ee);padding:11px 18px;color:white}
+#idea-dialog #idea-suggestions{border-top:1px solid #dce9fa;padding:12px 0 2px}
+#idea-dialog #idea-suggestions summary{font-weight:600;color:#315888;cursor:pointer}
+#idea-dialog #idea-summary{font-size:15px;font-weight:600;line-height:1.65;margin:8px 0}
+#idea-dialog #idea-desc{padding:10px 12px;background:#f0f6ff;border-radius:10px;line-height:1.7}
+@media(max-width:540px){#idea-dialog .idea-actions{width:100%}#idea-dialog #idea-launch{flex:1;padding:10px 6px;font-size:13px}}
+
+#idea-size{background:#e4f5ff;color:#084ea9;font-weight:bold;font-size:14px;line-height:1.6;padding:10px 12px;border-radius:10px;margin:10px 0}

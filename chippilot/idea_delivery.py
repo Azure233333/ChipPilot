@@ -64,6 +64,9 @@ def guide(info,bom,preview):
     pins="".join(f'<tr><td>{p["port"]}</td><td>{p["number"]}</td><td>{p["net"]}</td><td>{p["use"]}</td></tr>' for p in info["pins"])
     img='<a href="schematic.png"><img src="schematic.png" alt="点击放大嘉立创原理图"></a>' if preview else ""
     pcb=info["board"]
+    size=info["outline"]
+    width,height=size["mm"]
+    size_mode={"auto":"自动确定","fixed":"按需求指定","legacy":"沿用原版"}[size["mode"]]
     if info["stage"]=="layout":
         status=f"""<h2>已布局 · 尚未布线，禁止投板</h2>
 <p>当前有 {pcb['unrouted']} 条飞线，待完成走线、铺铜与最终 DRC。已保存 CubeMX、Keil、原理图、PCB 布局及采购清单。</p>
@@ -77,8 +80,11 @@ def guide(info,bom,preview):
     selection="".join(f"<tr><td>{x['name']}</td><td>{x['code']}</td><td>{esc(x['reason'])}</td></tr>" for x in info["selected"])
     oled=("<p>J4 的 1 至 4 脚依次为 GND、3V3、SCL、SDA。用线缆外接 0x3C OLED，先检查模块引脚顺序与 I²C 上拉。屏幕单独计入采购表，不占用板上封装位置。</p>" if info["plan"]["display"] else "")
     memory=("<p>U3 保存每次稳定按键后的计数。新器件从零开始，写入后回读。请实际测试掉电恢复与写入寿命。显示 ERR 时请检查供电和总线。</p>" if info["plan"]["memory"] else "")
+    core=("<p>J5 的 1 至 4 脚依次为 PA4、PA5、PA6、PA7，J6 为 PB12、PB13、PB14、PB15，均为 3.3 V 输入上拉。排针没有电源脚，请从 J2 共地。J1 用于 SWD。"
+          "固件运行后在 Keil Watch 观察 cp_heartbeat 每秒递增，cp_inputs 的低四位对应 J5，高四位对应 J6。无外接负载时预期为 0xFF。</p>"
+          if info["plan"].get("profile")=="core" else "")
     serial=("<p>J3 为 3.3 V TTL 串口。2 脚 TX 接转换器 RX，4 脚共地，仅看输出无需连接 1、3 脚。"
-            "打开 115200 8N1，复位后应出现 ChipPilot 1.1 ready。</p>" if info["plan"]["uart"] else "")
+            "打开 115200 8N1，复位后应出现 ChipPilot 1.2 ready。</p>" if info["plan"]["uart"] else "")
     sensor=("<p>遇到温湿度 ERR 时先确认 U2 的电源、方向、0x38 地址和两颗上拉电阻。检查校准、忙标志和 CRC。"
             "留意通信异常，熄灯本身不能证明环境正常。请勿将演示板用于安全报警。</p>" if info["plan"]["sensor"] else "")
     return f"""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -88,8 +94,9 @@ section,header{{padding:22px 30px;background:white;border-radius:18px;margin:18p
 small{{letter-spacing:.12em;color:#7ee4ff}}h1,h2{{margin:6px 0}}h2,a{{color:#154fc4}}b{{color:#864408}}
 table{{border-collapse:collapse;font-size:14px;width:100%}}td,th{{text-align:left;padding:9px;border-bottom:1px solid #dee8f4}}
 th{{background:#f0f6ff;white-space:nowrap}}img{{width:100%;margin-top:14px}}code{{overflow-wrap:anywhere}}</style>
-<main><header><small>CHIPPILOT  /  1.1　·　{info['mcu']}</small><h1>{esc(info['title'])}</h1>
-{esc(info['behavior'])}。<p>{info['nets']} 个网络　 /　{info['connections']} 个接点　 /　{info['parts']} 件物料</p></header>
+<main><header><small>CHIPPILOT  /  1.2　·　{info['mcu']}</small><h1>{esc(info['title'])}</h1>
+<p>{esc(info.get("summary",""))}</p>
+<p>PCB 板框　{width:g} × {height:g} mm　·　{size_mode}　·　已核对实际板框。矩形双层板，未包含外壳与安装孔。</p>{esc(info['behavior'])}。<p>{info['nets']} 个网络　 /　{info['connections']} 个接点　 /　{info['parts']} 件物料</p></header>
 <section><h2>01　先看核验结果</h2><p>CubeMX 文件、用户引脚和嘉立创回读网表已核对。{info['build']['note']}。</p>
 <b>{esc(info['review'])}。仍须复核器件映射、极性、封装和电流预算，尚未打样或实测。</b>
 <p>完整解压后打开 <a href="ChipPilot/ChipPilot.eprj3">嘉立创工程</a>，请保留 sch 与 pcb 目录。原理图使用同名网络连接。<a href="schematic.net">网表</a> · <a href="checks.json">检查记录</a></p>
@@ -101,7 +108,7 @@ th{{background:#f0f6ff;white-space:nowrap}}img{{width:100%;margin-top:14px}}code
 <p>另备稳压 3.3 V 电源、SWD 下载器与连接线{('、3.3 V USB 转串口' if serial else '')}。贴片器件需焊接或贴装。</p></section>
 <section><h2>03　核对接线与供电</h2><p>J2 的 1 脚为稳压 3.3 V，2 脚为 GND。没有板载稳压和反接保护。断电检查方向和短路，请勿输入 5 V。J1 的 1 至 4 脚依次为目标电压参考、SWDIO、SWCLK、GND。先确认下载器参考脚方向，避免双路供电。</p>
 <p>布局时 C3 至 C5 各贴近一个 VDD，C2 为 VBAT 旁路，C6 靠近 VDDA，C1 靠近电源入口，C7 接复位脚。保留连续地回路。</p>
-<table><tr><th>端口</th><th>封装脚</th><th>网络</th><th>用途</th></tr>{pins}</table>{serial}{oled}{memory}</section>
+<table><tr><th>端口</th><th>封装脚</th><th>网络</th><th>用途</th></tr>{pins}</table>{core}{serial}{oled}{memory}</section>
 <section><h2>04　打开工程，验证现象</h2><p>用 STM32CubeMX 打开 <a href="ChipIdea/ChipIdea.ioc">ChipIdea.ioc</a> 检查配置。工程已含初始化代码，可直接用 Keil 5 打开
 <a href="ChipIdea/MDK-ARM/ChipIdea.uvprojx">ChipIdea.uvprojx</a>，安装 STM32F1xx_DFP 与 ARM Compiler 5 后按 F7 编译。
 <a href="ChipIdea/Src/main.c">应用代码</a> 在 USER CODE 区域。修改前请另存副本。</p>
@@ -157,6 +164,9 @@ def deliver(job,info,report,build,*,layout=None):
                    image=(base/"board.png").is_file(),zones=report["zones"])
     else:
         board=verify_board(report,base,net)
+    board["measuredMm"]=report["measuredMm"]
+    if any(abs(a-b)>.001 for a,b in zip(board["measuredMm"],info["outline"]["mm"])):
+        raise ValueError("保存后的板框尺寸与选型方案不一致")
     bom=collect(net,system_board.circuit(info["plan"]))
     if info["plan"]["display"]:
         bom.append(dict(code="C5248080",model="HS96L03W2C03",package="外接模块",
@@ -231,7 +241,7 @@ def layout_files(directory):
 def load_layout(directory,expected_digest=None):
     manifest=directory/"layout-manifest.json"
     if not manifest.is_file():
-        raise ValueError("请选择 v1.1 的未布线底稿，不能覆盖已布线工程")
+        raise ValueError("请选择 v1.2 的未布线底稿，不能覆盖已布线工程")
     files=layout_files(directory)
     if ((expected_digest is not None and design.digest(manifest)!=expected_digest) or
             files!=json.loads(manifest.read_text(encoding="utf8"))):
@@ -251,7 +261,12 @@ def load_layout(directory,expected_digest=None):
     net=(directory/"schematic.net").read_text(encoding="utf-8-sig")
     collect(net,system_board.circuit(plan))
     placed=get("placement.json")
-    rules=system_board.rules(plan)
+    legacy="outline" not in saved
+    rules=system_board.rules(plan,legacy=legacy)
+    if legacy:
+        info["outline"]=dict(mode="legacy",mm=[round(v*.0254,3) for v in placed["bounds"]],bounds=placed["bounds"])
+    elif saved["outline"]!=info["outline"]:
+        raise ValueError("板框计算与原始底稿不一致")
     if any(placed[k]!=rules[k] for k in ("bounds","positions","rotations","decoupling")):
         raise ValueError("布局与选型方案不一致")
     design.unwired_layout(get("layout-check.json"),placed,design.sch_map({"net":net}))
@@ -271,7 +286,7 @@ def route_layout(directory,progress=lambda msg:None,output=OUTPUT,*,expected_dig
     stamp=design.digest(layout/"layout-manifest.json")
     try:
         rules=job/"routing.json"
-        design.store(rules,system_board.rules(info["plan"]))
+        design.store(rules,system_board.rules(info["plan"],legacy=info["outline"]["mode"]=="legacy"))
         report=design.build(layout/"ChipPilot/ChipPilot.eprj3",route=True,rules=rules,output=job/"EDA",
                             idea="system",resume=placed,progress=lambda msg:progress("5/6　ChipPilot 自主布线 · "+msg))
         progress("6/6　复核焊盘网表、DRC、飞线、回流和采购清单，打包成品工程")
